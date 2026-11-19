@@ -1,0 +1,88 @@
+# PantryPal cooking techniques: which animated picture to show for a recipe step.
+# Format:  id | animation file in web/media/steps (made by tools/make_step_animations.js) | title | action words | object words | equipment shown
+#
+# The C++ program (src/core/Techniques.cpp) reads every step, finds the action words
+# (e.g. "slice", "fry", "crack") and checks that one of the object words is in the same sentence
+# (e.g. "potato", "onion"). An empty object list means "any step with this action".
+# A step like "Peel the potatoes and cut them into sticks" gets two animations, shown one after another.
+# Words also match common endings: slice -> slices, sliced; egg -> eggs; chop -> chopped, chopping.
+#
+# "equipment shown" is what you can see in the animation: stove, microwave, kettle or any (a board, a bowl...).
+# An animation is only used if the recipe uses that equipment, so a microwave recipe never shows a frying pan.
+
+peel            | peel.svg            | Peeling with a knife            | peel                                   |                                                       | any
+cut-potato      | cut-potato.svg      | Cutting potatoes                | cut, slice, slicing, dice, cube, chop  | potato                                                | any
+chop-onion      | chop-onion.svg      | Chopping an onion               | cut, slice, slicing, dice, chop        | onion                                                 | any
+chop-garlic     | chop-garlic.svg     | Chopping garlic                 | chop, slice, crush, crushed            | garlic                                                | any
+slice-tomato    | slice-tomato.svg    | Slicing a tomato                | cut, slice the, slice tomato, slicing, dice, chop | tomato                                                | any
+cut-carrot      | cut-carrot.svg      | Chopping carrots                | cut, slice, dice, chop                 | carrot                                                | any
+slice-pepper    | slice-pepper.svg    | Slicing a bell pepper           | cut, slice, chop                       | pepper, peppers                                       | any
+cut-cabbage     | cut-cabbage.svg     | Slicing cabbage                 | shred, cut, slice                      | cabbage                                               | any
+cut-eggplant    | cut-eggplant.svg    | Cutting eggplant                | cut, slice                             | eggplant                                              | any
+cut-mushrooms   | cut-mushrooms.svg   | Slicing mushrooms               | slice, cut, chop                       | mushroom                                              | any
+cut-meat        | cut-meat.svg        | Cutting meat                    | cut, slice                             | chicken, beef, lamb, meat                                   | any
+chop-herbs      | chop-herbs.svg      | Chopping fresh herbs            | chop, cut                              | dill, parsley, cilantro, basil, herbs, green onion, spinach    | any
+garnish         | garnish.svg         | Sprinkling herbs on top         | sprinkle, top with, garnish            | dill, parsley, cilantro, basil, herbs, green onion, sesame | any
+grate           | grate.svg           | Grating                         | grate                                  |                                                       | any
+cut-fruit       | cut-fruit.svg       | Cutting fruit                   | cut, peel                              | fruit, orange, apple                                  | any
+slice-banana    | slice-banana.svg    | Slicing a banana                | slice                                  | banana                                                | any
+mash-banana     | mash-banana.svg     | Mashing a banana with a fork    | mash                                   | banana                                                | any
+mash-potato     | mash-potato.svg     | Mashing potatoes                | mash                                   | potato                                                | any
+chop-vegetables | chop-vegetables.svg | Chopping vegetables             | cut, dice, chop, slice                 | vegetables, cucumber, cucumbers, zucchini, lettuce, chili, ginger, fillings, radish | any
+cut-pumpkin     | cut-pumpkin.svg     | Cutting pumpkin                 | cut, dice, chop, slice, cube           | pumpkin                                               | any
+cut-sausage     | cut-sausage.svg     | Slicing sausage                 | cut, slice, chop                       | sausage, sausages                                     | any
+soak            | soak.svg            | Soaking in water                | soak                                   | mung, beans, chickpeas, rice                          | any
+rinse           | rinse.svg           | Rinsing grains in water         | rinse, wash the                        | rice, lentils, buckwheat, grains, chickpeas, mung                      | any
+
+crack-egg       | crack-egg.svg       | Cracking eggs                   | crack                                  | egg                                                   | any
+beat-eggs       | beat-eggs.svg       | Beating eggs                    | whisk, beat                            | egg                                                   | any
+mix-batter      | mix-batter.svg      | Mixing flour and egg            | mix, whisk, stir                       | batter, dry mix, wet mix, baking powder, egg          | any
+omelette        | omelette.svg        | Cooking an omelette             | just set, almost set, scramble, fold in half, pour in the eggs, pour in the beaten, stir slowly | | stove
+fry-egg         | fry-egg.svg         | Frying an egg                   | fry, fried                             | egg                                                   | stove
+pancake-pour    | pancake-pour.svg    | Pouring batter into the pan     | pour, spoon                            | batter, pancakes, circles                             | stove
+pancake-flip    | pancake-flip.svg    | Flipping a pancake              | flip                                   | pancake, pancakes                                     | stove
+
+microwave       | microwave.svg       | Heating food in the microwave   | microwave                              |                                                       | microwave
+kettle          | kettle.svg          | Boiling water in a kettle       | boil                                   | kettle                                                | kettle
+noodles         | noodles.svg         | Pouring hot water over noodles  | pour, wait, cover                      | noodles, water over                                   | any
+
+add-oil         | add-oil.svg         | Heating oil in a pan            | heat, melt                             | oil, butter                                           | stove
+fry-onion       | fry-onion.svg       | Frying onion                    | fry, soften, golden                    | onion                                                 | stove
+fry-potatoes    | fry-potatoes.svg    | Frying potatoes                 | fry                                    | potato                                                | stove
+fry-patty       | fry-patty.svg       | Frying a burger patty           | fry, brown, turn, cook                 | patties, patty                                        | stove
+fry-meat        | fry-meat.svg        | Frying meat                     | fry, brown, browned, turn              | chicken, beef, lamb, meat, sausage, sausages, minced, meatballs, pieces | stove
+meatballs       | meatballs.svg       | Simmering meatballs in sauce    | simmer, return                         | meatball, meatballs                                   | stove
+stir-fry        | stir-fry.svg        | Stir-frying on high heat        | stir fry, stir-fry                     |                                                       | stove
+fry-bread       | fry-bread.svg       | Frying bread in a pan           | toast, fry, dip                        | bread, slices, buns, lavash, dry pan                  | stove
+fry-vegetables  | fry-vegetables.svg  | Frying vegetables               | fry, stir, wilt                        | vegetables, carrot, carrots, garlic, ginger, curry, paprika, cumin, spinach, cabbage, eggplant, tomato paste, peas, rice | stove
+
+boil-pasta      | boil-pasta.svg      | Boiling pasta                   | cook, boil                             | pasta                                                 | stove
+noodles-stove   | noodles-stove.svg   | Cooking noodles                 | boil, cook, add                        | noodles                                               | stove
+dumplings       | dumplings.svg       | Boiling dumplings               | add, cook, boil, float                 | dumplings, they float                                 | stove
+boil-pot        | boil-pot.svg        | Boiling in a pot                | boil, bring, cover, cook               | water, rice, buckwheat, eggs                          | stove
+simmer          | simmer.svg          | Simmering on the stove          | simmer, boil                           |                                                       | stove
+stir-soup       | stir-soup.svg       | Stirring a soup                 | stir, add                              | soup, broth, lentils                                  | stove
+blend-soup      | blend-soup.svg      | Blending a soup smooth          | blend, mash                            | soup, smooth                                          | any
+serve-soup      | serve-soup.svg      | Serving soup                    | serve                                  | soup, qatiq                                           | any
+season          | season.svg          | Seasoning                       | season with, season the, rub           |                                                       | stove
+
+mix-salad       | mix-salad.svg       | Mixing a salad                  | mix, toss, dress                       | salad, everything, tomatoes, vegetables, dressing, oil, yogurt | any
+yogurt-bowl     | yogurt-bowl.svg     | Making a yogurt bowl            | spoon, top, sprinkle, put              | yogurt, oats, walnuts                                 | any
+blend           | blend.svg           | Blending a smoothie             | blend, shake                           | milk, frothy, jar                                     | any
+spread-butter   | spread-butter.svg   | Spreading butter on toast       | spread, butter the                     | bread, toast                                          | any
+spread          | spread.svg          | Spreading on bread              | spread                                 | bread, lavash, toast                                  | any
+cut-sandwich    | cut-sandwich.svg    | Building a sandwich             | build, close, add                      | sandwich, sandwiches, bun, buns                       | any
+
+# Dough work, oven, steamer and tea (used by the Uzbek pastries, dumplings and tea).
+knead           | knead.svg           | Kneading dough                  | knead                                  | dough                                                 | any
+roll-dough      | roll-dough.svg      | Rolling out dough               | roll out, roll                         | dough, circle, circles, sheet, thin, balls            | any
+fill-fold       | fill-fold.svg       | Filling and folding dough       | fill, fold, pinch, seal, wrap          | dough, circle, circles, filling, square, squares, edges, corners, pockets | any
+stuff-peppers   | stuff-peppers.svg   | Stuffing peppers                | stuff, fill                            | pepper, peppers                                       | any
+bake            | bake.svg            | Baking in the oven              | bake                                   |                                                       | oven
+grill           | grill.svg           | Grilling skewers in the oven    | grill, broil                           | skewers, skewer, kebab, meat                          | oven
+steam           | steam.svg           | Steaming in a steamer           | steam                                  |                                                       | stove
+deep-fry        | deep-fry.svg        | Deep-frying in hot oil          | deep-fry, deep fry, fry                | dough, strips, pies, pieces of dough, balls, katlama, gumma | stove
+layer-pot       | layer-pot.svg       | Layering food in a pot          | layer the, arrange                     |                                                       | stove
+skewer          | skewer.svg          | Threading meat on skewers       | thread, skewer                         |                                                       | any
+marinate        | marinate.svg        | Mixing meat with a marinade     | marinate                               |                                                       | any
+pour-tea        | pour-tea.svg        | Pouring tea into a cup          | pour, brew, steep                      | tea, teapot, piyola, cup                              | any

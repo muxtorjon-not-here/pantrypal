@@ -1,0 +1,26 @@
+.git
+.claude
+.idea
+build
+cmake-build-*
+state
+docs
+web/media/videos/_extra
+# personal data from local use never goes into the image
+data/pantry.txt
+data/favorites.txt
+data/shopping.txt
+data/history.txt
+data/settings.txt
+data/user_recipes.txt
+data/shopping_list_export.txt
+data/accounts.txt
+data/sessions.txt
+data/site.txt
+data/audit.txt
+data/ratings.txt
+data/recipe_edits.txt
+data/hidden_media.txt
+data/owner_password.txt
+data/users
+data/uploads

@@ -1,0 +1,2098 @@
+# PantryPal recipe book
+# Each recipe is a block that starts with [recipe] and ends with [end].
+# Keys:
+#   id          unique, lowercase, words joined by "-"
+#   name        shown to the user
+#   icon        one emoji for the card
+#   cuisine     Uzbek, International, Asian, ...
+#   minutes     total cooking time (whole number > 0)
+#   servings    number of portions (whole number > 0)
+#   difficulty  Easy, Medium or Hard
+#   equipment   what you need: stove, oven, microwave, kettle, none (comma separated)
+#   tags        free words used by search (comma separated)
+#   description one short sentence
+#   ingredient  name | amount         (name must exist in ingredients.txt)
+#   optional    name | amount         (nice to have, never counted as missing)
+#   video       optional YouTube link to a clear video of the whole dish being cooked
+#   step        text | timer          (optional timer: 5 = minutes, 45s = seconds, 1:30 = m:ss)
+
+[recipe]
+id = tomato-omelette
+name = Tomato Omelette
+icon = 🍳
+cuisine = International
+minutes = 10
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = breakfast, quick, eggs
+description = Fluffy eggs cooked over soft fried tomatoes. A five-ingredient dorm classic.
+ingredient = egg | 2 pcs
+ingredient = tomato | 1 medium
+ingredient = vegetable oil | 1 tbsp
+ingredient = salt | a pinch
+optional = green onion | 1 stalk
+optional = cheese | 30 g
+step = Dice the tomato into small cubes. Beat the eggs with a pinch of salt in a bowl.
+step = Heat the oil in a pan on medium heat and fry the tomato until soft. | 3
+step = Pour in the eggs and gently stir from the edges to the center.
+step = Cover and cook on low heat until the top is just set. | 2
+step = Sprinkle with chopped green onion or cheese if you have them and serve hot.
+[end]
+
+[recipe]
+id = fried-eggs-toast
+name = Fried Eggs on Toast
+icon = 🍞
+cuisine = International
+minutes = 7
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = breakfast, quick, eggs
+description = Crispy buttered bread with two sunny-side-up eggs.
+ingredient = egg | 2 pcs
+ingredient = bread | 2 slices
+ingredient = butter | 1 tbsp
+ingredient = salt | a pinch
+optional = black pepper | a pinch
+step = Melt half of the butter in a pan and toast the bread on both sides until golden. | 2
+step = Move the bread to a plate and melt the rest of the butter.
+step = Crack the eggs into the pan and fry until the whites are firm. | 3
+step = Season with salt and pepper, put the eggs on the toast and eat right away.
+[end]
+
+[recipe]
+id = shakshuka
+name = Shakshuka
+icon = 🥘
+cuisine = Middle Eastern
+minutes = 25
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = eggs, tomato, one pan, dinner
+description = Eggs poached in a spicy tomato and pepper sauce, eaten with bread.
+ingredient = egg | 3 pcs
+ingredient = tomato | 3 medium
+ingredient = onion | 1
+ingredient = bell pepper | 1
+ingredient = garlic | 2 cloves
+ingredient = paprika | 1 tsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+optional = cumin | 1/2 tsp
+optional = bread | to serve
+optional = parsley | a few sprigs
+step = Chop the onion and bell pepper, slice the garlic and dice the tomatoes.
+step = Fry the onion and pepper in oil until soft. | 5
+step = Add garlic, paprika and cumin and stir for 30 seconds until it smells good.
+step = Add the tomatoes and a pinch of salt. Simmer until it becomes a thick sauce. | 8
+step = Make 3 small wells in the sauce and crack an egg into each one.
+step = Cover and cook until the whites are set but the yolks are still soft. | 5
+step = Top with parsley and serve straight from the pan with bread.
+[end]
+
+[recipe]
+id = cheesy-scrambled-eggs
+name = Cheesy Scrambled Eggs
+icon = 🧀
+cuisine = International
+minutes = 8
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = breakfast, quick, eggs
+description = Soft, creamy scrambled eggs with melted cheese.
+ingredient = egg | 3 pcs
+ingredient = milk | 2 tbsp
+ingredient = cheese | 30 g
+ingredient = butter | 1 tsp
+ingredient = salt | a pinch
+optional = green onion | 1 stalk
+step = Whisk the eggs, milk and salt together. Grate the cheese.
+step = Melt the butter in a pan on low heat and pour in the eggs.
+step = Stir slowly with a spatula, pushing the eggs from the edges to the middle. | 3
+step = When the eggs are almost set, take the pan off the heat and stir in the cheese.
+step = Serve immediately, topped with green onion if you like.
+[end]
+
+[recipe]
+id = french-toast
+name = French Toast
+icon = 🍞
+cuisine = International
+minutes = 15
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = breakfast, sweet, old bread
+description = The best way to rescue bread that is getting stale.
+ingredient = bread | 4 slices
+ingredient = egg | 2 pcs
+ingredient = milk | 100 ml
+ingredient = sugar | 1 tbsp
+ingredient = butter | 1 tbsp
+optional = cinnamon | 1/2 tsp
+optional = honey | to serve
+optional = banana | to serve
+step = Whisk the eggs, milk, sugar and cinnamon in a wide bowl.
+step = Dip each slice of bread into the mixture for a few seconds on each side.
+step = Melt butter in a pan on medium heat.
+step = Fry the slices until golden brown on both sides. | 4
+step = Serve with honey or sliced banana.
+[end]
+
+[recipe]
+id = banana-pancakes
+name = 2-Ingredient Banana Pancakes
+icon = 🍌
+cuisine = International
+minutes = 12
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = breakfast, sweet, gluten free, overripe banana
+description = Only banana and eggs. Perfect for bananas that are turning brown.
+ingredient = banana | 1 ripe
+ingredient = egg | 2 pcs
+ingredient = vegetable oil | 1 tsp
+optional = oats | 2 tbsp
+optional = cinnamon | a pinch
+optional = honey | to serve
+step = Mash the banana with a fork until smooth.
+step = Beat in the eggs (and oats or cinnamon if using).
+step = Lightly oil a pan on medium-low heat.
+step = Pour small circles of batter and cook until bubbles appear, then flip. | 2
+step = Cook the other side until golden. Repeat with the rest of the batter. | 1
+step = Serve warm, with honey if you have it.
+[end]
+
+[recipe]
+id = classic-pancakes
+name = Classic Pancakes
+icon = 🥞
+cuisine = International
+minutes = 25
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = breakfast, sweet, weekend
+description = Thick, fluffy pancakes from basic baking ingredients.
+ingredient = flour | 150 g
+ingredient = milk | 200 ml
+ingredient = egg | 1 pc
+ingredient = sugar | 1 tbsp
+ingredient = baking powder | 1 tsp
+ingredient = butter | 1 tbsp
+ingredient = salt | a pinch
+optional = honey | to serve
+optional = jam | to serve
+step = Mix flour, sugar, baking powder and salt in a bowl.
+step = In another bowl whisk the milk and egg, then melt the butter and add it.
+step = Pour the wet mix into the dry mix and stir until just combined. Small lumps are fine.
+step = Let the batter rest so the pancakes become fluffy. | 5
+step = Cook ladlefuls of batter in a lightly greased pan until bubbles form, then flip. | 2
+step = Serve with honey or jam.
+[end]
+
+[recipe]
+id = overnight-oats
+name = Overnight Oats
+icon = 🥣
+cuisine = International
+minutes = 5
+servings = 1
+difficulty = Easy
+equipment = none
+tags = breakfast, no cook, meal prep
+description = Mix it before bed, eat it cold before your 8 AM class.
+ingredient = oats | 50 g
+ingredient = milk | 120 ml
+ingredient = yogurt | 3 tbsp
+ingredient = honey | 1 tsp
+optional = banana | 1/2
+optional = walnuts | a handful
+optional = raisins | 1 tbsp
+step = Put the oats, milk and yogurt into a jar or container and stir well.
+step = Stir in the honey.
+step = Close the jar and keep it in the fridge overnight (at least 4 hours).
+step = In the morning, top with banana, walnuts or raisins and eat cold.
+[end]
+
+[recipe]
+id = oatmeal-porridge
+name = Warm Oatmeal Porridge
+icon = 🥣
+cuisine = International
+minutes = 10
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = breakfast, cheap, warm
+description = A cheap, filling breakfast that keeps you full until lunch.
+ingredient = oats | 50 g
+ingredient = milk | 250 ml
+ingredient = sugar | 1 tsp
+ingredient = salt | a pinch
+optional = butter | 1 tsp
+optional = raisins | 1 tbsp
+optional = apple | 1/2
+step = Pour the milk into a small pot and bring it to a gentle boil.
+step = Add oats, sugar and a pinch of salt.
+step = Cook on low heat, stirring often, until thick and creamy. | 5
+step = Add a small piece of butter and top with raisins or chopped apple.
+[end]
+
+[recipe]
+id = fried-potatoes
+name = Fried Potatoes with Onion
+icon = 🥔
+cuisine = Uzbek
+minutes = 30
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = potatoes, cheap, dinner
+description = Golden, crispy potato slices with soft onion, a home favourite.
+ingredient = potato | 4 medium
+ingredient = onion | 1
+ingredient = vegetable oil | 3 tbsp
+ingredient = salt | to taste
+optional = dill | a few sprigs
+optional = garlic | 1 clove
+step = Peel the potatoes and cut them into thin sticks or slices. Slice the onion.
+step = Heat the oil in a large pan until hot.
+step = Add the potatoes in one layer and fry without stirring so they get a crust. | 8
+step = Turn them over, add the onion and fry, turning from time to time. | 10
+step = Season with salt, sprinkle with chopped dill and serve.
+[end]
+
+[recipe]
+id = mashed-potatoes
+name = Creamy Mashed Potatoes
+icon = 🥔
+cuisine = International
+minutes = 30
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = potatoes, side dish, comfort
+description = Smooth mashed potatoes, great on their own or with sausages.
+ingredient = potato | 5 medium
+ingredient = milk | 100 ml
+ingredient = butter | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = dill | to serve
+step = Peel the potatoes and cut them into equal pieces.
+step = Cover with cold salted water and boil until a knife goes in easily. | 20
+step = Drain the water. Warm the milk.
+step = Mash the potatoes with butter, then add the warm milk little by little.
+step = Season with salt and serve with chopped dill.
+[end]
+
+[recipe]
+id = uzbek-plov
+name = Uzbek Plov (Student Version)
+icon = 🍚
+cuisine = Uzbek
+minutes = 80
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = uzbek, rice, weekend, sharing
+description = A simpler one-pot osh you can make in a dorm kitchen and share with roommates.
+video = https://www.youtube.com/watch?v=OeA39PDtU4k
+ingredient = rice | 400 g
+ingredient = beef | 400 g
+ingredient = carrot | 4 large
+ingredient = onion | 2
+ingredient = garlic | 1 head
+ingredient = cumin | 1 tsp
+ingredient = vegetable oil | 100 ml
+ingredient = salt | 1 tbsp
+ingredient = water | 600 ml
+optional = chickpeas | 1 can
+optional = raisins | 2 tbsp
+step = Wash the rice several times until the water is clear, then soak it in warm salted water.
+step = Cut the beef into small cubes, slice the onion, and cut the carrots into thin sticks.
+step = Heat the oil in a heavy pot (kazan) and brown the beef on high heat. | 7
+step = Add the onion and fry until golden. | 5
+step = Add the carrots on top and fry, stirring gently, until soft. | 8
+step = Add cumin, salt, chickpeas and raisins. Pour in water to cover and simmer (this is the zirvak). | 20
+step = Drain the rice and spread it evenly on top. Add water so it covers the rice by 1 cm.
+step = Cook on high heat until the water disappears from the surface.
+step = Push the whole garlic head into the rice, make a few holes with a spoon handle, cover tightly and steam on the lowest heat. | 20
+step = Mix gently, put on a big plate with meat on top and serve with achichuk salad.
+[end]
+
+[recipe]
+id = mastava
+name = Mastava (Rice Soup)
+icon = 🍲
+cuisine = Uzbek
+minutes = 55
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = uzbek, soup, rice, winter
+description = A warming Uzbek soup with rice, meat and vegetables, served with qatiq.
+video = https://www.youtube.com/watch?v=-maiNcVvT_Q
+ingredient = beef | 300 g
+ingredient = rice | 100 g
+ingredient = potato | 2
+ingredient = carrot | 1
+ingredient = onion | 1
+ingredient = tomato paste | 1 tbsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | 1.5 l
+optional = tomato | 1
+optional = yogurt | to serve
+optional = dill | to serve
+step = Cut the beef into small cubes. Dice the onion, carrot and potatoes.
+step = Fry the beef in oil in a pot until browned. | 5
+step = Add onion and carrot and fry until soft, then stir in the tomato paste. | 5
+step = Pour in the water, add salt and simmer. | 20
+step = Add the washed rice and potatoes and cook until the rice is soft. | 20
+step = Serve with a spoon of yogurt (qatiq) and chopped dill.
+[end]
+
+[recipe]
+id = chicken-noodle-soup
+name = Chicken Noodle Soup
+icon = 🍜
+cuisine = International
+minutes = 40
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = soup, chicken, sick day
+description = Light and comforting, the soup you want when you have a cold before exams.
+ingredient = chicken | 300 g
+ingredient = potato | 2
+ingredient = carrot | 1
+ingredient = onion | 1
+ingredient = pasta | 80 g
+ingredient = salt | to taste
+ingredient = water | 1.5 l
+optional = dill | to serve
+optional = bay leaf | 1
+optional = black pepper | a pinch
+step = Put the chicken in a pot with cold water and bring to a boil. Skim off the foam.
+step = Add the whole onion, bay leaf and salt and simmer. | 15
+step = Take out the chicken, cut it into small pieces and remove the onion.
+step = Add diced potato and carrot to the broth and cook. | 10
+step = Add the pasta and the chicken pieces and cook until the pasta is soft. | 7
+step = Season with pepper and serve with lots of dill.
+[end]
+
+[recipe]
+id = red-lentil-soup
+name = Red Lentil Soup
+icon = 🥣
+cuisine = Turkish
+minutes = 35
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = soup, vegan, cheap, protein
+description = Silky, protein-rich and very cheap. One of the best budget meals there is.
+ingredient = red lentils | 200 g
+ingredient = onion | 1
+ingredient = carrot | 1
+ingredient = tomato paste | 1 tbsp
+ingredient = cumin | 1 tsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | 1.2 l
+optional = garlic | 2 cloves
+optional = lemon | 1/2
+optional = chili flakes | a pinch
+step = Rinse the lentils. Dice the onion and carrot.
+step = Fry the onion and carrot in oil until soft. | 5
+step = Add garlic, cumin and tomato paste and stir for 1 minute.
+step = Add the lentils and water, bring to a boil and simmer until the lentils fall apart. | 20
+step = Blend or mash the soup until smooth and season with salt.
+step = Serve with a squeeze of lemon and chili flakes.
+[end]
+
+[recipe]
+id = achichuk
+name = Achichuk Salad
+icon = 🍅
+cuisine = Uzbek
+minutes = 10
+servings = 2
+difficulty = Easy
+equipment = none
+tags = uzbek, salad, no cook, side
+description = The fresh tomato and onion salad that goes with every plov.
+video = https://www.youtube.com/watch?v=FAvczsPPc7U
+ingredient = tomato | 3 medium
+ingredient = onion | 1
+ingredient = salt | to taste
+ingredient = black pepper | a pinch
+optional = basil | a few leaves
+optional = chili pepper | 1/2
+step = Slice the onion into very thin half rings. Rinse with cold water to soften the taste.
+step = Cut the tomatoes into thin half moons.
+step = Mix tomatoes and onion, season with salt and pepper.
+step = Add chopped basil or chili if you like and serve right away.
+[end]
+
+[recipe]
+id = cucumber-tomato-salad
+name = Cucumber & Tomato Salad
+icon = 🥗
+cuisine = Uzbek
+minutes = 10
+servings = 2
+difficulty = Easy
+equipment = none
+tags = salad, no cook, fresh, summer
+description = Crunchy summer salad with a light sour cream dressing.
+ingredient = cucumber | 2
+ingredient = tomato | 2
+ingredient = sour cream | 3 tbsp
+ingredient = salt | to taste
+optional = dill | a few sprigs
+optional = green onion | 1 stalk
+step = Wash and cut the cucumbers and tomatoes into bite-sized pieces.
+step = Chop the dill and green onion.
+step = Mix everything with sour cream and salt just before eating.
+[end]
+
+[recipe]
+id = pasta-tomato-sauce
+name = Pasta with Tomato Sauce
+icon = 🍝
+cuisine = Italian
+minutes = 20
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = pasta, vegetarian, cheap, dinner
+description = A simple, honest tomato pasta made from pantry basics.
+ingredient = pasta | 200 g
+ingredient = tomato paste | 2 tbsp
+ingredient = onion | 1
+ingredient = garlic | 2 cloves
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = tomato | 2
+optional = cheese | to serve
+optional = basil | a few leaves
+optional = oregano | 1/2 tsp
+step = Bring a big pot of salted water to the boil and cook the pasta. | 10
+step = Meanwhile fry the chopped onion in oil until soft. | 5
+step = Add garlic, tomato paste (and fresh tomato) and fry for a minute.
+step = Add half a cup of the pasta water and simmer into a sauce. | 3
+step = Drain the pasta and mix it with the sauce.
+step = Serve with grated cheese and basil.
+[end]
+
+[recipe]
+id = garlic-butter-pasta
+name = Garlic Butter Pasta
+icon = 🧄
+cuisine = Italian
+minutes = 15
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = pasta, vegetarian, quick, late night
+description = Four ingredients, fifteen minutes, maximum comfort.
+ingredient = pasta | 120 g
+ingredient = garlic | 3 cloves
+ingredient = butter | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = cheese | 30 g
+optional = parsley | a few sprigs
+optional = chili flakes | a pinch
+step = Cook the pasta in well-salted boiling water. | 10
+step = Slice the garlic thinly.
+step = Melt the butter in a pan on low heat and cook the garlic until just golden. | 2
+step = Add the drained pasta and a splash of pasta water and toss well.
+step = Finish with cheese, parsley and chili flakes.
+[end]
+
+[recipe]
+id = pasta-bolognese
+name = Pasta Bolognese
+icon = 🍝
+cuisine = Italian
+minutes = 35
+servings = 3
+difficulty = Medium
+equipment = stove
+tags = pasta, meat, dinner, meal prep
+description = A rich meat sauce. Make a big pot and eat it for days.
+ingredient = pasta | 300 g
+ingredient = minced meat | 300 g
+ingredient = onion | 1
+ingredient = garlic | 2 cloves
+ingredient = tomato paste | 3 tbsp
+ingredient = vegetable oil | 1 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = carrot | 1
+optional = oregano | 1 tsp
+optional = cheese | to serve
+step = Finely chop the onion, garlic and carrot.
+step = Fry the vegetables in oil until soft. | 5
+step = Add the minced meat and fry, breaking it up, until browned. | 7
+step = Stir in tomato paste, oregano, salt and a cup of water and simmer. | 15
+step = Meanwhile cook the pasta in salted water. | 10
+step = Serve the sauce on top of the pasta with grated cheese.
+[end]
+
+[recipe]
+id = mac-and-cheese
+name = Stovetop Mac & Cheese
+icon = 🧀
+cuisine = American
+minutes = 20
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = pasta, vegetarian, comfort
+description = Creamy cheese sauce made in one pot, no oven needed.
+ingredient = pasta | 200 g
+ingredient = cheese | 100 g
+ingredient = milk | 250 ml
+ingredient = butter | 1 tbsp
+ingredient = flour | 1 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = mustard | 1 tsp
+optional = paprika | a pinch
+step = Cook the pasta in salted water and drain. | 10
+step = In the same pot melt the butter, add flour and stir for 1 minute.
+step = Slowly pour in the milk while whisking, and cook until it thickens. | 3
+step = Take off the heat and stir in the grated cheese (and mustard) until melted.
+step = Mix in the pasta, season with salt and paprika and serve.
+[end]
+
+[recipe]
+id = tuna-pasta
+name = Tuna Tomato Pasta
+icon = 🐟
+cuisine = Italian
+minutes = 20
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = pasta, fish, protein, cheap
+description = Canned tuna turns plain pasta into a high-protein meal.
+ingredient = pasta | 200 g
+ingredient = canned tuna | 1 can
+ingredient = tomato paste | 2 tbsp
+ingredient = onion | 1
+ingredient = vegetable oil | 1 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = garlic | 1 clove
+optional = lemon | 1/2
+optional = parsley | to serve
+step = Cook the pasta in salted water. | 10
+step = Fry the chopped onion and garlic in oil until soft. | 4
+step = Add tomato paste and a few spoons of pasta water and simmer. | 2
+step = Add the drained tuna and break it into flakes.
+step = Mix with the pasta, add lemon juice and parsley and serve.
+[end]
+
+[recipe]
+id = egg-fried-rice
+name = Egg Fried Rice
+icon = 🍳
+cuisine = Asian
+minutes = 15
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = rice, leftovers, quick, asian
+description = The best way to use yesterday's cooked rice.
+ingredient = rice | 2 cups cooked
+ingredient = egg | 2 pcs
+ingredient = soy sauce | 2 tbsp
+ingredient = green onion | 2 stalks
+ingredient = vegetable oil | 2 tbsp
+optional = green peas | 3 tbsp
+optional = carrot | 1 small
+optional = garlic | 1 clove
+step = If you have no cooked rice, boil rice first and let it cool (cold rice fries best).
+step = Heat oil in a pan on high heat, scramble the eggs and push them to the side. | 1
+step = Add carrot, peas and garlic and stir fry. | 2
+step = Add the rice and fry, pressing it against the pan, until hot. | 4
+step = Add soy sauce and green onion, mix well and serve.
+[end]
+
+[recipe]
+id = chicken-fried-rice
+name = Chicken Fried Rice
+icon = 🍗
+cuisine = Asian
+minutes = 25
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = rice, chicken, asian, dinner
+description = A complete one-pan meal with chicken, egg and vegetables.
+ingredient = rice | 2 cups cooked
+ingredient = chicken | 200 g
+ingredient = egg | 1 pc
+ingredient = soy sauce | 2 tbsp
+ingredient = carrot | 1
+ingredient = onion | 1
+ingredient = vegetable oil | 2 tbsp
+optional = green onion | 2 stalks
+optional = green peas | 3 tbsp
+step = Cut the chicken into small cubes and dice the onion and carrot.
+step = Fry the chicken in hot oil until cooked through, then set aside. | 6
+step = Fry the onion and carrot in the same pan. | 3
+step = Push the vegetables aside, scramble the egg, then add the rice and chicken.
+step = Add soy sauce and stir fry until everything is hot. | 3
+step = Top with green onion and serve.
+[end]
+
+[recipe]
+id = upgraded-instant-noodles
+name = Upgraded Instant Noodles
+icon = 🍜
+cuisine = Asian
+minutes = 8
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = noodles, quick, late night, cheap
+description = Turn a pack of instant noodles into a real meal with an egg and greens.
+ingredient = instant noodles | 1 pack
+ingredient = egg | 1 pc
+ingredient = green onion | 1 stalk
+ingredient = water | 400 ml
+optional = soy sauce | 1 tsp
+optional = chili flakes | a pinch
+optional = spinach | a handful
+optional = sausage | 1
+step = Bring the water to a boil and add the noodles and half of the seasoning packet. | 2
+step = Crack the egg into the pot and do not stir; let it poach. | 2
+step = Add spinach or sliced sausage if you have them.
+step = Pour into a bowl and top with green onion, soy sauce and chili flakes.
+[end]
+
+[recipe]
+id = chicken-stir-fry
+name = Chicken & Pepper Stir-fry
+icon = 🫑
+cuisine = Asian
+minutes = 20
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = chicken, asian, dinner, high protein
+description = Juicy chicken and crunchy peppers in a garlic soy glaze.
+ingredient = chicken | 300 g
+ingredient = bell pepper | 2
+ingredient = onion | 1
+ingredient = garlic | 2 cloves
+ingredient = soy sauce | 3 tbsp
+ingredient = vegetable oil | 2 tbsp
+optional = ginger | 1 small piece
+optional = honey | 1 tsp
+optional = rice | to serve
+step = Cut chicken into thin strips. Slice the peppers and onion.
+step = Stir fry the chicken in very hot oil until browned. | 5
+step = Add the onion, peppers, garlic and ginger and stir fry. | 4
+step = Pour in the soy sauce and honey and toss until glossy. | 1
+step = Serve on rice.
+[end]
+
+[recipe]
+id = garlic-paprika-chicken
+name = Pan-fried Garlic Paprika Chicken
+icon = 🍗
+cuisine = International
+minutes = 25
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = chicken, high protein, dinner
+description = Golden chicken with a smoky paprika crust, ready in one pan.
+ingredient = chicken | 400 g
+ingredient = garlic | 3 cloves
+ingredient = paprika | 1 tsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+ingredient = black pepper | a pinch
+optional = lemon | 1/2
+optional = butter | 1 tbsp
+step = Pat the chicken dry and rub it with salt, pepper and paprika.
+step = Fry it in hot oil without moving it until golden. | 6
+step = Turn the pieces, lower the heat and cook through. | 8
+step = Add crushed garlic (and butter) for the last minute and spoon it over the chicken.
+step = Squeeze lemon on top and let it rest for 3 minutes before cutting.
+[end]
+
+[recipe]
+id = chicken-curry
+name = Easy Chicken Curry
+icon = 🍛
+cuisine = Indian
+minutes = 35
+servings = 3
+difficulty = Medium
+equipment = stove
+tags = chicken, curry, dinner, rice
+description = A mild, creamy curry using yogurt instead of cream.
+ingredient = chicken | 400 g
+ingredient = onion | 1
+ingredient = tomato | 2
+ingredient = garlic | 2 cloves
+ingredient = curry powder | 2 tsp
+ingredient = yogurt | 150 g
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+optional = ginger | 1 small piece
+optional = rice | to serve
+optional = cilantro | to serve
+step = Dice the onion and tomatoes, chop the garlic and ginger and cut the chicken into pieces.
+step = Fry the onion in oil until golden. | 6
+step = Add garlic, ginger and curry powder and stir for 1 minute.
+step = Add the chicken and fry until no longer pink outside. | 5
+step = Add the tomatoes and salt and simmer covered. | 12
+step = Take off the heat and stir in the yogurt. Serve with rice and cilantro.
+[end]
+
+[recipe]
+id = chickpea-curry
+name = Chickpea Curry
+icon = 🍛
+cuisine = Indian
+minutes = 25
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = vegan, curry, cheap, protein
+description = A filling vegan curry made from a can of chickpeas.
+ingredient = chickpeas | 1 can
+ingredient = onion | 1
+ingredient = tomato | 2
+ingredient = garlic | 2 cloves
+ingredient = curry powder | 2 tsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+optional = spinach | a handful
+optional = rice | to serve
+optional = cilantro | to serve
+step = Chop the onion, garlic and tomatoes. Drain and rinse the chickpeas.
+step = Fry the onion in oil until soft. | 5
+step = Add garlic and curry powder and stir for 1 minute.
+step = Add tomatoes, chickpeas, salt and a splash of water and simmer. | 12
+step = Stir in spinach until it wilts and serve with rice.
+[end]
+
+[recipe]
+id = beef-potato-stew
+name = Beef & Potato Stew
+icon = 🍲
+cuisine = Uzbek
+minutes = 70
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = beef, stew, winter, uzbek, dimlama
+description = A slow, hearty stew inspired by Uzbek dimlama.
+ingredient = beef | 400 g
+ingredient = potato | 4
+ingredient = carrot | 2
+ingredient = onion | 2
+ingredient = tomato paste | 2 tbsp
+ingredient = vegetable oil | 3 tbsp
+ingredient = salt | to taste
+ingredient = water | 500 ml
+optional = bay leaf | 2
+optional = bell pepper | 1
+optional = cabbage | 1/4 head
+step = Cut the beef into cubes and the vegetables into large chunks.
+step = Brown the beef in oil in a heavy pot. | 7
+step = Add the onion and carrot and fry. | 5
+step = Stir in the tomato paste, add water, bay leaf and salt, cover and simmer. | 30
+step = Add potatoes (and pepper and cabbage) and cook until soft. | 25
+step = Let it rest for 5 minutes and serve with bread.
+[end]
+
+[recipe]
+id = homemade-burger
+name = Homemade Burger
+icon = 🍔
+cuisine = American
+minutes = 25
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = meat, weekend, fast food at home
+description = Cheaper and better than delivery.
+ingredient = minced meat | 250 g
+ingredient = bread | 2 buns
+ingredient = onion | 1
+ingredient = tomato | 1
+ingredient = lettuce | 2 leaves
+ingredient = ketchup | 2 tbsp
+ingredient = salt | to taste
+ingredient = black pepper | a pinch
+optional = cheese | 2 slices
+optional = cucumber | 1
+optional = mayonnaise | 1 tbsp
+step = Season the minced meat with salt and pepper and shape 2 flat patties.
+step = Fry the patties in a hot dry pan. | 4
+step = Flip, put the cheese on top and cook the other side. | 4
+step = Toast the cut buns in the same pan. Slice tomato and onion.
+step = Build: bun, sauce, lettuce, patty, tomato, onion, top bun.
+[end]
+
+[recipe]
+id = meatballs-tomato
+name = Meatballs in Tomato Sauce
+icon = 🧆
+cuisine = International
+minutes = 40
+servings = 3
+difficulty = Medium
+equipment = stove
+tags = meat, dinner, meal prep
+description = Tender meatballs simmered in tomato sauce, great with rice or pasta.
+ingredient = minced meat | 400 g
+ingredient = egg | 1 pc
+ingredient = onion | 1
+ingredient = tomato paste | 3 tbsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | 300 ml
+optional = bread | 1 slice
+optional = garlic | 2 cloves
+optional = rice | to serve
+step = Grate half of the onion into the meat, add egg, soaked bread and salt and mix well.
+step = Roll into walnut-sized balls.
+step = Brown the meatballs in oil on all sides, then take them out. | 6
+step = Fry the rest of the onion, add tomato paste and water and bring to a boil.
+step = Return the meatballs, cover and simmer. | 20
+step = Serve with rice or pasta.
+[end]
+
+[recipe]
+id = quesadilla
+name = Cheese Quesadilla
+icon = 🌮
+cuisine = Mexican
+minutes = 10
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = quick, vegetarian, snack, lavash
+description = Crispy lavash with melted cheese. Add any leftovers you like.
+ingredient = lavash | 1 sheet
+ingredient = cheese | 80 g
+optional = bell pepper | 1/2
+optional = corn | 2 tbsp
+optional = chicken | leftover
+optional = chili flakes | a pinch
+step = Grate the cheese and chop any extra fillings.
+step = Spread the cheese and fillings over half of the lavash and fold it.
+step = Toast in a dry pan on medium heat until golden and the cheese melts. | 2
+step = Flip and toast the other side. | 2
+step = Cut into triangles and eat hot.
+[end]
+
+[recipe]
+id = chicken-lavash-wrap
+name = Chicken Lavash Wrap
+icon = 🌯
+cuisine = Uzbek
+minutes = 20
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = chicken, lunch, street food, lavash
+description = A homemade version of the lavash you buy on the street.
+ingredient = lavash | 2 sheets
+ingredient = chicken | 250 g
+ingredient = cucumber | 1
+ingredient = tomato | 1
+ingredient = mayonnaise | 2 tbsp
+ingredient = vegetable oil | 1 tbsp
+ingredient = salt | to taste
+optional = cabbage | a handful
+optional = ketchup | 1 tbsp
+optional = paprika | 1/2 tsp
+step = Cut the chicken into strips, season with salt and paprika.
+step = Fry the chicken in oil until cooked through. | 8
+step = Slice the cucumber, tomato and cabbage thinly.
+step = Spread mayonnaise and ketchup on the lavash, add vegetables and chicken.
+step = Roll tightly, folding in the sides, and toast seam-side down in a dry pan. | 2
+[end]
+
+[recipe]
+id = grilled-cheese
+name = Grilled Cheese Sandwich
+icon = 🥪
+cuisine = American
+minutes = 8
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = quick, vegetarian, snack
+description = Golden, buttery bread with a gooey cheese centre.
+ingredient = bread | 2 slices
+ingredient = cheese | 50 g
+ingredient = butter | 1 tbsp
+optional = tomato | 2 slices
+optional = sausage | 1
+step = Butter the outside of both slices of bread.
+step = Put cheese (and tomato) between the slices, buttered sides out.
+step = Fry on medium-low heat until golden. | 3
+step = Flip and fry the other side until the cheese melts. | 3
+[end]
+
+[recipe]
+id = tuna-sandwich
+name = Tuna Sandwich
+icon = 🥪
+cuisine = International
+minutes = 5
+servings = 2
+difficulty = Easy
+equipment = none
+tags = no cook, lunch, protein, fish
+description = A quick high-protein lunch with no cooking at all.
+ingredient = bread | 4 slices
+ingredient = canned tuna | 1 can
+ingredient = mayonnaise | 2 tbsp
+ingredient = black pepper | a pinch
+optional = cucumber | 1/2
+optional = onion | 1/4
+optional = lettuce | 2 leaves
+step = Drain the tuna and mash it with mayonnaise and pepper.
+step = Finely chop onion and slice cucumber if you have them.
+step = Spread the tuna on bread, add vegetables and close the sandwiches.
+[end]
+
+[recipe]
+id = bean-corn-salad
+name = Bean & Corn Salad
+icon = 🌽
+cuisine = Mexican
+minutes = 10
+servings = 2
+difficulty = Easy
+equipment = none
+tags = vegan, no cook, salad, meal prep
+description = Colourful, filling and ready in ten minutes from two cans.
+ingredient = beans | 1 can
+ingredient = corn | 1 can
+ingredient = onion | 1/2
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+optional = bell pepper | 1
+optional = lemon | 1/2
+optional = vinegar | 1 tsp
+optional = cilantro | a few sprigs
+step = Drain and rinse the beans and corn.
+step = Finely chop the onion and pepper.
+step = Mix everything with oil, lemon juice or vinegar and salt.
+step = Let it sit for a few minutes so the flavours mix, then serve. | 5
+[end]
+
+[recipe]
+id = vegetable-soup
+name = Simple Vegetable Soup
+icon = 🥕
+cuisine = International
+minutes = 35
+servings = 4
+difficulty = Easy
+equipment = stove
+tags = vegan, soup, cheap, healthy
+description = Uses up any vegetables that are getting old.
+ingredient = potato | 2
+ingredient = carrot | 1
+ingredient = onion | 1
+ingredient = cabbage | 1/4 head
+ingredient = tomato paste | 1 tbsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+ingredient = water | 1.5 l
+optional = bell pepper | 1
+optional = zucchini | 1
+optional = dill | to serve
+optional = chicken stock cube | 1
+step = Dice all vegetables into small even pieces.
+step = Fry onion and carrot in oil, then stir in tomato paste. | 5
+step = Add water (and stock cube) and bring to a boil.
+step = Add potatoes and cabbage and the other vegetables and simmer until soft. | 20
+step = Season with salt and serve with dill.
+[end]
+
+[recipe]
+id = stir-fried-cabbage
+name = Stir-fried Cabbage
+icon = 🥬
+cuisine = Uzbek
+minutes = 25
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = vegan, cabbage, cheap, side
+description = Cabbage is one of the cheapest vegetables; this makes it delicious.
+ingredient = cabbage | 1/2 head
+ingredient = onion | 1
+ingredient = carrot | 1
+ingredient = tomato paste | 1 tbsp
+ingredient = vegetable oil | 3 tbsp
+ingredient = salt | to taste
+optional = sausage | 2
+optional = black pepper | a pinch
+step = Shred the cabbage, slice the onion and grate the carrot.
+step = Fry onion and carrot in oil until soft. | 4
+step = Add the cabbage and fry, stirring, until it shrinks. | 8
+step = Add tomato paste, salt and a little water, cover and simmer until tender. | 10
+[end]
+
+[recipe]
+id = garlic-eggplant
+name = Eggplant with Tomato & Garlic
+icon = 🍆
+cuisine = Uzbek
+minutes = 30
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = vegan, vegetables, summer
+description = Soft fried eggplant in a garlicky tomato sauce.
+ingredient = eggplant | 2
+ingredient = tomato | 2
+ingredient = garlic | 3 cloves
+ingredient = onion | 1
+ingredient = vegetable oil | 4 tbsp
+ingredient = salt | to taste
+optional = bell pepper | 1
+optional = cilantro | to serve
+step = Cut the eggplant into cubes, salt them and leave for 10 minutes, then pat dry. | 10
+step = Fry the eggplant in oil until golden and soft, then set aside. | 8
+step = Fry the onion, add chopped tomatoes and garlic and cook into a sauce. | 6
+step = Return the eggplant, stir and serve warm or cold with cilantro.
+[end]
+
+[recipe]
+id = mushroom-potato-pan
+name = Mushroom & Potato Pan
+icon = 🍄
+cuisine = Russian
+minutes = 30
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = vegetarian, potatoes, mushrooms, dinner
+description = Crispy potatoes with mushrooms and a spoon of sour cream.
+ingredient = mushroom | 250 g
+ingredient = potato | 4
+ingredient = onion | 1
+ingredient = vegetable oil | 3 tbsp
+ingredient = salt | to taste
+optional = sour cream | 2 tbsp
+optional = dill | to serve
+optional = garlic | 1 clove
+step = Slice potatoes, mushrooms and onion.
+step = Fry the potatoes in oil until almost cooked. | 12
+step = Add the mushrooms and onion and fry until golden. | 8
+step = Season with salt, add sour cream and dill and serve.
+[end]
+
+[recipe]
+id = shepherd-salad
+name = Shepherd Salad with Cheese
+icon = 🥗
+cuisine = Mediterranean
+minutes = 10
+servings = 2
+difficulty = Easy
+equipment = none
+tags = salad, vegetarian, no cook, fresh
+description = Chunky tomato, cucumber and pepper salad with salty cheese.
+ingredient = tomato | 2
+ingredient = cucumber | 1
+ingredient = bell pepper | 1
+ingredient = onion | 1/2
+ingredient = cheese | 80 g
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | to taste
+optional = oregano | a pinch
+optional = lemon | 1/2
+step = Cut the tomatoes, cucumber and pepper into large chunks and slice the onion.
+step = Put everything in a bowl and crumble or cube the cheese on top.
+step = Dress with oil, lemon juice, oregano and a little salt.
+[end]
+
+[recipe]
+id = yogurt-fruit-bowl
+name = Yogurt Fruit Bowl
+icon = 🍓
+cuisine = International
+minutes = 5
+servings = 1
+difficulty = Easy
+equipment = none
+tags = breakfast, no cook, sweet, healthy
+description = A quick, sweet breakfast or snack between lectures.
+ingredient = yogurt | 200 g
+ingredient = banana | 1
+ingredient = honey | 1 tsp
+optional = apple | 1/2
+optional = walnuts | a handful
+optional = oats | 2 tbsp
+step = Spoon the yogurt into a bowl.
+step = Slice the banana (and apple) on top.
+step = Sprinkle with walnuts or oats and drizzle with honey.
+[end]
+
+[recipe]
+id = banana-milkshake
+name = Banana Milkshake
+icon = 🥤
+cuisine = International
+minutes = 5
+servings = 1
+difficulty = Easy
+equipment = none
+tags = drink, no cook, sweet
+description = Thick and sweet, no blender? Mash well and shake in a jar.
+ingredient = banana | 1
+ingredient = milk | 250 ml
+optional = honey | 1 tsp
+optional = cocoa | 1 tsp
+optional = peanut butter | 1 tbsp
+step = Mash the banana until completely smooth (or use a blender).
+step = Add the cold milk and honey or cocoa.
+step = Shake in a closed jar or blend until frothy and drink right away.
+[end]
+
+[recipe]
+id = fruit-salad
+name = Fruit Salad
+icon = 🍎
+cuisine = International
+minutes = 10
+servings = 2
+difficulty = Easy
+equipment = none
+tags = no cook, sweet, healthy, dessert
+description = A fresh dessert that uses up fruit before it goes bad.
+ingredient = apple | 1
+ingredient = banana | 1
+ingredient = orange | 1
+ingredient = yogurt | 3 tbsp
+optional = honey | 1 tsp
+optional = walnuts | a handful
+optional = raisins | 1 tbsp
+step = Peel the orange and cut all fruit into bite-sized pieces.
+step = Mix gently with yogurt and honey.
+step = Top with walnuts or raisins and serve cold.
+[end]
+
+[recipe]
+id = mug-cake
+name = Microwave Chocolate Mug Cake
+icon = 🍫
+cuisine = International
+minutes = 5
+servings = 1
+difficulty = Easy
+equipment = microwave
+tags = dessert, sweet, microwave, dorm
+description = A warm chocolate cake in a mug, made in the dorm microwave.
+ingredient = flour | 4 tbsp
+ingredient = sugar | 3 tbsp
+ingredient = cocoa | 2 tbsp
+ingredient = milk | 3 tbsp
+ingredient = egg | 1 pc
+ingredient = vegetable oil | 2 tbsp
+optional = baking powder | 1/4 tsp
+optional = walnuts | a few
+step = Mix flour, sugar, cocoa and baking powder in a large mug.
+step = Add the egg, milk and oil and whisk with a fork until smooth.
+step = Microwave on high until risen and set in the middle (about 90 seconds). | 90s
+step = Let it cool for a minute and eat from the mug.
+[end]
+
+[recipe]
+id = microwave-scrambled-eggs
+name = Microwave Scrambled Eggs
+icon = 🥚
+cuisine = International
+minutes = 4
+servings = 1
+difficulty = Easy
+equipment = microwave
+tags = breakfast, quick, microwave, dorm, eggs
+description = Hot scrambled eggs without a stove.
+ingredient = egg | 2 pcs
+ingredient = milk | 2 tbsp
+ingredient = salt | a pinch
+optional = cheese | 20 g
+optional = green onion | 1 stalk
+step = Whisk eggs, milk and salt in a microwave-safe mug or bowl.
+step = Microwave for 45 seconds, then stir. | 45s
+step = Microwave again for 30 to 45 seconds until just set. | 45s
+step = Stir in cheese and green onion and eat.
+[end]
+
+[recipe]
+id = draniki
+name = Potato Pancakes (Draniki)
+icon = 🥔
+cuisine = Belarusian
+minutes = 30
+servings = 3
+difficulty = Medium
+equipment = stove
+tags = potatoes, vegetarian, cheap
+description = Crispy grated potato pancakes served with sour cream.
+ingredient = potato | 5
+ingredient = egg | 1 pc
+ingredient = flour | 2 tbsp
+ingredient = onion | 1/2
+ingredient = vegetable oil | 4 tbsp
+ingredient = salt | to taste
+optional = sour cream | to serve
+optional = garlic | 1 clove
+step = Grate the potatoes and onion finely and squeeze out the extra liquid.
+step = Mix with egg, flour and salt.
+step = Spoon flat pancakes into hot oil and fry until golden. | 4
+step = Flip and fry the other side. | 4
+step = Drain on paper and serve hot with sour cream.
+[end]
+
+[recipe]
+id = chuchvara-sour-cream
+name = Chuchvara with Sour Cream
+icon = 🥟
+cuisine = Uzbek
+minutes = 15
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = uzbek, dumplings, quick, frozen
+description = Frozen dumplings done right, with sour cream and herbs.
+video = https://www.youtube.com/watch?v=hAFMuIrNK50
+ingredient = frozen dumplings | 400 g
+ingredient = salt | 1 tsp
+ingredient = water | 2 l
+ingredient = sour cream | 4 tbsp
+optional = butter | 1 tbsp
+optional = dill | to serve
+optional = bay leaf | 1
+optional = black pepper | a pinch
+step = Bring a big pot of salted water (with a bay leaf) to a boil.
+step = Add the frozen dumplings and stir so they do not stick.
+step = Cook until they float, then cook a few minutes more. | 7
+step = Drain, toss with butter and serve with sour cream, dill and pepper.
+[end]
+
+[recipe]
+id = buckwheat-egg-onion
+name = Buckwheat with Fried Onion & Egg
+icon = 🍲
+cuisine = Russian
+minutes = 25
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = buckwheat, cheap, healthy, vegetarian
+description = A cheap, protein-rich bowl that students across the region grew up with.
+ingredient = buckwheat | 150 g
+ingredient = onion | 1
+ingredient = egg | 2 pcs
+ingredient = butter | 1 tbsp
+ingredient = salt | to taste
+ingredient = water | 300 ml
+optional = mushroom | 100 g
+optional = dill | to serve
+step = Rinse the buckwheat and cook it in salted water, covered, until the water is absorbed. | 15
+step = Meanwhile fry the sliced onion (and mushrooms) in butter until golden. | 7
+step = Fry the eggs in the same pan. | 3
+step = Mix the onion into the buckwheat and top with the eggs and dill.
+[end]
+
+[recipe]
+id = sausage-pasta
+name = Sausage & Tomato Pasta
+icon = 🌭
+cuisine = International
+minutes = 20
+servings = 2
+difficulty = Easy
+equipment = stove
+tags = pasta, quick, sausage, dorm
+description = The dorm favourite: pasta, sausages and ketchup, made a little better.
+ingredient = pasta | 200 g
+ingredient = sausage | 3
+ingredient = onion | 1
+ingredient = tomato paste | 1 tbsp
+ingredient = vegetable oil | 1 tbsp
+ingredient = salt | to taste
+ingredient = water | for boiling
+optional = ketchup | 1 tbsp
+optional = cheese | to serve
+step = Cook the pasta in salted water. | 10
+step = Slice the sausages and onion and fry them in oil until browned. | 5
+step = Stir in tomato paste and a few spoons of pasta water.
+step = Mix in the drained pasta and serve with cheese.
+[end]
+
+[recipe]
+id = pumpkin-soup
+name = Creamy Pumpkin Soup
+icon = 🎃
+cuisine = International
+minutes = 40
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = soup, vegetarian, autumn
+description = Smooth, sweet autumn soup made from a cheap seasonal vegetable.
+ingredient = pumpkin | 600 g
+ingredient = onion | 1
+ingredient = carrot | 1
+ingredient = butter | 1 tbsp
+ingredient = salt | to taste
+ingredient = water | 700 ml
+optional = milk | 100 ml
+optional = garlic | 1 clove
+optional = ginger | a small piece
+step = Peel and cube the pumpkin, onion and carrot.
+step = Melt butter in a pot and soften the onion. | 5
+step = Add pumpkin, carrot, garlic, ginger, water and salt and simmer until very soft. | 25
+step = Mash or blend until smooth, stir in the milk and heat through.
+[end]
+
+[recipe]
+id = peanut-butter-banana-toast
+name = Peanut Butter Banana Toast
+icon = 🥜
+cuisine = American
+minutes = 5
+servings = 1
+difficulty = Easy
+equipment = none
+tags = breakfast, snack, no cook, quick
+description = Energy for a long study session in five minutes.
+ingredient = bread | 2 slices
+ingredient = peanut butter | 2 tbsp
+ingredient = banana | 1
+optional = honey | 1 tsp
+optional = cinnamon | a pinch
+step = Toast the bread if you can (a dry pan works too).
+step = Spread the peanut butter on the bread.
+step = Top with banana slices, a drizzle of honey and cinnamon.
+[end]
+
+[recipe]
+id = spinach-omelette
+name = Spinach & Cheese Omelette
+icon = 🥬
+cuisine = International
+minutes = 10
+servings = 1
+difficulty = Easy
+equipment = stove
+tags = breakfast, eggs, healthy, vegetarian
+description = A green, protein-packed omelette.
+ingredient = egg | 3 pcs
+ingredient = spinach | a handful
+ingredient = cheese | 30 g
+ingredient = butter | 1 tsp
+ingredient = salt | a pinch
+optional = garlic | 1 clove
+optional = tomato | 1
+step = Wilt the spinach (and garlic) in butter in a pan. | 1
+step = Pour in the beaten, salted eggs and tilt the pan to spread them.
+step = Cook on low heat until almost set, then add the cheese. | 3
+step = Fold in half and slide onto a plate.
+[end]
+
+[recipe]
+id = kettle-noodle-cup
+name = Kettle Noodle Cup with Egg & Greens
+icon = ☕
+cuisine = Asian
+minutes = 6
+servings = 1
+difficulty = Easy
+equipment = kettle
+tags = dorm, kettle, quick, noodles, late night
+description = No stove, only a kettle? This still makes a proper hot meal.
+ingredient = instant noodles | 1 pack
+ingredient = water | 400 ml
+ingredient = green onion | 1 stalk
+optional = egg | 1 (soft-boiled in advance)
+optional = soy sauce | 1 tsp
+optional = chili flakes | a pinch
+step = Boil the kettle.
+step = Put the noodles and seasoning in a large mug or bowl and pour boiling water over them.
+step = Cover with a plate and wait. | 3
+step = Stir, add soy sauce, chili and chopped green onion, and the egg if you have one.
+[end]
+
+# ---------------------------------------------------------------------------
+# Traditional Uzbek dishes. Each has a "video" link to a short, clear YouTube video of the whole dish.
+# ---------------------------------------------------------------------------
+
+[recipe]
+id = samsa
+name = Samsa (Meat Pastry)
+icon = 🥟
+cuisine = Uzbek
+minutes = 90
+servings = 4
+difficulty = Medium
+equipment = oven
+tags = pastry, lamb, baked, street food, somsa
+description = Flaky triangle pastries filled with juicy lamb, onion and cumin, the classic Uzbek street snack.
+video = https://www.youtube.com/watch?v=Kf_o3TpRsSg
+ingredient = flour | 500 g
+ingredient = water | 250 ml
+ingredient = butter | 100 g
+ingredient = lamb | 400 g
+ingredient = onion | 3 medium
+ingredient = cumin | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+ingredient = egg | 1 pc
+optional = sesame | 1 tbsp
+step = Mix the flour, warm water and salt, then knead the dough until smooth. Let it rest under a towel. | 20
+step = Cut the lamb into small cubes and chop the onions finely. Mix them with cumin, salt and pepper.
+step = Roll out the dough thin, spread it with soft butter, roll it up into a log and cut it into 12 pieces.
+step = Roll out each piece into a circle, put a spoon of filling in the middle and fold the edges into a triangle. Pinch to seal.
+step = Brush the samsa with beaten egg and sprinkle with sesame.
+step = Bake at 220°C until golden brown. | 25
+[end]
+
+[recipe]
+id = lagman
+name = Lagman (Noodles with Beef Sauce)
+icon = 🍜
+cuisine = Uzbek
+minutes = 60
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = noodles, beef, dinner, lagmon
+description = Long noodles under a thick beef and vegetable sauce. Spaghetti works fine for a student version.
+video = https://www.youtube.com/watch?v=gQ0yEzSA_rg
+ingredient = beef | 400 g
+ingredient = pasta | 300 g
+ingredient = bell pepper | 1 pc
+ingredient = tomato | 2 medium
+ingredient = onion | 1 medium
+ingredient = carrot | 1 medium
+ingredient = potato | 1 medium
+ingredient = garlic | 3 cloves
+ingredient = tomato paste | 1 tbsp
+ingredient = cumin | 1 tsp
+ingredient = vegetable oil | 3 tbsp
+ingredient = salt | 1 tsp
+ingredient = water | 1 l
+optional = radish | 1 small
+optional = cilantro | a few sprigs
+step = Cut the beef into thin strips. Dice the onion, carrot, potato and bell pepper.
+step = Heat the oil in a pot and fry the beef until browned. | 5
+step = Add the onion, carrot and pepper and fry them with the tomato paste and cumin. | 5
+step = Add the potato, tomatoes, garlic and water. Cover and simmer until the meat is tender. | 30
+step = Boil the pasta in salted water, then drain. | 10
+step = Put the noodles in deep bowls and ladle the thick sauce over them. Garnish with cilantro.
+[end]
+
+[recipe]
+id = shurpa
+name = Shurpa (Lamb & Vegetable Soup)
+icon = 🍲
+cuisine = Uzbek
+minutes = 105
+servings = 5
+difficulty = Easy
+equipment = stove
+tags = soup, lamb, dinner, shorva
+description = A clear, rich lamb broth with big pieces of potato, carrot and pepper.
+video = https://www.youtube.com/watch?v=nUJNfWbjdjk
+ingredient = lamb | 500 g
+ingredient = potato | 3 medium
+ingredient = carrot | 2 medium
+ingredient = onion | 1 medium
+ingredient = tomato | 2 medium
+ingredient = bell pepper | 1 pc
+ingredient = bay leaf | 2 pcs
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+ingredient = water | 2 l
+optional = dill | a few sprigs
+step = Rinse the lamb, put it in a large pot with cold water and bring to the boil. Skim off the foam. | 10
+step = Lower the heat, cover and simmer the broth. | 60
+step = Cut the carrots and potatoes into large chunks and slice the onion into rings.
+step = Add the vegetables, whole tomatoes, pepper and bay leaf. Simmer until the potatoes are soft. | 25
+step = Season with salt and pepper and serve the soup with plenty of chopped dill.
+[end]
+
+[recipe]
+id = manti
+name = Manti (Steamed Dumplings)
+icon = 🥟
+cuisine = Uzbek
+minutes = 90
+servings = 4
+difficulty = Hard
+equipment = stove
+tags = dumplings, lamb, steamed, dinner
+description = Big steamed dumplings with lamb and lots of onion. You need a steamer (mantiqasqon).
+video = https://www.youtube.com/watch?v=h7YQEBfrPUo
+ingredient = flour | 500 g
+ingredient = water | 250 ml
+ingredient = egg | 1 pc
+ingredient = lamb | 500 g
+ingredient = onion | 4 medium
+ingredient = butter | 50 g
+ingredient = cumin | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+optional = sour cream | to serve
+step = Mix the flour, water, egg and salt and knead a firm dough. Let it rest. | 20
+step = Chop the meat and onions very finely and mix with cumin, salt and pepper.
+step = Roll out the dough very thin and cut it into squares.
+step = Put a spoon of filling and a small piece of butter on each square, then pinch the corners together to seal.
+step = Grease the steamer racks with oil, put the manti on them and steam over boiling water. | 40
+step = Serve hot with sour cream.
+[end]
+
+[recipe]
+id = dimlama
+name = Dimlama (Layered Meat & Vegetable Stew)
+icon = 🥘
+cuisine = Uzbek
+minutes = 90
+servings = 5
+difficulty = Easy
+equipment = stove
+tags = stew, beef, vegetables, one pot
+description = Meat and vegetables layered in one pot and slowly steamed in their own juice. No stirring at all.
+video = https://www.youtube.com/watch?v=WFZS9y3DD3E
+ingredient = beef | 500 g
+ingredient = onion | 2 medium
+ingredient = carrot | 2 medium
+ingredient = potato | 4 medium
+ingredient = cabbage | 1/4 head
+ingredient = tomato | 3 medium
+ingredient = bell pepper | 2 pcs
+ingredient = eggplant | 1 pc
+ingredient = garlic | 1 head
+ingredient = cumin | 1 tsp
+ingredient = salt | 2 tsp
+ingredient = vegetable oil | 2 tbsp
+step = Cut the beef into medium pieces and slice the vegetables into big chunks.
+step = Heat the oil in a heavy pot and fry the meat on all sides. | 5
+step = Layer the onion, carrot, potato, eggplant, pepper and tomato on top of the meat. Season each layer with salt and cumin.
+step = Cover everything with cabbage leaves and put the whole garlic on top.
+step = Close the lid tightly and simmer on very low heat without stirring. | 75
+[end]
+
+[recipe]
+id = moshkichiri
+name = Moshkichiri (Mung Bean & Rice Porridge)
+icon = 🍚
+cuisine = Uzbek
+minutes = 80
+servings = 4
+difficulty = Easy
+equipment = stove
+tags = mung beans, rice, beef, comfort food
+description = A thick, warming porridge of mung beans, rice and meat. Very filling and cheap.
+video = https://www.youtube.com/watch?v=IyNbzFQZz7c
+ingredient = mung beans | 1 cup
+ingredient = rice | 1 cup
+ingredient = beef | 300 g
+ingredient = onion | 1 medium
+ingredient = carrot | 1 medium
+ingredient = tomato | 1 medium
+ingredient = vegetable oil | 3 tbsp
+ingredient = cumin | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = water | 1.5 l
+optional = yogurt | to serve
+step = Soak the mung beans in water and rinse the rice. | 30
+step = Cut the meat into small pieces and dice the onion and carrot.
+step = Heat the oil in a pot and fry the meat with the onion until browned. | 7
+step = Add the carrot, diced tomato and cumin and fry for a few minutes. | 3
+step = Add the mung beans and water and boil until the beans start to split. | 20
+step = Add the rice and cook, stirring often, until it is thick like porridge. | 20
+step = Serve hot with a spoon of yogurt on top.
+[end]
+
+[recipe]
+id = mashhurda
+name = Mashhurda (Mung Bean Soup)
+icon = 🍲
+cuisine = Uzbek
+minutes = 70
+servings = 4
+difficulty = Easy
+equipment = stove
+tags = soup, mung beans, beef, moshxorda
+description = A hearty soup of mung beans, rice and vegetables, served with a spoon of qatiq (yogurt).
+video = https://www.youtube.com/watch?v=ZhP4UuQpM7Y
+ingredient = mung beans | 1 cup
+ingredient = rice | 1/2 cup
+ingredient = beef | 300 g
+ingredient = potato | 2 medium
+ingredient = carrot | 1 medium
+ingredient = onion | 1 medium
+ingredient = tomato paste | 1 tbsp
+ingredient = vegetable oil | 2 tbsp
+ingredient = salt | 1 tsp
+ingredient = water | 2 l
+optional = yogurt | to serve
+optional = cilantro | a few sprigs
+step = Rinse the mung beans and boil them in water until they start to open. | 25
+step = Cut the beef into small pieces and dice the onion, carrot and potato.
+step = Fry the meat and onion in oil, then add the carrot and tomato paste and fry. | 8
+step = Add the fried mixture, potatoes and rice to the beans. Simmer until the rice is soft. | 20
+step = Season with salt and pepper and serve the soup with yogurt and chopped cilantro.
+[end]
+
+[recipe]
+id = chalop
+name = Chalop (Cold Yogurt Soup)
+icon = 🥒
+cuisine = Uzbek
+minutes = 10
+servings = 3
+difficulty = Easy
+equipment = none
+tags = cold, summer, vegetarian, no cooking, yogurt
+description = A refreshing cold soup of qatiq (yogurt), cucumber and herbs for hot summer days.
+video = https://www.youtube.com/watch?v=5QRZT9SCI0o
+ingredient = yogurt | 500 g
+ingredient = water | 300 ml cold
+ingredient = cucumber | 2 pcs
+ingredient = dill | 1 small bunch
+ingredient = cilantro | 1 small bunch
+ingredient = green onion | 2 stalks
+ingredient = salt | 1/2 tsp
+optional = radish | 1 small
+step = Mix the yogurt with cold water and salt until smooth.
+step = Dice the cucumbers and radish into small cubes.
+step = Chop the dill, cilantro and green onion.
+step = Mix everything into the yogurt and serve cold, with ice if it is a hot day.
+[end]
+
+[recipe]
+id = tuxum-barak
+name = Tuxum Barak (Egg Dumplings)
+icon = 🥚
+cuisine = Uzbek
+minutes = 60
+servings = 3
+difficulty = Hard
+equipment = stove
+tags = dumplings, eggs, vegetarian, Khorezm
+description = Thin dough pockets filled with seasoned egg and boiled, a speciality of Khorezm.
+video = https://www.youtube.com/watch?v=jbrDlbN_ox4
+ingredient = flour | 300 g
+ingredient = water | 150 ml
+ingredient = egg | 6 pcs
+ingredient = milk | 100 ml
+ingredient = butter | 50 g
+ingredient = salt | 1 tsp
+optional = green onion | 2 stalks
+step = Knead a firm dough from the flour, water and salt and let it rest. | 15
+step = Beat the eggs with the milk, salt and chopped green onion.
+step = Roll out the dough thin and cut it into long strips. Fold each strip in half and seal the sides to make little pockets.
+step = Spoon some egg mixture into each of the pockets and pinch the top closed.
+step = Boil the barak in salted water until they float. | 5
+step = Serve with a piece of butter or a spoon of yogurt.
+[end]
+
+[recipe]
+id = kuk-somsa
+name = Kuk Somsa (Green Herb Samsa)
+icon = 🥬
+cuisine = Uzbek
+minutes = 60
+servings = 4
+difficulty = Medium
+equipment = oven
+tags = pastry, vegetarian, spring, herbs, baked
+description = Spring pastries filled with spinach, green onion and fresh herbs.
+video = https://www.youtube.com/watch?v=h6-WZ-hlMy8
+ingredient = flour | 400 g
+ingredient = water | 200 ml
+ingredient = butter | 80 g
+ingredient = spinach | 300 g
+ingredient = green onion | 1 bunch
+ingredient = dill | 1 bunch
+ingredient = cilantro | 1 bunch
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+step = Knead a soft dough from the flour, water and salt and let it rest. | 20
+step = Chop the spinach, green onion, dill and cilantro and mix with salt, pepper and melted butter.
+step = Roll out the dough into thin circles.
+step = Put a handful of greens on each circle and fold it into a half-moon. Pinch the edges to seal.
+step = Brush with butter and bake until golden. | 25
+[end]
+
+[recipe]
+id = qovoq-somsa
+name = Qovoq Somsa (Pumpkin Samsa)
+icon = 🎃
+cuisine = Uzbek
+minutes = 75
+servings = 4
+difficulty = Medium
+equipment = oven
+tags = pastry, vegetarian, autumn, pumpkin, baked
+description = Sweet and savoury autumn pastries with pumpkin, onion and cumin.
+video = https://www.youtube.com/watch?v=DhL1yOo61w0
+ingredient = flour | 400 g
+ingredient = water | 200 ml
+ingredient = butter | 100 g
+ingredient = pumpkin | 600 g
+ingredient = onion | 2 medium
+ingredient = sugar | 1 tsp
+ingredient = cumin | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+step = Knead a smooth dough from the flour, water and salt and let it rest. | 20
+step = Peel the pumpkin and cut it into very small cubes. Dice the onion.
+step = Mix the pumpkin with the onion, cumin, sugar, salt, pepper and a few pieces of butter.
+step = Roll out the dough thin and cut it into circles. Fill each circle and fold it into a triangle.
+step = Bake at 200°C until golden brown. | 30
+[end]
+
+[recipe]
+id = qozon-kabob
+name = Qozon Kabob (Lamb with Fried Potatoes)
+icon = 🍖
+cuisine = Uzbek
+minutes = 60
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = lamb, potatoes, dinner, kazan kebab
+description = Lamb fried and stewed in a heavy pot, served with golden fried potatoes.
+video = https://www.youtube.com/watch?v=6Rnkes-9SfI
+ingredient = lamb | 600 g
+ingredient = potato | 6 medium
+ingredient = onion | 2 medium
+ingredient = cumin | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+ingredient = vegetable oil | 4 tbsp
+optional = dill | a few sprigs
+step = Cut the lamb into large pieces and cut the potatoes into quarters.
+step = Heat the oil in a heavy pot and fry the lamb on high heat until browned on all sides. | 10
+step = Season with salt, pepper and cumin, cover and cook on low heat. | 20
+step = Fry the potatoes in a pan in hot oil until golden. | 15
+step = Add the potatoes and onion rings to the meat, cover and cook everything together. | 10
+step = Sprinkle with dill and serve.
+[end]
+
+[recipe]
+id = shashlik
+name = Shashlik (Lamb Skewers)
+icon = 🍢
+cuisine = Uzbek
+minutes = 60
+servings = 4
+difficulty = Medium
+equipment = oven
+tags = lamb, skewers, grill, kebab, party
+description = Marinated lamb skewers with raw onion. Made under the oven grill instead of a mangal.
+video = https://www.youtube.com/watch?v=beY7qmk1Eoo
+ingredient = lamb | 600 g
+ingredient = onion | 3 medium
+ingredient = vinegar | 2 tbsp
+ingredient = cumin | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | 1/2 tsp
+optional = chili flakes | a pinch
+optional = bread | to serve
+step = Cut the lamb into 3 cm cubes. Slice the onions into rings.
+step = Mix the meat with half of the onion, the vinegar, cumin, salt and pepper and leave it to marinate. | 30
+step = Thread the meat onto skewers.
+step = Grill the skewers under the oven grill, turning them every few minutes. | 15
+step = Serve with the rest of the raw onion rings and fresh bread.
+[end]
+
+[recipe]
+id = shirguruch
+name = Shirguruch (Milk Rice Porridge)
+icon = 🥛
+cuisine = Uzbek
+minutes = 40
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = breakfast, rice, milk, vegetarian
+description = Creamy rice cooked in milk with a piece of butter on top, a traditional Uzbek breakfast.
+video = https://www.youtube.com/watch?v=KX5N8--ewvE
+ingredient = rice | 1 cup
+ingredient = milk | 1 l
+ingredient = water | 2 cups
+ingredient = butter | 30 g
+ingredient = sugar | 1 tbsp
+ingredient = salt | a pinch
+step = Rinse the rice until the water is clear.
+step = Boil the rice in the water until the water is almost gone. | 10
+step = Add the milk, salt and sugar and simmer on low heat, stirring often, until thick and creamy. | 25
+step = Serve hot with a piece of butter on top.
+[end]
+
+[recipe]
+id = katlama
+name = Katlama (Layered Flatbread)
+icon = 🫓
+cuisine = Uzbek
+minutes = 45
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = bread, vegetarian, tea time, qatlama
+description = Crispy, flaky fried flatbread made of many thin buttered layers. Perfect with tea.
+video = https://www.youtube.com/watch?v=qRFH_0tyJ9Y
+ingredient = flour | 400 g
+ingredient = water | 220 ml
+ingredient = butter | 80 g
+ingredient = salt | 1 tsp
+ingredient = vegetable oil | 4 tbsp
+step = Knead a soft dough from the flour, warm water and salt and let it rest. | 15
+step = Roll out the dough very thin, spread it with soft butter and roll it up into a tight log.
+step = Twist the log into a spiral, press it flat and roll out the dough into a round flatbread.
+step = Fry the katlama in a pan in hot oil on both sides until golden and crispy. | 6
+step = Cut it into wedges and serve hot with tea.
+[end]
+
+[recipe]
+id = chak-chak
+name = Chak-chak (Honey Dough Bites)
+icon = 🍯
+cuisine = Uzbek
+minutes = 60
+servings = 6
+difficulty = Medium
+equipment = stove
+tags = dessert, sweet, honey, wedding, holiday
+description = Small crunchy pieces of fried dough held together with hot honey. A festive dessert.
+video = https://www.youtube.com/watch?v=C1Md1aiud1s
+ingredient = flour | 300 g
+ingredient = egg | 3 pcs
+ingredient = salt | a pinch
+ingredient = vegetable oil | 500 ml
+ingredient = honey | 150 g
+ingredient = sugar | 50 g
+optional = walnuts | a handful
+step = Crack the eggs into a bowl and beat them with a pinch of salt.
+step = Add the flour and knead a firm dough. Let it rest. | 15
+step = Roll out the dough thin and cut it into thin strips, then into small pieces.
+step = Deep-fry the small dough strips in hot oil until light golden. Drain them on paper. | 5
+step = Simmer the honey with the sugar until it bubbles. | 2
+step = Pour the honey over the fried pieces, mix gently and shape into a mound. Let it set. | 30
+[end]
+
+[recipe]
+id = holvaitar
+name = Holvaitar (Flour Halva)
+icon = 🍮
+cuisine = Uzbek
+minutes = 25
+servings = 4
+difficulty = Easy
+equipment = stove
+tags = dessert, sweet, vegetarian, tea time
+description = A warm, sweet flour halva made from just butter, flour, sugar and water.
+video = https://www.youtube.com/watch?v=DMWe5bXLD7s
+ingredient = flour | 1 cup
+ingredient = butter | 100 g
+ingredient = sugar | 1 cup
+ingredient = water | 2 cups
+optional = walnuts | a handful
+step = Melt the butter in a pan and fry the flour on low heat, stirring all the time, until golden. | 10
+step = Boil the water with the sugar in a pot. | 3
+step = Slowly pour the sweet water into the flour, stirring fast so there are no lumps.
+step = Cook while stirring until thick. | 5
+step = Serve warm with chopped walnuts.
+[end]
+
+[recipe]
+id = uzbek-non
+name = Uzbek Non (Flatbread)
+icon = 🍞
+cuisine = Uzbek
+minutes = 120
+servings = 4
+difficulty = Medium
+equipment = oven
+tags = bread, baked, vegetarian, patir
+description = Round Uzbek bread with a thin stamped middle and a soft thick rim, baked in a home oven.
+video = https://www.youtube.com/watch?v=H7xOVBSR9wM
+ingredient = flour | 500 g
+ingredient = water | 300 ml
+ingredient = yeast | 1 tsp
+ingredient = sugar | 1 tsp
+ingredient = salt | 1 tsp
+optional = sesame | 1 tbsp
+step = Mix the warm water, yeast and sugar and wait until foamy. | 10
+step = Add the flour and salt and knead a smooth dough. | 10
+step = Cover and let the dough rise in a warm place. | 60
+step = Divide the dough into balls and roll each one out into a round flatbread. Press the middle flat with your fingers.
+step = Prick the middle with a fork, brush with water and sprinkle with sesame.
+step = Bake at 230°C until golden. | 20
+[end]
+
+[recipe]
+id = nohat-shorak
+name = Nohat Shorak (Chickpea Snack)
+icon = 🫘
+cuisine = Uzbek
+minutes = 30
+servings = 3
+difficulty = Easy
+equipment = stove
+tags = snack, chickpeas, vegan, street food
+description = Warm salted chickpeas with vinegar onion, a popular street snack.
+video = https://www.youtube.com/watch?v=Vvad_F0RlEM
+ingredient = chickpeas | 2 cans
+ingredient = onion | 1 medium
+ingredient = vinegar | 2 tbsp
+ingredient = cumin | a pinch
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+ingredient = water | 1 l
+optional = chili pepper | 1 small
+step = Rinse the chickpeas and boil them in salted water with a pinch of cumin. | 15
+step = Slice the onion into thin rings and pour the vinegar over them.
+step = Drain the chickpeas and mix them with the onion, salt, pepper and chopped chili.
+step = Serve warm as a snack, sprinkled with black pepper.
+[end]
+
+[recipe]
+id = khanum
+name = Xonim (Steamed Potato Roll)
+icon = 🌀
+cuisine = Uzbek
+minutes = 80
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = steamed, potato, vegetarian, khanum
+description = A big rolled dough spiral with a potato and onion filling, cooked in the manti steamer.
+video = https://www.youtube.com/watch?v=2xZKtcG78jo
+ingredient = flour | 400 g
+ingredient = water | 200 ml
+ingredient = potato | 4 medium
+ingredient = onion | 2 medium
+ingredient = butter | 50 g
+ingredient = cumin | 1/2 tsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+optional = minced meat | 300 g
+optional = sour cream | to serve
+step = Knead a firm dough from the flour, water and salt and let it rest. | 15
+step = Grate the potatoes and chop the onions. Mix them with salt, pepper, cumin and melted butter.
+step = Roll out the dough into a thin sheet and spread the filling over it.
+step = Roll up the dough like a log and pinch the edges to seal.
+step = Steam the coiled roll on greased steamer racks until it is cooked through. | 40
+step = Cut into pieces and serve with sour cream.
+[end]
+
+[recipe]
+id = bulgor-dolma
+name = Bulgor Dolma (Stuffed Peppers)
+icon = 🫑
+cuisine = Uzbek
+minutes = 70
+servings = 4
+difficulty = Medium
+equipment = stove
+tags = peppers, minced meat, rice, dinner
+description = Bell peppers stuffed with minced meat and rice, gently stewed in tomato sauce.
+video = https://www.youtube.com/watch?v=S7AimUEmkwo
+ingredient = bell pepper | 6 pcs
+ingredient = minced meat | 400 g
+ingredient = rice | 1/2 cup
+ingredient = onion | 1 medium
+ingredient = carrot | 1 medium
+ingredient = tomato paste | 2 tbsp
+ingredient = salt | 1 tsp
+ingredient = black pepper | a pinch
+ingredient = water | 1 l
+optional = sour cream | to serve
+optional = dill | a few sprigs
+step = Rinse the rice. Cut the tops off the peppers and remove the seeds.
+step = Grate the carrot and chop the onion. Mix the minced meat with the rice, half of the onion and carrot, salt and pepper.
+step = Stuff the peppers tightly with the meat and rice mixture.
+step = Fry the rest of the onion and carrot with the tomato paste in a pot. | 5
+step = Stand the peppers in the pot, add water to cover half of them and simmer under a lid. | 40
+step = Serve with sour cream and dill.
+[end]
+
+[recipe]
+id = gumma
+name = Gumma (Fried Meat Pies)
+icon = 🥯
+cuisine = Uzbek
+minutes = 90
+servings = 5
+difficulty = Medium
+equipment = stove
+tags = pastry, minced meat, fried, street food
+description = Soft yeast pies with a meat and onion filling, deep-fried until golden.
+video = https://www.youtube.com/watch?v=SwXHeEaL5N4
+ingredient = flour | 500 g
+ingredient = water | 300 ml
+ingredient = yeast | 1 tsp
+ingredient = sugar | 1 tsp
+ingredient = salt | 1 tsp
+ingredient = minced meat | 300 g
+ingredient = onion | 2 medium
+ingredient = cumin | 1/2 tsp
+ingredient = black pepper | a pinch
+ingredient = vegetable oil | 500 ml
+step = Mix the warm water with the yeast and sugar, add the flour and salt and knead a soft dough. | 10
+step = Cover the dough and let it rise. | 40
+step = Fry the minced meat with chopped onion, cumin, salt and pepper. | 8
+step = Divide the dough into balls and roll each one out into a small circle.
+step = Put filling on each circle, fold it over and pinch the edges to seal.
+step = Deep-fry the pies in hot oil, turning once, until golden. | 6
+[end]
+
+[recipe]
+id = kok-choy
+name = Kok Choy (Uzbek Green Tea)
+icon = 🍵
+cuisine = Uzbek
+minutes = 10
+servings = 4
+difficulty = Easy
+equipment = kettle
+tags = drink, tea, vegan, hospitality
+description = Green tea brewed in a teapot and "returned" three times, served half full in a piyola.
+video = https://www.youtube.com/watch?v=1JxZ1Ral2ig
+ingredient = green tea | 2 tsp
+ingredient = water | 500 ml
+optional = honey | to serve
+step = Boil the water in the kettle. | 3
+step = Warm the teapot with a little hot water and put in the green tea.
+step = Pour in the hot water, cover the teapot with the lid and let it brew. | 3
+step = Pour a cup of tea and pour it back into the teapot three times (this is called qaytarish).
+step = Pour the tea into each piyola only half full and serve it with both hands.
+[end]

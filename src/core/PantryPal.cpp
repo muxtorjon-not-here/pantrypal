@@ -1,0 +1,248 @@
+// PantryPal.cpp - loading/saving everything and the high-level actions used by both front ends.
+#include "PantryPal.h"
+#include "StringUtils.h"
+
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <map>
+
+PantryPalApp::PantryPalApp(const std::string& dataDirectory, const std::string& stateDirectory)
+    : dataDir_(dataDirectory), stateDir_(stateDirectory.empty() ? dataDirectory : stateDirectory) {}
+
+std::string PantryPalApp::path(const std::string& fileName) const { return dataDir_ + "/" + fileName; }
+std::string PantryPalApp::statePath(const std::string& fileName) const { return stateDir_ + "/" + fileName; }
+std::string PantryPalApp::userPath(const std::string& fileName) const {
+    return userFolder_.empty() ? statePath(fileName) : stateDir_ + "/" + userFolder_ + "/" + fileName;
+}
+
+void PantryPalApp::loadUserFiles() {
+    // Start from empty objects: a missing file must not leave the previous user's data behind.
+    pantry = Pantry();
+    favorites = Favorites();
+    shopping = ShoppingList();
+    history = CookingHistory();
+    settings = Settings();
+    pantry.load(userPath("pantry.txt"));
+    favorites.load(userPath("favorites.txt"));
+    shopping.load(userPath("shopping.txt"));
+    history.load(userPath("history.txt"));
+    settings.load(userPath("settings.txt"));
+}
+
+void PantryPalApp::useUserFolder(const std::string& folder) {
+    if (folder == userFolder_) return;
+    userFolder_ = folder;
+    if (!folder.empty()) {
+        std::error_code ignored;
+        std::filesystem::create_directories(stateDir_ + "/" + folder, ignored);
+    }
+    loadUserFiles();
+}
+
+std::string PantryPalApp::today() const { return todayOverride_.empty() ? todayDate() : todayOverride_; }
+
+bool PantryPalApp::load(std::vector<std::string>& messages) {
+    bool ok = true;
+
+    if (!catalog.loadFromFile(path("ingredients.txt"))) ok = false;
+    for (const std::string& e : catalog.errors()) messages.push_back("[ingredients] " + e);
+
+    if (!recipes.loadFromFile(path("recipes.txt"), catalog, false)) {
+        messages.push_back("[recipes] Cannot open " + path("recipes.txt"));
+        ok = false;
+    }
+    recipes.loadFromFile(statePath("user_recipes.txt"), catalog, true); // optional file
+    for (const std::string& e : recipes.errors()) messages.push_back("[recipes] " + e);
+
+    // Changes made to built-in recipes on the admin page replace the shipped version.
+    RecipeBook edits;
+    if (edits.loadFromFile(statePath("recipe_edits.txt"), catalog, false)) {
+        for (const Recipe& edited : edits.all()) {
+            const Recipe* original = recipes.find(edited.id);
+            if (original == nullptr || original->userCreated) continue;
+            if (recipes.replace(edited, catalog).empty()) editedIds_.push_back(edited.id);
+        }
+        for (const std::string& e : edits.errors()) messages.push_back("[recipe edits] " + e);
+    }
+    ratings.load(statePath("ratings.txt"));
+
+    // Step videos are optional: without the file, recipes simply show text and photos.
+    techniques.loadFromFile(path("techniques.txt"));
+    for (const std::string& e : techniques.errors()) messages.push_back("[techniques] " + e);
+
+    // User files are optional: on the very first run they do not exist yet.
+    loadUserFiles();
+
+    // Remove pantry items that are not in the catalog anymore (e.g. a hand-edited file).
+    std::vector<std::string> unknown;
+    for (const PantryItem& item : pantry.items()) {
+        if (catalog.find(item.name) == nullptr) unknown.push_back(item.name);
+    }
+    for (const std::string& name : unknown) {
+        pantry.remove(name);
+        messages.push_back("[pantry] Removed unknown ingredient '" + name + "'");
+    }
+    // Remove favorites that point to recipes that no longer exist.
+    std::vector<std::string> ids = favorites.ids();
+    for (const std::string& id : ids) {
+        if (recipes.find(id) == nullptr) favorites.remove(id);
+    }
+    return ok;
+}
+
+bool PantryPalApp::savePantry() const { return pantry.save(userPath("pantry.txt")); }
+bool PantryPalApp::saveFavorites() const { return favorites.save(userPath("favorites.txt")); }
+bool PantryPalApp::saveShopping() const { return shopping.save(userPath("shopping.txt")); }
+bool PantryPalApp::saveHistory() const { return history.save(userPath("history.txt")); }
+bool PantryPalApp::saveSettings() const { return settings.save(userPath("settings.txt")); }
+bool PantryPalApp::saveUserRecipes() const { return recipes.saveUserRecipes(statePath("user_recipes.txt")); }
+bool PantryPalApp::saveRatings() const { return ratings.save(statePath("ratings.txt")); }
+
+bool PantryPalApp::saveRecipeEdits() const {
+    std::ofstream file(statePath("recipe_edits.txt"));
+    if (!file.is_open()) return false;
+    file << "# Built-in recipes changed on the admin page. They replace the version in recipes.txt.\n\n";
+    for (const std::string& id : editedIds_) {
+        const Recipe* recipe = recipes.find(id);
+        if (recipe != nullptr) writeRecipe(file, *recipe);
+    }
+    return true;
+}
+
+bool PantryPalApp::isEdited(const std::string& id) const {
+    return std::find(editedIds_.begin(), editedIds_.end(), id) != editedIds_.end();
+}
+
+std::vector<std::string> PantryPalApp::updateRecipe(const Recipe& recipe) {
+    std::vector<std::string> problems = recipes.replace(recipe, catalog);
+    if (!problems.empty()) return problems;
+    const Recipe* saved = recipes.find(recipe.id);
+    if (saved->userCreated) {
+        saveUserRecipes();
+    } else {
+        if (!isEdited(recipe.id)) editedIds_.push_back(recipe.id);
+        saveRecipeEdits();
+    }
+    return problems;
+}
+
+bool PantryPalApp::deleteUserRecipe(const std::string& id) {
+    if (!recipes.removeUserRecipe(id)) return false;
+    ratings.removeRecipe(id);
+    favorites.remove(id);
+    saveUserRecipes();
+    saveRatings();
+    saveFavorites();
+    return true;
+}
+
+bool PantryPalApp::saveAll() const {
+    bool ok = savePantry();
+    ok = saveFavorites() && ok;
+    ok = saveShopping() && ok;
+    ok = saveHistory() && ok;
+    ok = saveSettings() && ok;
+    ok = saveUserRecipes() && ok;
+    ok = saveRatings() && ok;
+    return ok;
+}
+
+std::vector<MatchResult> PantryPalApp::findRecipes(const MatchQuery& query) const {
+    return ::findRecipes(recipes, pantry, catalog, query, today());
+}
+
+MatchResult PantryPalApp::evaluate(const Recipe& recipe) const {
+    return evaluateRecipe(recipe, pantry, catalog, settings.assumeStaples, today());
+}
+
+int PantryPalApp::addMissingToShopping(const Recipe& recipe) {
+    MatchResult match = evaluate(recipe);
+    int added = 0;
+    for (const std::string& name : match.missing) {
+        if (shopping.add(name, recipe.name)) added++;
+    }
+    return added;
+}
+
+int PantryPalApp::moveCheckedToPantry() {
+    std::vector<std::string> bought = shopping.checkedNames();
+    int moved = 0;
+    for (const std::string& name : bought) {
+        const Ingredient* known = catalog.find(name);
+        if (known != nullptr) {
+            pantry.add(known->name, "", today());
+            moved++;
+        }
+    }
+    shopping.clearChecked();
+    return moved;
+}
+
+CookedEntry PantryPalApp::markCooked(const Recipe& recipe, bool useIngredients) {
+    CookedEntry entry;
+    entry.date = today();
+    entry.recipeId = recipe.id;
+
+    MatchResult match = evaluate(recipe);
+    for (const IngredientCheck& check : match.checks) {
+        if (check.expiringSoon) entry.rescued++;
+    }
+    if (useIngredients) {
+        // Used-up ingredients leave the pantry; staples (salt, oil...) are assumed to last.
+        for (const IngredientCheck& check : match.checks) {
+            const Ingredient* info = catalog.find(check.name);
+            bool isStaple = info != nullptr && info->staple;
+            if (!isStaple && (check.state == ItemState::Have || check.state == ItemState::OptionalHave)) {
+                pantry.remove(check.name);
+            }
+        }
+    }
+    history.add(entry);
+    return entry;
+}
+
+long long PantryPalApp::shoppingTotal(bool onlyUnchecked) const {
+    long long total = 0;
+    for (const ShoppingItem& item : shopping.items()) {
+        if (onlyUnchecked && item.checked) continue;
+        const Ingredient* info = catalog.find(item.name);
+        if (info != nullptr) total += info->priceUzs;
+    }
+    return total;
+}
+
+CookingStats PantryPalApp::stats() const {
+    CookingStats s;
+    std::string now = today();
+    std::map<std::string, int> perRecipe;
+    std::map<std::string, bool> cookedOnDay;
+
+    for (const CookedEntry& entry : history.entries()) {
+        s.totalCooked++;
+        s.rescuedItems += entry.rescued;
+        perRecipe[entry.recipeId]++;
+        cookedOnDay[entry.date] = true;
+        int ago = daysBetween(entry.date, now);
+        if (ago >= 0 && ago < 7) {
+            s.cookedThisWeek++;
+            s.last7Days[6 - ago]++;
+        }
+    }
+    s.distinctRecipes = static_cast<int>(perRecipe.size());
+    for (const auto& pair : perRecipe) {
+        if (pair.second > s.favoriteRecipeCount) {
+            s.favoriteRecipeCount = pair.second;
+            s.favoriteRecipeId = pair.first;
+        }
+    }
+    s.estimatedSavings = static_cast<long long>(s.totalCooked) * SAVING_PER_HOME_MEAL_UZS;
+
+    // Streak: count back from today (or from yesterday if nothing was cooked today yet).
+    std::string day = cookedOnDay.count(now) ? now : addDays(now, -1);
+    while (cookedOnDay.count(day)) {
+        s.streakDays++;
+        day = addDays(day, -1);
+    }
+    return s;
+}

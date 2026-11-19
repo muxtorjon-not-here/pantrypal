@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pantrypal",
+      "runtimeExecutable": "build/pantrypal_server.exe",
+      "runtimeArgs": ["--port", "8080"],
+      "port": 8080
+    },
+    {
+      "name": "pantrypal-test",
+      "runtimeExecutable": "build/pantrypal_server.exe",
+      "runtimeArgs": ["--port", "8081", "--state", "build/test-state", "--owner", "owner"],
+      "port": 8081
+    }
+  ]
+}

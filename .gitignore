@@ -1,0 +1,29 @@
+# build output
+build/
+cmake-build-*/
+.idea/
+
+# personal data created while using the app (each user gets their own)
+data/pantry.txt
+data/favorites.txt
+data/shopping.txt
+data/history.txt
+data/settings.txt
+data/user_recipes.txt
+data/shopping_list_export.txt
+
+# website accounts and everything users change on the site (backed up by DataSync, never committed)
+data/accounts.txt
+data/sessions.txt
+data/site.txt
+data/audit.txt
+data/ratings.txt
+data/recipe_edits.txt
+data/hidden_media.txt
+data/owner_password.txt
+data/users/
+data/uploads/
+state/
+
+# raw source clips and zips, not used by any recipe (too big for git)
+web/media/videos/_extra/

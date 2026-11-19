@@ -1,0 +1,18 @@
+# Render.com Blueprint: New -> Blueprint -> pick this repository. Free plan, built from the Dockerfile.
+services:
+  - type: web
+    name: pantrypal
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Username of the owner account (created on the first start).
+      - key: PANTRYPAL_OWNER_USER
+        value: owner
+      # First password of the owner account. Render asks for it when you create the Blueprint.
+      - key: PANTRYPAL_OWNER_PASSWORD
+        sync: false
+      # Private GitHub repository that keeps accounts and uploads when the free server restarts:
+      # https://x-access-token:<fine-grained token>@github.com/<you>/pantrypal-data.git
+      - key: PANTRYPAL_SYNC_REPO
+        sync: false

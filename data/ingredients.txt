@@ -1,0 +1,111 @@
+# PantryPal ingredient catalog
+# Format (one ingredient per line, fields separated by "|"):
+#   name | category | price in UZS | what you buy for that price | staple (1/0) | aliases (comma separated)
+#
+# - name      : the canonical, lowercase name used everywhere else (recipes, pantry, shopping list)
+# - category  : vegetable, fruit, herb, grain, legume, dairy, egg, meat, fish, sauce, spice, baking, sweet, nut, staple
+#               (meat/fish make a recipe non-vegetarian; dairy/egg/honey make it non-vegan)
+# - price     : rough supermarket price in Tashkent, used for shopping list totals and the budget filter
+# - staple    : 1 = almost every kitchen has it (salt, oil...). "Assume basics" treats these as owned.
+# - aliases   : other names people type, including plurals and Uzbek/Russian words
+#
+# Lines starting with # are comments.
+
+salt            | staple    | 3000  | 1 kg       | 1 | sea salt, tuz, sol
+black pepper    | staple    | 6000  | 50 g       | 1 | pepper, ground pepper, qora murch, murch
+water           | staple    | 0     | tap        | 1 | suv, voda
+vegetable oil   | staple    | 22000 | 1 l        | 1 | oil, sunflower oil, cooking oil, olive oil, yog', o'simlik yog'i, maslo
+
+tomato          | vegetable | 14000 | 1 kg       | 0 | tomatoes, pomidor, pamidor
+onion           | vegetable | 5000  | 1 kg       | 0 | onions, piyoz, luk
+garlic          | vegetable | 4000  | 1 head     | 0 | garlic clove, sarimsoq, chesnok
+potato          | vegetable | 6000  | 1 kg       | 0 | potatoes, kartoshka, kartofel
+carrot          | vegetable | 5000  | 1 kg       | 0 | carrots, sabzi, yellow carrot, morkov
+cucumber        | vegetable | 12000 | 1 kg       | 0 | cucumbers, bodring, ogurets
+bell pepper     | vegetable | 18000 | 1 kg       | 0 | bell peppers, sweet pepper, capsicum, bulgar qalampiri, bolgarskiy perets
+cabbage         | vegetable | 4000  | 1 head     | 0 | karam, kapusta, white cabbage
+eggplant        | vegetable | 12000 | 1 kg       | 0 | eggplants, aubergine, baqlajon, baklajan
+zucchini        | vegetable | 10000 | 1 kg       | 0 | courgette, kabachok, qovoqcha
+spinach         | vegetable | 8000  | 1 bunch    | 0 | ismaloq, shpinat
+lettuce         | vegetable | 7000  | 1 head     | 0 | salad leaves, salat bargi
+green onion     | vegetable | 2000  | 1 bunch    | 0 | spring onion, scallion, scallions, ko'k piyoz
+mushroom        | vegetable | 25000 | 500 g      | 0 | mushrooms, champignon, qo'ziqorin, griby
+green peas      | vegetable | 12000 | 1 can      | 0 | peas, frozen peas, ko'k no'xat, goroshek
+corn            | vegetable | 13000 | 1 can      | 0 | sweet corn, canned corn, makkajo'xori, kukuruza
+chili pepper    | vegetable | 3000  | 100 g      | 0 | chili, hot pepper, achchiq qalampir
+pumpkin         | vegetable | 5000  | 1 kg       | 0 | qovoq, tykva
+beetroot        | vegetable | 5000  | 1 kg       | 0 | beet, beets, lavlagi, svekla
+
+dill            | herb      | 2000  | 1 bunch    | 0 | shivit, ukrop
+parsley         | herb      | 2000  | 1 bunch    | 0 | petrushka
+cilantro        | herb      | 2000  | 1 bunch    | 0 | coriander leaves, kashnich, kinza
+basil           | herb      | 3000  | 1 bunch    | 0 | rayhon, rayxon, bazilik
+
+banana          | fruit     | 22000 | 1 kg       | 0 | bananas, banan
+apple           | fruit     | 12000 | 1 kg       | 0 | apples, olma, yabloko
+lemon           | fruit     | 20000 | 1 kg       | 0 | lemons, limon
+orange          | fruit     | 22000 | 1 kg       | 0 | oranges, apelsin
+raisins         | fruit     | 30000 | 500 g      | 0 | raisin, mayiz, izyum
+
+rice            | grain     | 16000 | 1 kg       | 0 | guruch, ris, white rice
+pasta           | grain     | 9000  | 400 g      | 0 | spaghetti, macaroni, penne, makaron, makaroni
+instant noodles | grain     | 4000  | 1 pack     | 0 | noodles, ramen, rollton, doshirak
+bread           | grain     | 4000  | 1 loaf     | 0 | non, hleb, toast bread, buns, bun
+flour           | grain     | 7000  | 1 kg       | 0 | un, muka, wheat flour
+oats            | grain     | 14000 | 500 g      | 0 | oatmeal, rolled oats, gerkules, suli
+buckwheat       | grain     | 16000 | 1 kg       | 0 | grechka, marjumak
+lavash          | grain     | 5000  | 3 sheets   | 0 | tortilla, tortillas, wrap, flatbread, pita
+frozen dumplings| grain     | 30000 | 1 kg       | 0 | dumplings, chuchvara, pelmeni
+
+chickpeas       | legume    | 14000 | 1 can      | 0 | chickpea, no'xat, garbanzo
+red lentils     | legume    | 15000 | 1 kg       | 0 | lentils, lentil, yasmiq, chechevitsa
+beans           | legume    | 13000 | 1 can      | 0 | canned beans, red beans, kidney beans, loviya, fasol
+
+milk            | dairy     | 12000 | 1 l        | 0 | sut, moloko
+butter          | dairy     | 22000 | 200 g      | 0 | sariyog', maslo slivochnoe
+cheese          | dairy     | 25000 | 300 g      | 0 | pishloq, sir, syr, mozzarella, cheddar, feta
+yogurt          | dairy     | 10000 | 500 g      | 0 | yoghurt, katyk, qatiq, plain yogurt
+sour cream      | dairy     | 12000 | 400 g      | 0 | smetana, qaymoq
+
+egg             | egg       | 18000 | 10 pcs     | 0 | eggs, tuxum, yaytso, yaytsa
+
+beef            | meat      | 120000| 1 kg       | 0 | mol go'shti, go'sht, govyadina, meat
+lamb            | meat      | 130000| 1 kg       | 0 | mutton, qo'y go'shti, baranina
+chicken         | meat      | 45000 | 1 kg       | 0 | chicken breast, chicken thighs, tovuq, kuritsa
+minced meat     | meat      | 100000| 1 kg       | 0 | ground beef, mince, qiyma, farsh
+sausage         | meat      | 35000 | 500 g      | 0 | sausages, kolbasa, sosiska, hot dog
+canned tuna     | fish      | 20000 | 1 can      | 0 | tuna, tunets, tuna can
+
+soy sauce       | sauce     | 18000 | 250 ml     | 0 | soya sauce, soya sousi
+tomato paste    | sauce     | 12000 | 400 g      | 0 | tomato puree, tomat pastasi, tomatnaya pasta
+ketchup         | sauce     | 12000 | 500 g      | 0 | ketchap
+mayonnaise      | sauce     | 12000 | 400 g      | 0 | mayo, mayonez
+mustard         | sauce     | 9000  | 200 g      | 0 | gorchitsa, xantal
+vinegar         | sauce     | 6000  | 500 ml     | 0 | sirka, uksus
+
+cumin           | spice     | 8000  | 50 g       | 0 | zira, cumin seeds
+paprika         | spice     | 7000  | 50 g       | 0 | sweet paprika, qizil qalampir
+chili flakes    | spice     | 7000  | 50 g       | 0 | red pepper flakes, chili powder
+curry powder    | spice     | 10000 | 50 g       | 0 | curry, kari
+cinnamon        | spice     | 8000  | 50 g       | 0 | dolchin, koritsa
+oregano         | spice     | 8000  | 20 g       | 0 | dried herbs, italian herbs
+bay leaf        | spice     | 4000  | 10 g       | 0 | bay leaves, lavrovyy list, dafna bargi
+ginger          | spice     | 10000 | 100 g      | 0 | zanjabil, imbir
+chicken stock cube | spice  | 6000  | 8 cubes    | 0 | stock cube, bouillon, bouillon cube, kubik
+
+sugar           | baking    | 12000 | 1 kg       | 0 | shakar, sahar
+baking powder   | baking    | 3000  | 10 g       | 0 | razryhlitel, qabartiruvchi
+cocoa           | baking    | 25000 | 100 g      | 0 | cocoa powder, kakao
+
+honey           | sweet     | 60000 | 500 g      | 0 | asal, med
+jam             | sweet     | 20000 | 400 g      | 0 | murabbo, varenye
+
+walnuts         | nut       | 50000 | 500 g      | 0 | walnut, yong'oq, gretskiy oreh
+peanut butter   | nut       | 30000 | 300 g      | 0 | arahis pastasi
+
+# Added for the traditional Uzbek recipes
+radish          | vegetable | 8000  | 1 kg       | 0 | turp, redka, daikon, green radish
+mung beans      | legume    | 18000 | 1 kg       | 0 | mung bean, mosh, mash, mung
+yeast           | baking    | 5000  | 100 g      | 0 | dry yeast, xamirturush, drojji
+sesame          | spice     | 10000 | 100 g      | 0 | sesame seeds, kunjut, kunzhut
+green tea       | staple    | 25000 | 100 g      | 0 | tea, ko'k choy, kok choy, chai, zelyonyy chay

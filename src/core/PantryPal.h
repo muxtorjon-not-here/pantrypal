@@ -1,0 +1,105 @@
+// PantryPal.h
+// The application "core": owns all data and offers the high-level actions.
+// Both front ends (console menu and web server) use this same class, so the
+// program logic is written once, in C++.
+#ifndef PANTRYPAL_APP_H
+#define PANTRYPAL_APP_H
+
+#include "Ingredient.h"
+#include "Matcher.h"
+#include "Recipe.h"
+#include "Techniques.h"
+#include "UserData.h"
+
+#include <string>
+#include <vector>
+
+struct CookingStats {
+    int totalCooked = 0;
+    int cookedThisWeek = 0;
+    int distinctRecipes = 0;
+    int rescuedItems = 0;          // expiring items used before they went bad
+    long long estimatedSavings = 0; // UZS saved compared with ordering delivery
+    int streakDays = 0;            // days in a row (ending today or yesterday) with a cooked meal
+    std::string favoriteRecipeId;  // most cooked recipe
+    int favoriteRecipeCount = 0;
+    int last7Days[7] = {0, 0, 0, 0, 0, 0, 0}; // index 6 = today
+};
+
+// Average delivery meal minus average home-cooked portion, used for the savings estimate.
+const int SAVING_PER_HOME_MEAL_UZS = 35000;
+
+class PantryPalApp {
+public:
+    // 'dataDirectory' holds the shipped files (ingredients, recipes, techniques).
+    // 'stateDirectory' holds everything that changes while the program runs (user files, accounts, uploads).
+    // The console app uses the same folder for both; the web server can keep them apart ("" = same folder).
+    explicit PantryPalApp(const std::string& dataDirectory, const std::string& stateDirectory = "");
+
+    // Loads catalog, recipes and all user files. Problems are added to 'messages'.
+    // Returns false only if the essential files (ingredients/recipes) are missing.
+    bool load(std::vector<std::string>& messages);
+
+    // ---- saving (each one writes a single small file) ----
+    bool savePantry() const;
+    bool saveFavorites() const;
+    bool saveShopping() const;
+    bool saveHistory() const;
+    bool saveSettings() const;
+    bool saveUserRecipes() const;
+    bool saveRecipeEdits() const;  // built-in recipes changed by the owner / moderators
+    bool saveRatings() const;
+    bool saveAll() const;
+
+    // ---- several users (web server) ----
+    // Switches pantry, favorites, shopping list, history and settings to the files in
+    // <state>/<folder>/ (e.g. "users/ali"). "" = the state folder itself (the console app).
+    // Every change is saved straight away, so switching only has to load the other user's files.
+    void useUserFolder(const std::string& folder);
+    const std::string& userFolder() const { return userFolder_; }
+
+    // Changes a recipe (text, steps, timers, video link). Built-in recipes are saved to recipe_edits.txt,
+    // so recipes.txt stays as shipped. Returns the problems (empty = saved).
+    std::vector<std::string> updateRecipe(const Recipe& recipe);
+    // Deletes a recipe that a user added, and its ratings. False for built-in recipes.
+    bool deleteUserRecipe(const std::string& id);
+    bool isEdited(const std::string& id) const;
+
+    // ---- high-level actions ----
+    std::vector<MatchResult> findRecipes(const MatchQuery& query) const;
+    MatchResult evaluate(const Recipe& recipe) const;
+    int addMissingToShopping(const Recipe& recipe);   // returns number of items added
+    int moveCheckedToPantry();                        // bought items go into the pantry
+    CookedEntry markCooked(const Recipe& recipe, bool useIngredients);
+    long long shoppingTotal(bool onlyUnchecked) const;
+    CookingStats stats() const;
+
+    std::string today() const;
+    void setTodayForTesting(const std::string& date) { todayOverride_ = date; }
+    const std::string& dataDirectory() const { return dataDir_; }
+    const std::string& stateDirectory() const { return stateDir_; }
+
+    // All data is public so the front ends can read it easily.
+    IngredientCatalog catalog;
+    RecipeBook recipes;
+    TechniqueLibrary techniques; // which cooking video to show for each step
+    Pantry pantry;
+    Favorites favorites;
+    ShoppingList shopping;
+    CookingHistory history;
+    Settings settings;
+    RatingBook ratings;          // shared by all users
+
+private:
+    std::string dataDir_;
+    std::string stateDir_;
+    std::string userFolder_;
+    std::string todayOverride_;
+    std::vector<std::string> editedIds_; // built-in recipes that have been changed
+    std::string path(const std::string& fileName) const;      // shipped file
+    std::string statePath(const std::string& fileName) const; // shared changing file
+    std::string userPath(const std::string& fileName) const;  // file of the current user
+    void loadUserFiles();
+};
+
+#endif
