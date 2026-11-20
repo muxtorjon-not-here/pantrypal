@@ -1946,7 +1946,7 @@ async function pageAbout() {
           <tr><td>Student Mode</td><td>Conditionals, vectors, functions, enums</td><td><code>passesFilters()</code> in <code>core/Matcher.cpp</code></td></tr>
           <tr><td>Website</td><td>Classes, sockets, threads with a mutex, maps, JSON output</td><td><code>web/Http.cpp</code>, <code>web/Api.cpp</code>, <code>web/Json.cpp</code></td></tr>
           <tr><td>Step videos</td><td>Structures, vectors, string searching, sorting (picks the clip for each step from its words)</td><td><code>core/Techniques.cpp</code>, <code>data/techniques.txt</code></td></tr>
-          <tr><td>Testing</td><td>Macros, functions, assertions (357 automatic checks)</td><td><code>tests/tests.cpp</code></td></tr>
+          <tr><td>Testing</td><td>Macros, functions, assertions (364 automatic checks)</td><td><code>tests/tests.cpp</code></td></tr>
         </tbody></table></div>
     </section>
 

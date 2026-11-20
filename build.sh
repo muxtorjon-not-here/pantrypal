@@ -18,5 +18,5 @@ $CXX $FLAGS $CORE src/web/Http.cpp src/web/Json.cpp src/web/Api.cpp src/web/Admi
 echo "[2/3] Building console app..."
 $CXX $FLAGS $CORE src/console/main_console.cpp -o build/pantrypal_console$EXE $LIBS
 echo "[3/3] Building tests..."
-$CXX $FLAGS $CORE src/web/Http.cpp src/web/Json.cpp src/web/Api.cpp src/web/AdminApi.cpp tests/tests.cpp -o build/pantrypal_tests$EXE $LIBS
+$CXX $FLAGS $CORE src/web/Http.cpp src/web/Json.cpp src/web/Api.cpp src/web/AdminApi.cpp src/web/DataSync.cpp tests/tests.cpp -o build/pantrypal_tests$EXE $LIBS
 echo "Build finished. Start the website with: ./build/pantrypal_server$EXE --open"

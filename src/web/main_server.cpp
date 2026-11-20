@@ -110,7 +110,8 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> accountMessages;
     api.loadAccounts(accountMessages);
     for (const std::string& m : accountMessages) std::cout << "  " << m << "\n";
-    std::string ownerMessage = api.ensureOwner(ownerName, envOr("PANTRYPAL_OWNER_PASSWORD", ""));
+    std::string ownerMessage = api.ensureOwner(ownerName, envOr("PANTRYPAL_OWNER_PASSWORD", ""),
+                                               envOr("PANTRYPAL_OWNER_RESET", "") == "1");
     if (!ownerMessage.empty()) std::cout << "  " << ownerMessage << "\n";
     if (sync.enabled()) {
         api.setChangeListener([&sync] { sync.markChanged(); });

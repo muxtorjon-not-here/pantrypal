@@ -53,9 +53,25 @@ static void moveOldUserFiles(const std::string& stateDir, const std::string& use
 // A password that passes checkPassword: random hex, plus a letter and a digit to be sure.
 static std::string temporaryPassword() { return "pp" + randomHex(5) + "7"; }
 
-std::string Api::ensureOwner(const std::string& rawUsername, const std::string& password) {
+std::string Api::ensureOwner(const std::string& rawUsername, const std::string& password, bool resetPassword) {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (accounts_.owner() != nullptr) return "";
+    // Forgotten owner password: whoever controls the server settings may set a new one at start-up.
+    if (Account* owner = const_cast<Account*>(accounts_.owner())) {
+        if (!resetPassword) return "";
+        if (password.empty()) return "PANTRYPAL_OWNER_RESET is set but PANTRYPAL_OWNER_PASSWORD is empty: nothing changed.";
+        std::string problem = checkPassword(password, owner->username);
+        if (!problem.empty()) return "Owner password NOT reset: " + problem + " Change PANTRYPAL_OWNER_PASSWORD.";
+        accounts_.setPassword(*owner, password);
+        owner->mustChangePassword = false;
+        owner->banned = false;
+        sessions_.removeUser(owner->username);
+        loginGuard_.recordSuccess(owner->username);
+        saveAccounts();
+        saveSessions();
+        audit_.add("server", "reset-password", owner->username + " (PANTRYPAL_OWNER_RESET)");
+        return "Owner password of '" + owner->username + "' was reset from PANTRYPAL_OWNER_PASSWORD. "
+               "Remove PANTRYPAL_OWNER_RESET now, or it is reset again at every start.";
+    }
     std::string username = normalizeUsername(rawUsername.empty() ? "owner" : rawUsername);
 
     // An existing account with that name becomes the owner (e.g. after the owner account was lost).
@@ -68,7 +84,10 @@ std::string Api::ensureOwner(const std::string& rawUsername, const std::string& 
     bool generated = password.empty();
     std::string chosen = generated ? temporaryPassword() : password;
     std::string problem = accounts_.create(username, "Owner", chosen, Role::Owner, app_.today());
-    if (!problem.empty()) return "Could not create the owner account: " + problem;
+    if (!problem.empty()) {
+        return "ERROR: could not create the owner account '" + username + "': " + problem +
+               (generated ? "" : " Change PANTRYPAL_OWNER_PASSWORD and restart. Nobody can log in as owner until then.");
+    }
     accounts_.find(username)->mustChangePassword = generated;
     saveAccounts();
     moveOldUserFiles(app_.stateDirectory(), username);

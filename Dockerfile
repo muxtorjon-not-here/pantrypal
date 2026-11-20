@@ -23,6 +23,8 @@ RUN mkdir -p /app/state && chown -R pantrypal /app/state
 USER pantrypal
 # Accounts, user pantries, edits and uploads live in /app/state (kept apart from the shipped files).
 ENV PANTRYPAL_STATE=/app/state
+# With a wrong token git must fail at once (and say why) instead of waiting for a password prompt.
+ENV GIT_TERMINAL_PROMPT=0
 ENV PORT=8080
 EXPOSE 8080
 CMD ["./pantrypal_server"]

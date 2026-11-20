@@ -37,7 +37,7 @@ Set the run configuration's **working directory to the project folder** so the p
 | Command | What it does |
 |---|---|
 | `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
-| `build\pantrypal_tests.exe` | Runs the 357 automatic checks |
+| `build\pantrypal_tests.exe` | Runs the 364 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
 
@@ -140,7 +140,7 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
 | `src/console/main_console.cpp` | Console menu version |
-| `tests/tests.cpp` | 357 automatic checks (own mini test framework) |
+| `tests/tests.cpp` | 364 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
 | `web/` | HTML, CSS, JavaScript and the illustration from our slides |
 | `web/media/dishes/` | One real photo per recipe (`<recipe-id>.jpg`) |
@@ -200,7 +200,7 @@ Delete them to start fresh.
 * Files: bad lines in data files are reported and skipped; bad values in `settings.txt` fall back to safe defaults.
 
 ## Tests
-`build\pantrypal_tests.exe` runs 357 checks covering string helpers, dates (leap years), typo correction,
+`build\pantrypal_tests.exe` runs 364 checks covering string helpers, dates (leap years), typo correction,
 recipe parsing (including broken files), recipe save/load round-trip, the matcher and every Student Mode filter,
 save/load of all user files, the full cook → shopping → pantry workflow, HTTP parsing, JSON output, path-traversal
 protection, step timers in seconds, YouTube link checks, HTTP range requests, the step-animation matcher (including "no frying pan in a microwave recipe"),
@@ -222,6 +222,15 @@ Free servers forget their files when they restart (after 15 minutes without visi
    * `PANTRYPAL_OWNER_PASSWORD`: the owner's first password (8+ characters, a letter and a digit),
    * `PANTRYPAL_SYNC_REPO`: `https://x-access-token:<token>@github.com/<you>/pantrypal-data.git`.
 5. Wait for the build (it compiles the C++ code and runs all tests), then open `https://<name>.onrender.com` and log in as `owner`.
+
+**Troubleshooting (Render → Logs):**
+* `ERROR: could not create the owner account ... letter and one digit`: the owner password is too weak (e.g. `iamtheboss`
+  has no digit). Change `PANTRYPAL_OWNER_PASSWORD` in Environment; the next start creates the owner.
+* Forgot the owner password: in Environment set a new `PANTRYPAL_OWNER_PASSWORD` and add `PANTRYPAL_OWNER_RESET` = `1`,
+  deploy once, then **delete** `PANTRYPAL_OWNER_RESET`.
+* `cloud backup upload failed ... git says: ...`: the message after "git says" is git's own reason (the token is shown as `***`).
+  `403` / `Permission denied` = the token needs **Contents: Read and write** on `pantrypal-data`;
+  `Authentication failed` = wrong or expired token; `not found` = wrong repository name in the address.
 
 The first visit after a quiet period takes about a minute while the free server wakes up. Without `PANTRYPAL_SYNC_REPO`
 the site still works, but accounts disappear whenever the server restarts.

@@ -11,6 +11,7 @@
 #include "../src/core/Techniques.h"
 #include "../src/core/UserData.h"
 #include "../src/web/Api.h"
+#include "../src/web/DataSync.h"
 #include "../src/web/Http.h"
 #include "../src/web/Json.h"
 
@@ -945,6 +946,26 @@ static void testWebsiteApi() {
     api.loadAccounts(messages);
     CHECK(!api.ensureOwner("boss", "Secret123").empty());
     CHECK(api.ensureOwner("boss", "Secret123").empty()); // only once
+    // Forgotten owner password: reset from the server settings (a weak one is refused).
+    CHECK(api.ensureOwner("boss", "iamtheboss", true).find("NOT reset") != std::string::npos);
+    CHECK(api.ensureOwner("boss", "Kitchen2026", true).find("was reset") != std::string::npos);
+    CHECK_EQ(api.handle(req("POST", "/api/auth/login", {{"username", "boss"}, {"password", "Secret123"}})).status, 401);
+    CHECK(api.ensureOwner("boss", "Secret123", true).find("was reset") != std::string::npos);
+    {   // a password without a digit cannot create the owner, and the log says so clearly
+        std::filesystem::path other = makeSiteFolder("pantrypal_test_owner");
+        PantryPalApp otherApp(other.string(), (other / "state").string());
+        std::vector<std::string> m;
+        otherApp.load(m);
+        Api otherApi(otherApp, other.string());
+        otherApi.setHashRoundsForTesting(2);
+        CHECK(otherApi.ensureOwner("owner", "iamtheboss").find("ERROR") != std::string::npos);
+        std::filesystem::remove_all(other);
+    }
+    // git error messages are printed without the token.
+    std::string url = "https://x-access-token:github_pat_SECRET123@github.com/me/data.git";
+    std::string safe = redactSecrets("fatal: unable to access '" + url + "': 403\nremote: Permission denied\n", url);
+    CHECK(safe.find("SECRET123") == std::string::npos);
+    CHECK(safe.find("Permission denied") != std::string::npos);
 
     CHECK_EQ(api.handle(req("GET", "/api/recipes")).status, 401); // must log in
     CHECK_EQ(api.handle(req("GET", "/api/health")).status, 200);

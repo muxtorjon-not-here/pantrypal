@@ -38,7 +38,7 @@ target_link_libraries(pantrypal_console pantrypal_core)
 
 # Unit tests
 add_executable(pantrypal_tests tests/tests.cpp src/web/Http.cpp src/web/Json.cpp
-    src/web/Api.cpp src/web/AdminApi.cpp)
+    src/web/Api.cpp src/web/AdminApi.cpp src/web/DataSync.cpp)
 target_link_libraries(pantrypal_tests pantrypal_core)
 
 find_package(Threads REQUIRED)

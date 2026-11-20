@@ -35,7 +35,8 @@ public:
     void loadAccounts(std::vector<std::string>& messages);
     // Makes sure the site has an owner. With an empty password a random one is made and the owner must
     // change it after the first login. Returns a message for the server console ("" = owner already exists).
-    std::string ensureOwner(const std::string& username, const std::string& password);
+    // With 'resetPassword' an existing owner gets 'password' as the new password (forgotten password).
+    std::string ensureOwner(const std::string& username, const std::string& password, bool resetPassword = false);
 
     // Called after every request that changed data (used for the cloud backup, see DataSync).
     void setChangeListener(std::function<void()> listener) { onChange_ = std::move(listener); }

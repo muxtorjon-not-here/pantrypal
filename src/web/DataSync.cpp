@@ -15,19 +15,55 @@ std::atomic<bool> stopRequested{false};
 // The hosting service sends SIGTERM before it stops the server; we upload one last time, then quit.
 void onStopSignal(int) { stopRequested = true; }
 
-#ifdef _WIN32
-const char* QUIET = " >nul 2>&1";
-#else
-const char* QUIET = " >/dev/null 2>&1";
-#endif
 }  // namespace
+
+std::string redactSecrets(const std::string& text, const std::string& repoUrl) {
+    // The secret is the part between "https://" and "@" (e.g. "x-access-token:github_pat_...").
+    std::string out = text;
+    size_t scheme = repoUrl.find("://");
+    size_t at = repoUrl.find('@');
+    if (scheme != std::string::npos && at != std::string::npos && at > scheme + 3) {
+        std::string userInfo = repoUrl.substr(scheme + 3, at - scheme - 3);
+        std::vector<std::string> secrets = {userInfo};
+        size_t colon = userInfo.find(':');
+        if (colon != std::string::npos && colon + 1 < userInfo.size()) secrets.push_back(userInfo.substr(colon + 1));
+        for (const std::string& secret : secrets) {
+            for (size_t pos = out.find(secret); pos != std::string::npos; pos = out.find(secret, pos + 3))
+                out.replace(pos, secret.size(), "***");
+        }
+    }
+    // Keep the log short: the last few non-empty lines are enough to see the reason.
+    std::vector<std::string> lines;
+    size_t start = 0;
+    while (start < out.size()) {
+        size_t end = out.find('\n', start);
+        std::string line = out.substr(start, end == std::string::npos ? std::string::npos : end - start);
+        while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+        if (!line.empty()) lines.push_back(line);
+        if (end == std::string::npos) break;
+        start = end + 1;
+    }
+    std::string result;
+    for (size_t i = lines.size() > 4 ? lines.size() - 4 : 0; i < lines.size(); i++) result += (result.empty() ? "" : " | ") + lines[i];
+    return result;
+}
 
 DataSync::DataSync(const std::string& stateDir, const std::string& repoUrl) : stateDir_(stateDir), repoUrl_(repoUrl) {}
 
 bool DataSync::run(const std::string& gitArguments) const {
-    // Output is hidden on purpose: git error messages can contain the repository address with the token.
-    std::string command = "git -C \"" + stateDir_ + "\" " + gitArguments + QUIET;
-    return std::system(command.c_str()) == 0;
+    // git's messages go to a temporary file (never into the backup). If the command fails we keep them,
+    // with the token replaced by ***, so the server log can say why.
+    std::string logFile = (std::filesystem::temp_directory_path() / "pantrypal-git.log").string();
+    std::string command = "git -C \"" + stateDir_ + "\" " + gitArguments + " > \"" + logFile + "\" 2>&1";
+    bool ok = std::system(command.c_str()) == 0;
+    if (!ok) {
+        std::ifstream file(logFile);
+        std::string output((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        lastError_ = redactSecrets(output, repoUrl_);
+    }
+    std::error_code ignored;
+    std::filesystem::remove(logFile, ignored);
+    return ok;
 }
 
 std::string DataSync::pullAtStartup() {
@@ -37,14 +73,26 @@ std::string DataSync::pullAtStartup() {
     // owner_password.txt holds a password, so it never leaves this computer.
     std::ofstream(stateDir_ + "/.gitignore") << "owner_password.txt\n";
 
+    // The usual mistakes with the address, explained before git gives a cryptic error.
+    bool https = repoUrl_.rfind("https://", 0) == 0;
+    bool local = repoUrl_.rfind("file://", 0) == 0; // a folder on this computer (used for testing)
+    if (!https && !local) return "Cloud backup: PANTRYPAL_SYNC_REPO must start with https:// - backup is NOT working.";
+    if (https && repoUrl_.find('@') == std::string::npos)
+        return "Cloud backup: PANTRYPAL_SYNC_REPO has no token (expected https://x-access-token:<token>@github.com/...) - backup is NOT working.";
+    if (repoUrl_.find('<') != std::string::npos || repoUrl_.find("YOUR_TOKEN") != std::string::npos)
+        return "Cloud backup: PANTRYPAL_SYNC_REPO still contains a placeholder instead of the real token - backup is NOT working.";
+
     run("init -q");
     run("remote remove origin");
-    if (!run("remote add origin \"" + repoUrl_ + "\"")) return "Cloud backup: could not set up git (is git installed?).";
+    if (!run("remote add origin \"" + repoUrl_ + "\"")) return "Cloud backup: could not set up git: " + lastError_;
     if (run("fetch -q --depth 1 origin main")) {
-        if (!run("reset -q --hard FETCH_HEAD")) return "Cloud backup: download failed; starting with the local files.";
+        if (!run("reset -q --hard FETCH_HEAD")) return "Cloud backup: download failed (" + lastError_ + "); starting with the local files.";
         return "Cloud backup: on. Latest data downloaded from the backup repository.";
     }
-    return "Cloud backup: on. The backup repository is empty, the first upload creates it.";
+    // An empty repository has no "main" yet; anything else (wrong token, wrong name) is a real problem.
+    if (lastError_.find("couldn't find remote ref") != std::string::npos)
+        return "Cloud backup: on. The backup repository is empty, the first upload creates it.";
+    return "Cloud backup: could not reach the backup repository: " + lastError_;
 }
 
 bool DataSync::pushNow(Api& api) {
@@ -54,8 +102,10 @@ bool DataSync::pushNow(Api& api) {
         run("add -A");
         committed = run("-c user.name=PantryPal -c user.email=pantrypal@users.noreply.github.com commit -q -m \"PantryPal data update\"");
     });
-    if (!committed) return true; // nothing new
-    return run("push -q origin HEAD:main");
+    if (!committed && !unpushed_) return true; // nothing new
+    // A commit whose upload failed earlier is uploaded now, even if nothing changed since.
+    unpushed_ = !run("push -q origin HEAD:main");
+    return !unpushed_;
 }
 
 void DataSync::startBackground(Api& api, int intervalSeconds) {
@@ -73,7 +123,14 @@ void DataSync::startBackground(Api& api, int intervalSeconds) {
                 bool wasChanged = changed_.exchange(false);
                 if ((wasChanged || stopping) && !pushNow(api)) {
                     changed_ = true; // try again next time
-                    std::cout << "  warning: cloud backup upload failed, will retry\n";
+                    // Print the reason once (not every 15 seconds while it keeps failing).
+                    if (lastError_ != reportedError_) {
+                        std::cout << "  warning: cloud backup upload failed, will retry. git says: " << lastError_ << "\n";
+                        reportedError_ = lastError_;
+                    }
+                } else if (!unpushed_ && !reportedError_.empty()) {
+                    std::cout << "  Cloud backup upload works again.\n";
+                    reportedError_.clear();
                 }
             }
             if (stopping) {

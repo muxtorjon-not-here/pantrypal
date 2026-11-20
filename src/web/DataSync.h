@@ -11,6 +11,7 @@
 
 #include <atomic>
 #include <string>
+#include <vector>
 
 class Api;
 
@@ -29,8 +30,15 @@ private:
     std::string stateDir_;
     std::string repoUrl_;
     std::atomic<bool> changed_{false};
-    bool run(const std::string& gitArguments) const; // runs "git -C <state> ..." without printing anything
+    bool unpushed_ = false;           // a commit exists that could not be uploaded yet
+    mutable std::string lastError_;   // git's message for the last failed command (token hidden)
+    std::string reportedError_;       // last error printed, so the log is not flooded
+    bool run(const std::string& gitArguments) const; // runs "git -C <state> ...", remembers the error
     bool pushNow(Api& api);
 };
+
+// Replaces the token from the repository address with *** and keeps the last few lines,
+// so git's error messages can be printed in the server log safely.
+std::string redactSecrets(const std::string& text, const std::string& repoUrl);
 
 #endif

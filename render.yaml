@@ -9,7 +9,10 @@ services:
       # Username of the owner account (created on the first start).
       - key: PANTRYPAL_OWNER_USER
         value: owner
-      # First password of the owner account. Render asks for it when you create the Blueprint.
+      # First password of the owner account (8+ characters, at least one letter AND one digit,
+      # must not contain the username). Render asks for it when you create the Blueprint.
+      # Forgot it? Set PANTRYPAL_OWNER_RESET=1 in Environment, change this password, deploy once,
+      # then delete PANTRYPAL_OWNER_RESET again.
       - key: PANTRYPAL_OWNER_PASSWORD
         sync: false
       # Private GitHub repository that keeps accounts and uploads when the free server restarts:
