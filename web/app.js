@@ -14,7 +14,7 @@ const main = $("#main");
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-const money = (n) => `${Number(n || 0).toLocaleString("en-US")} so'm`;
+const money = (n) => `${Number(n || 0).toLocaleString("en-US")} ${t("so'm")}`;
 const cap = (s) => String(s || "").charAt(0).toUpperCase() + String(s || "").slice(1);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -33,10 +33,18 @@ const EQUIPMENT = [
 // ======================================================================
 // Talking to the C++ server
 // ======================================================================
+// Every page draw gets a number. If the visitor already moved to another page while an answer was on its way,
+// that old answer is dropped (StaleError) instead of painting the old page over the new one.
+let renderNumber = 0;
+class StaleError extends Error {}
+
 const api = {
   async get(path, params) {
     const url = params ? `${path}?${new URLSearchParams(params)}` : path;
-    return api.handle(await fetch(url));
+    const startedAt = renderNumber;
+    const res = await fetch(url);
+    if (startedAt !== renderNumber) throw new StaleError("page changed");
+    return api.handle(res);
   },
   async post(path, data = {}) {
     const res = await fetch(path, {
@@ -50,7 +58,7 @@ const api = {
     let data = null;
     try { data = await res.json(); } catch { /* not JSON */ }
     if (res.status === 401 && data && data.needLogin) {
-      if (state.me) toast("Please log in again.");
+      if (state.me) toast(t("Please log in again."));
       applyMe(null);
       if (currentRoute.name !== "login") { state.afterLogin = location.hash; location.hash = "#/login"; }
     }
@@ -75,11 +83,14 @@ function toast(message, type = "") {
   if (!message) return;
   const el = document.createElement("div");
   el.className = `toast ${type}`;
-  el.textContent = message;
+  el.textContent = t(message);
   $("#toasts").appendChild(el);
   setTimeout(() => el.remove(), 3800);
 }
-function showError(err) { toast(err.message || String(err), "error"); }
+function showError(err) {
+  if (err instanceof StaleError) return; // the page it belonged to is gone
+  toast(err.message || String(err), "error");
+}
 
 function openModal(html, onMount) {
   const root = $("#modal-root");
@@ -244,20 +255,20 @@ function attachAutocomplete(input, onPick) {
 // Recipe card (used on many pages)
 // ======================================================================
 function recipeCard(r) {
-  const status = r.ready ? "ready" : "almost";
-  const missing = r.missing.length
-    ? `<div class="missing">Missing: ${r.missing.map(esc).join(", ")} · ~${money(r.missingCost)}</div>`
+  const status = !state.me ? "" : r.ready ? "ready" : "almost";
+  const missing = !state.me ? `<p class="small muted card-desc">${esc(r.description)}</p>` : r.missing.length
+    ? `<div class="missing">${t("Missing")}: ${r.missing.map(esc).join(", ")} · ~${money(r.missingCost)}</div>`
     : `<div><span class="pill green">✓ Ready to cook</span></div>`;
   return `
     <a class="recipe-card ${status}" href="#/recipe/${encodeURIComponent(r.id)}">
       ${r.photo
         ? `<div class="art photo"><img src="${esc(r.photo)}" alt="${esc(r.name)}" loading="lazy" decoding="async"></div>`
         : `<div class="art" aria-hidden="true">${esc(r.icon)}</div>`}
-      <button class="fav-btn ${r.favorite ? "on" : ""}" data-fav="${esc(r.id)}" aria-label="${r.favorite ? "Remove from" : "Add to"} favorites" title="Favorite">${r.favorite ? "♥" : "♡"}</button>
+      <button class="fav-btn logged-in-only ${r.favorite ? "on" : ""}" data-fav="${esc(r.id)}" aria-label="${r.favorite ? "Remove from" : "Add to"} favorites" title="Favorite">${r.favorite ? "♥" : "♡"}</button>
       <div class="body">
         <h3>${esc(r.name)}</h3>
         <div class="meta"><span>⏱ ${r.minutes} min</span><span>${esc(r.difficulty)}</span><span>${DIET_LABEL[r.diet] || ""}</span></div>
-        <div class="progress" title="You have ${r.haveCount} of ${r.requiredCount} ingredients"><span style="width:${r.percent}%"></span></div>
+        ${state.me ? `<div class="progress" title="You have ${r.haveCount} of ${r.requiredCount} ingredients"><span style="width:${r.percent}%"></span></div>` : ""}
         ${missing}
         <div class="foot">
           ${r.expiringUsed ? `<span class="pill red">🕒 Uses ${plural(r.expiringUsed, "item")} expiring soon</span>` : ""}
@@ -304,11 +315,13 @@ function stepMedia(s, extraClass = "") {
   if (!s.video) return clipPlayer(s.animations, extraClass);
   return `
     <figure class="clip video ${extraClass}">
-      <video src="${esc(s.video)}" muted loop playsinline preload="none" aria-label="Video of this step"></video>
+      <video src="${esc(s.video)}" muted loop playsinline preload="metadata" aria-label="Video of this step"></video>
     </figure>`;
 }
 
 // Two-part steps switch picture every few seconds. The SVGs animate by themselves.
+const CLIP_SWITCH_MS = 3500;       // how long each picture of a two-part step is shown
+const VIDEO_VISIBLE_SHARE = 0.25;  // a step video plays once a quarter of it is on screen
 let clipSwitcher = null;
 let videoWatcher = null;
 function startClips(root) {
@@ -325,7 +338,7 @@ function startClips(root) {
         if (e.isIntersecting) e.target.play().catch(() => {}); // autoplay may be blocked: then it just shows a still
         else e.target.pause();
       }
-    }, { threshold: 0.25 });
+    }, { threshold: VIDEO_VISIBLE_SHARE });
     videos.forEach((v) => videoWatcher.observe(v));
   }
   for (const img of $$("img[data-clips]", root)) {
@@ -343,7 +356,7 @@ function startClips(root) {
       const fig = img.closest(".clip");
       if (fig) $$("[data-clip-index]", fig).forEach((el) => el.classList.toggle("on", Number(el.dataset.clipIndex) === next));
     }
-  }, 3500);
+  }, CLIP_SWITCH_MS);
 }
 
 function emptyState(icon, title, text, actionHtml = "") {
@@ -360,9 +373,10 @@ async function pageHome() {
   const expiring = s.expiring.length ? `
     <div class="alert">
       <span class="alert-icon">🕒</span>
-      <div style="flex:1;min-width:200px"><strong>Use soon:</strong> ${s.expiring.map((e) =>
-        `${esc(e.name)} <span class="muted small">(${e.daysLeft < 0 ? "expired" : e.daysLeft === 0 ? "today" : `${e.daysLeft} day${e.daysLeft === 1 ? "" : "s"}`})</span>`).join(", ")}.
-        Recipes that use these are shown first.</div>
+      <div style="flex:1;min-width:200px"><strong>Use soon:</strong> ${s.expiring.slice(0, 3).map((e) =>
+        `${esc(e.name)} <span class="muted small">(${e.daysLeft < 0 ? t("expired") : e.daysLeft === 0 ? t("today") : `${e.daysLeft} ${t("d")}`})</span>`).join(", ")}${
+        s.expiring.length > 3 ? ` <span class="muted">+${s.expiring.length - 3} ${t("more")}</span>` : ""}.
+        <span>Recipes that use these are shown first.</span></div>
       <a class="btn btn-sm" href="#/recipes">See recipes</a>
     </div>` : "";
 
@@ -390,7 +404,9 @@ async function pageHome() {
       <a class="stat-card" href="#/pantry"><div class="num">${s.pantryCount}</div><div class="label">items in your pantry</div></a>
       <a class="stat-card" href="#/recipes"><div class="num" style="color:var(--green)">${s.readyCount}</div><div class="label">meals ready to cook</div></a>
       <a class="stat-card" href="#/recipes"><div class="num" style="color:var(--amber)">${s.almostCount}</div><div class="label">missing only 1–2 items</div></a>
-      <a class="stat-card" href="#/stats"><div class="num">${s.stats.totalCooked}</div><div class="label">meals cooked · ~${money(s.stats.estimatedSavings)} saved</div></a>
+      ${s.stats.totalCooked
+        ? `<a class="stat-card" href="#/stats"><div class="num">${s.stats.totalCooked}</div><div class="label">${t("meals cooked")} · ~${money(s.stats.estimatedSavings)} ${t("saved")}</div></a>`
+        : `<a class="stat-card" href="#/recipes"><div class="num">🍳</div><div class="label">Cook your first meal to start tracking savings</div></a>`}
     </div>
     ${expiring}
 
@@ -442,7 +458,7 @@ async function pagePantry() {
             <input type="date" id="add-expiry" class="shrink" style="width:170px" aria-label="Expiry date (optional)" title="Expiry date (optional)">
             <button class="btn btn-primary shrink" type="submit">Add</button>
           </form>
-          <p class="hint">Expiry date is optional. Typos and Uzbek/Russian names are fine.</p>
+          <p class="hint">Expiry date is optional. Typos, Uzbek and Russian names are fine.</p>
           <div id="add-result"></div>
         </div>
 
@@ -466,6 +482,36 @@ async function pagePantry() {
 
   const has = (name) => pantry.some((p) => p.name === name);
 
+  // Clicks change the page AT ONCE; the requests go to the C++ server one after another in the background.
+  // When the last one has answered, the page shows the server's list (the server has the final word).
+  let pending = 0;
+  let queue = Promise.resolve();
+  let serverList = null;
+  function sendInBackground(path, data) {
+    pending++;
+    queue = queue.then(async () => {
+      try { serverList = (await api.post(path, data)).items; }
+      catch (err) { showError(err); }
+      pending--;
+      if (pending === 0 && serverList) {
+        pantry = serverList;
+        drawPantry();
+        drawChips();
+      }
+    });
+  }
+  function toggleLocally(name) {
+    if (has(name)) {
+      pantry = pantry.filter((p) => p.name !== name);
+      sendInBackground("/api/pantry/remove", { name });
+    } else {
+      const item = state.catalog.find((i) => i.name === name);
+      pantry = [...pantry, { name, category: item ? item.category : "other", expiry: "", daysLeft: null }];
+      sendInBackground("/api/pantry/add", { name });
+    }
+    drawPantry();
+  }
+
   function drawPantry() {
     $("#pantry-count").textContent = `(${pantry.length})`;
     $("#clear-pantry").hidden = !pantry.length;
@@ -487,7 +533,7 @@ async function pagePantry() {
       return `<li>
         <span aria-hidden="true">${CATEGORY_ICONS[p.category] || "🛍️"}</span>
         <span class="name">${esc(p.name)}</span>
-        ${badge}
+        <span class="pantry-badge">${badge}</span>
         <input type="date" value="${esc(p.expiry)}" data-expiry="${esc(p.name)}" aria-label="Expiry date for ${esc(p.name)}" title="Expiry date">
         <button class="btn btn-sm btn-ghost" data-remove="${esc(p.name)}" aria-label="Remove ${esc(p.name)}">✕</button>
       </li>`;
@@ -500,7 +546,7 @@ async function pagePantry() {
       const items = state.catalog.filter((i) => i.category === cat && !i.staple &&
         (!f || i.name.includes(f) || i.aliases.some((a) => a.includes(f))));
       if (!items.length) return "";
-      return `<div class="cat-block"><h4>${CATEGORY_ICONS[cat] || ""} ${esc(cat)}</h4><div class="chips">${items.map((i) =>
+      return `<div class="cat-block"><h4>${CATEGORY_ICONS[cat] || ""} ${esc(t("cat:" + cat))}</h4><div class="chips">${items.map((i) =>
         `<button type="button" class="chip ${has(i.name) ? "on" : ""}" data-chip="${esc(i.name)}" aria-pressed="${has(i.name)}">${esc(i.name)}</button>`).join("")}</div></div>`;
     }).join("");
     $("#chips").innerHTML = html || `<p class="muted">No ingredient matches “${esc(filter)}”.</p>`;
@@ -552,29 +598,22 @@ async function pagePantry() {
     } catch (err) { showError(err); }
   });
 
-  $("#chips").addEventListener("click", async (e) => {
+  $("#chips").addEventListener("click", (e) => {
     const chip = e.target.closest("[data-chip]");
     if (!chip) return;
-    const name = chip.dataset.chip;
-    try {
-      if (has(name)) {
-        pantry = (await api.post("/api/pantry/remove", { name })).items;
-        drawPantry(); drawChips();
-      } else {
-        await addIngredient(name);
-      }
-    } catch (err) { showError(err); }
+    toggleLocally(chip.dataset.chip);
+    const on = has(chip.dataset.chip);
+    chip.classList.toggle("on", on);
+    chip.setAttribute("aria-pressed", String(on));
   });
 
   $("#chip-filter").addEventListener("input", (e) => { filter = e.target.value; drawChips(); });
 
-  $("#pantry-items").addEventListener("click", async (e) => {
+  $("#pantry-items").addEventListener("click", (e) => {
     const b = e.target.closest("[data-remove]");
     if (!b) return;
-    try {
-      pantry = (await api.post("/api/pantry/remove", { name: b.dataset.remove })).items;
-      drawPantry(); drawChips();
-    } catch (err) { showError(err); }
+    toggleLocally(b.dataset.remove);
+    drawChips();
   });
   $("#pantry-items").addEventListener("change", async (e) => {
     const input = e.target.closest("[data-expiry]");
@@ -604,16 +643,23 @@ async function pagePantry() {
 // Page: Recipes (Smart Matcher + Student Mode)
 // ======================================================================
 const recipeView = { search: "", browse: false };
+const MOBILE_VISIBLE_CARDS = 6; // phones: "Missing a few items" shows this many cards before "Show all"
 
 async function pageRecipes() {
   const s = state.settings;
+  const guest = !state.me;
+  if (guest) recipeView.browse = true; // no pantry yet: show every recipe
   main.innerHTML = `
     <div class="page-head">
-      <div><h1>Recipes for you</h1><p>Meals you can cook now and meals missing only one or two ingredients, sorted ready-first.</p></div>
-      <div class="btn-row"><button class="btn" id="surprise2">🎲 Surprise me</button><a class="btn" href="#/new">＋ Add recipe</a></div>
+      <div><h1>${guest ? t("All recipes") : t("Recipes for you")}</h1><p>${guest
+        ? t("Look around freely. Create a free account to match recipes with the food you have at home.")
+        : t("Meals you can cook now and meals missing only one or two ingredients, sorted ready-first.")}</p></div>
+      <div class="btn-row"><button class="btn" id="surprise2">🎲 Surprise me</button>${guest
+        ? `<a class="btn btn-primary" href="#/login/signup">${t("Create a free account")}</a>`
+        : `<a class="btn" href="#/new">＋ Add recipe</a>`}</div>
     </div>
-    <div class="sidebar-layout">
-      <aside class="card sticky" id="filters" aria-label="Student Mode filters">
+    <div class="sidebar-layout${guest ? " no-sidebar" : ""}">
+      <aside class="card sticky" id="filters" aria-label="Student Mode filters" ${guest ? "hidden" : ""}>
         <details class="filters" ${window.innerWidth > 980 ? "open" : ""}>
         <summary><h3>🎓 Student Mode <span class="muted small" id="filter-summary"></span></h3></summary>
         <label class="field"><span>Max cooking time</span>
@@ -645,7 +691,7 @@ async function pageRecipes() {
       <section>
         <div class="form-row" style="margin-bottom:16px;align-items:center">
           <input type="search" id="search" placeholder="Search recipes, ingredients or tags (e.g. soup, uzbek, rice)…" value="${esc(recipeView.search)}" aria-label="Search recipes">
-          <label class="checkline shrink nowrap"><input type="checkbox" id="browse" ${recipeView.browse ? "checked" : ""}> Show all recipes</label>
+          <label class="checkline shrink nowrap" ${guest ? "hidden" : ""}><input type="checkbox" id="browse" ${recipeView.browse ? "checked" : ""}> Show all recipes</label>
         </div>
         <div id="results"><p class="muted">Finding recipes…</p></div>
       </section>
@@ -712,10 +758,17 @@ async function pageRecipes() {
       } else {
         if (ready.length) html += `<div class="section-head"><h2>✅ Ready to cook <span class="muted">(${ready.length})</span></h2></div><div class="grid">${ready.map(recipeCard).join("")}</div>`;
         else html += `<div class="alert" style="margin-top:0;margin-bottom:8px"><span class="alert-icon">💡</span><div>Nothing is fully ready yet. The meals below need only a few more items — add them to your shopping list from the recipe page.</div></div>`;
-        if (almost.length) html += `<div class="section-head" style="margin-top:28px"><h2>${recipeView.browse ? "📖 Other recipes" : "🛒 Missing a few items"} <span class="muted">(${almost.length})</span></h2></div><div class="grid">${almost.map(recipeCard).join("")}</div>`;
+        // On phones a long list is tiring: show the first few, the rest behind a button.
+        const fold = window.innerWidth <= 700 && almost.length > MOBILE_VISIBLE_CARDS && ready.length > 0;
+        if (almost.length) html += `<div class="section-head" style="margin-top:28px"><h2>${guest ? "📖 " + t("All recipes") : recipeView.browse ? "📖 " + t("Other recipes") : "🛒 " + t("Missing a few items")} <span class="muted">(${almost.length})</span></h2></div>
+          <div class="grid ${fold ? "folded" : ""}" id="almost-grid">${almost.map(recipeCard).join("")}</div>
+          ${fold ? `<button class="btn" id="show-all" style="margin-top:14px">${t("Show all")} ${almost.length}</button>` : ""}`;
       }
-      html += `<p class="muted small" style="margin-top:20px">Showing ${data.count} of ${data.total} recipes.</p>`;
+      if (guest && ready.length === 0) html = html.replace(/<div class="alert"[\s\S]*?<\/div><\/div>/, "");
+      html += `<p class="muted small" style="margin-top:20px">${t("Showing {0} of {1} recipes", data.count, data.total)}</p>`;
       $("#results").innerHTML = html;
+      const showAll = $("#show-all");
+      if (showAll) showAll.onclick = () => { $("#almost-grid").classList.remove("folded"); showAll.remove(); };
     } catch (err) { showError(err); }
   }
   loadResults();
@@ -740,9 +793,9 @@ async function pageRecipe(id) {
         <h1>${esc(r.name)}</h1>
         <p class="muted" style="font-size:1.05rem">${esc(r.description)}</p>
         <div class="by-line">${r.userCreated ? `<span>Shared by <strong>${r.mine ? "you" : esc(r.authorName || r.author)}</strong></span>` : ""}
-          <span class="rate" id="rate" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map((n) =>
+          <span class="rate logged-in-only" id="rate" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map((n) =>
             `<button type="button" data-stars="${n}" class="${n <= r.myRating ? "on" : ""}" aria-label="${n} star${n > 1 ? "s" : ""}" title="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}</span>
-          <span class="muted small" id="rate-text">${r.ratingCount ? `${(r.ratingTenths / 10).toFixed(1)} from ${plural(r.ratingCount, "rating")}` : "Be the first to rate"}${r.myRating ? ` · you gave ${r.myRating}` : ""}</span></div>
+          <span class="muted small logged-in-only" id="rate-text">${r.ratingCount ? `${(r.ratingTenths / 10).toFixed(1)} from ${plural(r.ratingCount, "rating")}` : "Be the first to rate"}${r.myRating ? ` · you gave ${r.myRating}` : ""}</span></div>
         <div class="meta">
           <span>⏱ ${r.minutes} min</span><span>🍽 ${plural(r.servings, "serving")}</span><span>📶 ${esc(r.difficulty)}</span>
           <span>${DIET_LABEL[r.diet]}</span><span>🌍 ${esc(r.cuisine)}</span>
@@ -751,11 +804,12 @@ async function pageRecipe(id) {
         </div>
         <div class="btn-row no-print">
           <a class="btn btn-primary btn-lg" href="#/cook/${encodeURIComponent(r.id)}">▶ Start cooking</a>
-          ${r.video ? `<a class="btn btn-lg btn-youtube" href="${esc(r.video)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>` : ""}
-          <button class="btn btn-lg" id="fav">${r.favorite ? "♥ Saved" : "♡ Save"}</button>
-          ${r.missing.length ? `<button class="btn btn-lg" id="add-missing">🛒 Add ${plural(r.missing.length, "missing item")}</button>` : ""}
+          ${state.me ? `<button class="btn btn-lg" id="fav">${r.favorite ? t("♥ Saved") : t("♡ Save")}</button>
           <button class="btn btn-lg" id="cooked">✓ I cooked this</button>
-          <button class="btn btn-lg btn-ghost" onclick="window.print()" title="Print recipe">🖨</button>
+          ${r.missing.length ? `<button class="btn btn-lg" id="add-missing">🛒 ${t("Add {0} missing item(s)", r.missing.length)}</button>` : ""}`
+          : `<a class="btn btn-lg" href="#/login/signup">${t("Sign up to save it")}</a>`}
+          ${r.video ? `<a class="btn btn-lg btn-youtube" href="${esc(r.video)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>` : ""}
+          <button class="btn btn-lg btn-ghost" id="print-btn" title="Print recipe">🖨 Print</button>
           ${data.canEdit || data.canEditMedia ? `<a class="btn btn-lg btn-ghost" href="#/edit/${encodeURIComponent(r.id)}">✏️ Edit</a>` : ""}
           ${data.canDelete ? `<button class="btn btn-lg btn-ghost btn-danger" id="delete">🗑 Delete</button>` : ""}
         </div>
@@ -765,17 +819,17 @@ async function pageRecipe(id) {
     <div class="two-col" style="grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)">
       <section class="card">
         <div class="section-head" style="margin-bottom:6px"><h3 style="margin:0">Ingredients</h3>
-          <span class="pill ${r.ready ? "green" : "amber"}">${r.haveCount}/${r.requiredCount} · ${r.percent}%</span></div>
-        ${r.missing.length ? `<p class="small muted">Missing items cost about <strong>${money(r.missingCost)}</strong>.</p>` : `<p class="small" style="color:var(--green);font-weight:600">You have everything you need!</p>`}
+          ${state.me ? `<span class="pill ${r.ready ? "green" : "amber"}">${r.haveCount}/${r.requiredCount} · ${r.percent}%</span>` : ""}</div>
+        ${!state.me ? "" : r.missing.length ? `<p class="small muted">Missing items cost about <strong>${money(r.missingCost)}</strong>.</p>` : `<p class="small" style="color:var(--green);font-weight:600">You have everything you need!</p>`}
         <ul class="ing-list">
           ${data.ingredients.map((i) => {
-            const [cls, mark] = stateIcon[i.state];
+            const [cls, mark] = state.me ? stateIcon[i.state] : ["staple", "•"]; // guests have no pantry to compare with
             const optional = i.state.startsWith("optional");
             return `<li>
               <span class="ing-state ${cls}" title="${stateText[i.state]}">${mark}</span>
               <div style="flex:1">
                 <div><span class="ing-name">${esc(i.name)}</span>${optional ? ` <span class="pill">optional</span>` : ""}${i.expiringSoon ? ` <span class="pill red">use soon</span>` : ""}</div>
-                <div class="ing-amount">${esc(i.amount)}${i.state === "missing" ? ` · ~${money(i.price)}${i.onShoppingList ? " · on shopping list" : ""}` : ""}${i.state === "staple" ? " · basic" : ""}</div>
+                <div class="ing-amount">${esc(i.amount)}${i.state === "missing" && state.me ? ` · ~${money(i.price)}${i.onShoppingList ? " · on shopping list" : ""}` : ""}${i.state === "staple" ? " · basic" : ""}</div>
               </div>
             </li>`;
           }).join("")}
@@ -794,10 +848,12 @@ async function pageRecipe(id) {
       </section>
     </div>`;
 
+  $("#print-btn").addEventListener("click", () => window.print());
+  if (!state.me) { startClips(main); bindTimers(r); return; }
   $("#fav").addEventListener("click", async (e) => {
     try {
       const res = await api.post("/api/favorites/toggle", { id: r.id });
-      e.target.textContent = res.favorite ? "♥ Saved" : "♡ Save";
+      e.target.textContent = res.favorite ? t("♥ Saved") : t("♡ Save");
       toast(res.favorite ? "Saved to favorites" : "Removed from favorites");
     } catch (err) { showError(err); }
   });
@@ -812,7 +868,7 @@ async function pageRecipe(id) {
   });
   startClips(main);
   $("#cooked").addEventListener("click", () => openCookedModal(r));
-  $$("[data-timer-sec]").forEach((b) => b.addEventListener("click", () => startTimer(b.dataset.timerLabel, Number(b.dataset.timerSec))));
+  bindTimers(r);
   const del = $("#delete");
   if (del) del.addEventListener("click", () => confirmDeleteRecipe(r.id, r.name, () => { location.hash = "#/recipes"; }));
   $("#rate").addEventListener("click", async (e) => {
@@ -827,7 +883,16 @@ async function pageRecipe(id) {
   });
 }
 
+function bindTimers() {
+  $$("[data-timer-sec]").forEach((b) => b.addEventListener("click", () => startTimer(b.dataset.timerLabel, Number(b.dataset.timerSec))));
+}
+
 function openCookedModal(r) {
+  if (!state.me) { // guests cannot save history
+    toast(t("Well done! Create a free account to keep your cooking history."), "success");
+    location.hash = `#/recipe/${encodeURIComponent(r.id)}`;
+    return;
+  }
   openModal(`
     <h2>Nice cooking! 👩‍🍳</h2>
     <p class="muted">Save <strong>${esc(r.name)}</strong> to your cooking history.</p>
@@ -960,9 +1025,19 @@ async function pageCook(id) {
     else if (e.key === "Escape") location.hash = `#/recipe/${encodeURIComponent(r.id)}`;
   };
   document.addEventListener("keydown", cookKeyHandler);
+  // A phone propped up in the kitchen must not lock in the middle of a step.
+  let wakeLock = null;
+  const keepAwake = async () => {
+    try { if ("wakeLock" in navigator && document.visibilityState === "visible") wakeLock = await navigator.wakeLock.request("screen"); }
+    catch { /* not supported or not allowed: the screen may turn off as usual */ }
+  };
+  keepAwake();
+  document.addEventListener("visibilitychange", keepAwake); // the lock ends when the tab is hidden; ask again
   cookCleanup = () => {
     stopLocalTimer();
     document.removeEventListener("keydown", cookKeyHandler);
+    document.removeEventListener("visibilitychange", keepAwake);
+    if (wakeLock) wakeLock.release().catch(() => {});
     root.remove();
   };
   draw();
@@ -978,7 +1053,7 @@ async function pageShopping() {
   main.innerHTML = `
     <div class="page-head">
       <div><h1>Shopping list</h1><p>Missing ingredients from recipes land here, with a price estimate. Tick items as you buy them, then move them to your pantry in one click.</p></div>
-      <div class="btn-row no-print"><button class="btn" id="copy">📋 Copy</button><button class="btn" onclick="window.print()">🖨 Print</button></div>
+      <div class="btn-row no-print"><button class="btn" id="copy">📋 Copy</button><button class="btn" id="print-list">🖨 Print</button></div>
     </div>
     <div class="two-col">
       <section class="card">
@@ -1056,6 +1131,7 @@ async function pageShopping() {
     const b = e.target.closest("[data-del]");
     if (b) action("remove", { name: b.dataset.del });
   });
+  $("#print-list").addEventListener("click", () => window.print());
   $("#copy").addEventListener("click", async () => {
     const text = `PantryPal shopping list\n\n${list.items.map((i) => `${i.checked ? "[x]" : "[ ]"} ${i.name}`).join("\n")}\n\nEstimated total: ${money(list.total)}`;
     try { await navigator.clipboard.writeText(text); toast("Copied to clipboard", "success"); }
@@ -1306,25 +1382,32 @@ function renderAnnouncement() {
   };
 }
 
+// True when the account page should show a red dot: no email yet, or the link in the email was not clicked.
+const needsEmailAction = (me) => !!me && (!me.email || !me.emailVerified);
+
 function renderUserArea() {
   const area = $("#user-area");
   const me = state.me;
-  if (!me) { area.innerHTML = ""; return; }
-  const staffWord = me.role === "owner" ? "Owner" : "Moderator";
+  if (!me) {
+    area.innerHTML = currentRoute.name === "login" ? "" : `<a class="btn btn-sm btn-primary" href="#/login">${t("Log in")}</a>`;
+    return;
+  }
+  const staffWord = me.role === "owner" ? t("Owner") : t("Moderator");
+  const dot = needsEmailAction(me) ? `<span class="alert-dot" aria-hidden="true"></span>` : "";
   area.innerHTML = `
-    ${me.isStaff ? `<div class="mode-switch" role="group" aria-label="Choose mode">
-        <button type="button" data-mode="0" class="${me.staffMode ? "" : "on"}" title="Use PantryPal like a normal user">👤 User</button>
-        <button type="button" data-mode="1" class="${me.staffMode ? "on" : ""}" title="Show the admin tools">${me.role === "owner" ? "👑" : "🛡️"} ${staffWord}</button>
-      </div>` : ""}
     <div class="user-menu">
-      <button type="button" class="avatar" id="avatar-btn" aria-haspopup="true" aria-expanded="false" title="${esc(me.displayName)}">${esc((me.displayName || me.username).charAt(0).toUpperCase())}</button>
+      <button type="button" class="avatar" id="avatar-btn" aria-haspopup="true" aria-expanded="false" title="${esc(me.displayName)}">${esc((me.displayName || me.username).charAt(0).toUpperCase())}${dot}</button>
       <div class="menu" id="user-menu" hidden>
         <div class="menu-head"><strong>${esc(me.displayName)}</strong><span class="muted small">@${esc(me.username)} · ${ROLE_LABEL[me.role]}</span></div>
-        <a href="#/account">⚙️ My account</a>
-        <a href="#/stats">📊 My kitchen</a>
-        <a href="#/new">＋ Add a recipe</a>
-        ${me.staffMode ? `<a href="#/admin">🛠 Admin panel</a>` : ""}
-        <button type="button" id="logout-btn">↩ Log out</button>
+        ${me.isStaff ? `<div class="mode-switch" role="group" aria-label="Choose mode">
+            <button type="button" data-mode="0" class="${me.staffMode ? "" : "on"}" title="Use PantryPal like a normal user">👤 ${t("User")}</button>
+            <button type="button" data-mode="1" class="${me.staffMode ? "on" : ""}" title="Show the admin tools">${me.role === "owner" ? "👑" : "🛡️"} ${staffWord}</button>
+          </div>` : ""}
+        <a href="#/account">⚙️ ${t("My account")}${needsEmailAction(me) ? ` <span class="pill red">${t(me.email ? "Verify email" : "Add email")}</span>` : ""}</a>
+        <a href="#/stats">📊 ${t("My kitchen")}</a>
+        <a href="#/new">＋ ${t("Add a recipe")}</a>
+        ${me.staffMode ? `<a href="#/admin">🛠 ${t("Admin panel")}</a>` : ""}
+        <button type="button" id="logout-btn">↩ ${t("Log out")}</button>
       </div>
     </div>`;
   $$("[data-mode]", area).forEach((b) => b.addEventListener("click", () => setStaffMode(b.dataset.mode === "1")));
@@ -1364,7 +1447,8 @@ async function afterLogin(me, message) {
   applyMe(me);
   if (message) toast(message, "success");
   if (state.me.mustChangePassword) { location.hash = "#/password"; return render(); }
-  await loadBootstrap();
+  // If the visitor clicked elsewhere meanwhile, the next page draw loads the shared data instead.
+  try { await loadBootstrap(); } catch (err) { if (!(err instanceof StaleError)) throw err; }
   refreshBadges();
   const wanted = state.afterLogin || "#/";
   state.afterLogin = null;
@@ -1387,8 +1471,9 @@ async function pageLogin(mode) {
         <ul class="auth-points">
           <li>🧺 Matches meals to the food you already have</li>
           <li>⏱ Step-by-step cooking with timers and videos</li>
-          <li>🔒 Passwords are stored only as salted PBKDF2 hashes, made by our C++ server</li>
+          <li>🌍 English, Русский, O'zbekcha</li>
         </ul>
+        <p><a class="btn" href="#/recipes">${t("Browse recipes without an account")} →</a></p>
       </section>
       <section class="card auth-card">
         <div class="segmented auth-tabs" role="tablist">
@@ -1397,23 +1482,29 @@ async function pageLogin(mode) {
         </div>
         <div id="auth-errors"></div>
         ${signup && state.site && !state.site.signupsOpen ? `<div class="errors">New sign-ups are closed at the moment.</div>` : ""}
+        ${state.site && state.site.googleClientId ? `<div id="google-btn" class="google-btn"></div><div class="or-line"><span>${t("or")}</span></div>` : ""}
         <form id="auth-form" novalidate>
-          ${signup ? `<label class="field"><span>Your name</span><input type="text" name="displayName" maxlength="40" autocomplete="name" placeholder="e.g. Ali Valiyev"></label>` : ""}
-          <label class="field"><span>Username</span><input type="text" name="username" maxlength="20" autocomplete="username" required autocapitalize="none" spellcheck="false" placeholder="${signup ? "letters, digits and _" : ""}"></label>
+          ${signup ? `<label class="field"><span>Your name</span><input type="text" name="displayName" maxlength="40" autocomplete="name" placeholder="e.g. Ali Valiyev"></label>
+            <label class="field"><span>Email</span><input type="email" name="email" maxlength="100" autocomplete="email" required autocapitalize="none" spellcheck="false" placeholder="name@gmail.com"></label>` : ""}
+          <label class="field"><span>${signup ? t("Username") : t("Username or email")}</span><input type="text" name="username" maxlength="${signup ? 20 : 100}" autocomplete="username" required autocapitalize="none" spellcheck="false" placeholder="${signup ? "letters, digits and _" : ""}"></label>
           <label class="field"><span>Password</span><input type="password" name="password" maxlength="128" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
           ${signup ? `<label class="field"><span>Repeat password</span><input type="password" name="password2" maxlength="128" autocomplete="new-password" required></label>
             <p class="hint" style="margin-top:-6px;margin-bottom:12px">At least 8 characters with a letter and a digit.</p>` : ""}
+          ${signup ? `<label class="checkline small"><input type="checkbox" name="newsletter" checked> Email me about new recipes and updates</label>` : ""}
           <label class="checkline small"><input type="checkbox" name="remember" checked> Keep me logged in for 30 days</label>
           <button class="btn btn-primary btn-lg" type="submit" style="width:100%;margin-top:12px">${signup ? "Create account" : "Log in"}</button>
         </form>
         <p class="small muted" style="margin:14px 0 0;text-align:center">${signup
           ? `Already have an account? <a href="#/login">Log in</a>`
-          : `New here? <a href="#/login/signup">Create an account</a> · Forgot your password? Ask the site owner to reset it.`}</p>
+          : `${t("New here?")} <a href="#/login/signup">${t("Create an account")}</a> · <a href="#/login" id="forgot-link">${t("Forgot your password?")}</a>`}</p>
       </section>
     </div>`;
   $$("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
   const form = $("#auth-form");
   form.username.focus();
+  showGoogleButton();
+  const forgot = $("#forgot-link");
+  if (forgot) forgot.addEventListener("click", (e) => { e.preventDefault(); openForgotModal(form.username.value.trim()); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const box = $("#auth-errors");
@@ -1421,6 +1512,9 @@ async function pageLogin(mode) {
     if (!data.username || !data.password) return authFormErrors(box, new Error("Please fill in your username and password."));
     if (signup) {
       data.displayName = form.displayName.value.trim();
+      data.email = form.email.value.trim();
+      data.newsletter = form.newsletter.checked ? "1" : "0";
+      if (!data.email) return authFormErrors(box, new Error(t("Please enter your email address.")));
       data.password2 = form.password2.value;
       if (data.password !== data.password2) return authFormErrors(box, new Error("The two passwords are not the same."));
     }
@@ -1436,6 +1530,95 @@ async function pageLogin(mode) {
   });
 }
 
+// "Sign in with Google": Google's own script draws the button and gives us a signed ticket (credential).
+// The C++ server checks that ticket with Google before it logs anyone in.
+function loadGoogleScript() {
+  if (window.google && window.google.accounts) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = "https://accounts.google.com/gsi/client";
+    tag.async = true;
+    tag.onload = resolve;
+    tag.onerror = () => reject(new Error(t("Could not load Google sign-in.")));
+    document.head.appendChild(tag);
+  });
+}
+async function showGoogleButton() {
+  const box = $("#google-btn");
+  if (!box) return;
+  try {
+    await loadGoogleScript();
+    window.google.accounts.id.initialize({
+      client_id: state.site.googleClientId,
+      callback: async (answer) => {
+        try {
+          const res = await api.post("/api/auth/google", { credential: answer.credential });
+          await afterLogin(res.me, res.message);
+        } catch (err) { authFormErrors($("#auth-errors"), err); }
+      },
+    });
+    window.google.accounts.id.renderButton(box, { theme: "outline", size: "large", width: Math.min(box.clientWidth || 320, 400),
+      text: "continue_with", locale: LANG });
+  } catch (err) { box.innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
+}
+
+function openForgotModal(prefill) {
+  openModal(`<h2>${t("Forgot your password?")}</h2>
+    <p class="muted">${t("Enter your email or username. If your email is verified, we send you a link to choose a new password.")}</p>
+    <div id="fg-errors"></div>
+    <label class="field"><span>${t("Username or email")}</span><input type="text" id="fg-who" maxlength="100" value="${esc(prefill || "")}" autocapitalize="none"></label>
+    <p class="hint">${t("No verified email? Ask the site owner to reset your password.")}</p>
+    <div class="btn-row" style="justify-content:flex-end"><button class="btn" id="m-cancel">${t("Cancel")}</button><button class="btn btn-primary" id="m-ok">${t("Send link")}</button></div>`, (m) => {
+    $("#m-cancel", m).onclick = closeModal;
+    $("#m-ok", m).onclick = async () => {
+      try {
+        const res = await api.post("/api/auth/forgot", { who: $("#fg-who", m).value });
+        closeModal();
+        toast(res.message, "success");
+      } catch (err) { authFormErrors($("#fg-errors", m), err); }
+    };
+  });
+}
+
+// The link from the "reset your password" email: #/reset/<username>.<expires>.<signature>
+async function pageReset(arg) {
+  const [u, x, tk] = String(arg || "").split(".");
+  main.innerHTML = `
+    <div class="auth-wrap single">
+      <section class="card auth-card">
+        <h2>${t("Choose a new password")}</h2>
+        <p class="muted">${t("for")} <strong>@${esc(u || "")}</strong></p>
+        <div id="pw-errors"></div>
+        <form id="reset-form" novalidate>${passwordFields(false)}
+          <button class="btn btn-primary btn-lg" type="submit" style="width:100%;margin-top:8px">${t("Save password")}</button></form>
+      </section>
+    </div>`;
+  $("#reset-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    if (form.password.value !== form.password2.value) return authFormErrors($("#pw-errors"), new Error(t("The two new passwords are not the same.")));
+    try {
+      const res = await api.post("/api/auth/reset", { u, x, t: tk, password: form.password.value, password2: form.password2.value });
+      history.replaceState(null, "", "#/");
+      await afterLogin(res.me, res.message);
+    } catch (err) { authFormErrors($("#pw-errors"), err); }
+  });
+}
+
+// Pages the links in our emails lead to.
+async function pageNotice(kind) {
+  const notes = {
+    "verified": ["✅", "Email address confirmed", "Thank you! We can now send you news about PantryPal."],
+    "verify-failed": ["⚠️", "This link does not work", "It may be older than 3 days, or you changed your email since. Open My account to get a new link."],
+    "unsubscribed": ["📭", "You are unsubscribed", "You will not get update emails anymore. You can turn them on again on the account page."],
+    "unsubscribe-failed": ["⚠️", "This link does not work", "Log in and turn update emails off on the account page."],
+  };
+  const [icon, title, text] = notes[kind] || notes["verify-failed"];
+  if (state.me && kind === "verified") { try { applyMe(await api.get("/api/auth/me")); } catch { /* ignore */ } }
+  main.innerHTML = emptyState(icon, t(title), t(text),
+    `<div class="btn-row" style="justify-content:center">${state.me ? `<a class="btn" href="#/account">${t("My account")}</a>` : `<a class="btn" href="#/login">${t("Log in")}</a>`}<a class="btn btn-primary" href="#/recipes">${t("Recipes")}</a></div>`);
+}
+
 function passwordFields(withCurrent) {
   return `${withCurrent ? `<label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>` : ""}
     <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required></label>
@@ -1446,7 +1629,7 @@ function passwordFields(withCurrent) {
 async function submitPassword(form, box) {
   if (form.password.value !== form.password2.value) return authFormErrors(box, new Error("The two new passwords are not the same."));
   try {
-    const res = await api.post("/api/auth/password", { current: form.current.value, password: form.password.value, password2: form.password2.value });
+    const res = await api.post("/api/auth/password", { current: form.current ? form.current.value : "", password: form.password.value, password2: form.password2.value });
     form.reset();
     box.innerHTML = "";
     return res;
@@ -1476,7 +1659,7 @@ async function pagePassword() {
 async function pageAccount() {
   const me = state.me;
   main.innerHTML = `
-    <div class="page-head"><div><h1>My account</h1><p>@${esc(me.username)} · ${ROLE_LABEL[me.role]} · member since ${esc(me.created)}</p></div></div>
+    <div class="page-head"><div><h1>My account</h1><p>@${esc(me.username)} · ${t(ROLE_LABEL[me.role])} · ${t("member since")} ${esc(me.created)}</p></div></div>
     <div class="account-grid">
       <section class="card">
         <h3>Profile</h3>
@@ -1485,13 +1668,27 @@ async function pageAccount() {
           <button class="btn btn-primary" type="submit">Save name</button>
         </form>
         ${me.isStaff ? `<h3 style="margin-top:24px">Your role</h3>
-          <p class="muted small">You are a <strong>${esc(me.role)}</strong>. Use the <strong>User / ${me.role === "owner" ? "Owner" : "Moderator"}</strong> switch at the top to move between using PantryPal normally and the admin tools.</p>
+          <p class="muted small">${t("You are a {0}. Use the User / {1} switch in the menu behind your round picture (top right) to move between using PantryPal normally and the admin tools.", esc(t(me.role)), me.role === "owner" ? t("Owner") : t("Moderator"))}</p>
           <div class="chips">${me.permissions.map((p) => `<span class="pill primary">${esc(p.replace(/_/g, " "))}</span>`).join("")}</div>` : ""}
       </section>
+      <section class="card ${needsEmailAction(me) ? "attention" : ""}" id="email-card">
+        <h3>✉️ ${t("Email")} ${needsEmailAction(me) ? `<span class="alert-dot inline" aria-hidden="true"></span>` : ""}</h3>
+        ${!me.email ? `<p class="small"><strong class="text-red">${t("You have no email address yet.")}</strong> ${t("Add one to get a password-reset link if you forget your password, and news about new recipes.")}</p>`
+          : me.emailVerified ? `<p class="small">${esc(me.email)} <span class="pill green">✓ ${t("verified")}</span></p>`
+          : `<p class="small">${esc(me.email)} <span class="pill red">${t("not verified")}</span></p>
+             <p class="small muted">${t("We sent a link to this address. Open it to confirm the address (check the spam folder too).")}</p>
+             <button class="btn btn-sm" id="resend">${t("Send the link again")}</button>`}
+        <form id="email-form" class="form-row" style="margin-top:12px" novalidate>
+          <input type="email" name="email" maxlength="100" placeholder="name@gmail.com" value="${esc(me.email)}" aria-label="Email address" autocapitalize="none">
+          <button class="btn btn-primary shrink" type="submit">${me.email ? t("Change") : t("Save")}</button>
+        </form>
+        <label class="switch" style="margin-top:14px"><span>${t("Email me about new recipes and updates")}</span><input type="checkbox" id="newsletter" ${me.newsletter ? "checked" : ""}></label>
+      </section>
       <section class="card">
-        <h3>Change password</h3>
+        <h3>${me.hasPassword ? t("Change password") : t("Add a password")}</h3>
+        ${me.hasPassword ? "" : `<p class="small muted">${t("You sign in with Google. Add a password to also log in with your username.")}</p>`}
         <div id="pw-errors"></div>
-        <form id="pw-form" novalidate>${passwordFields(true)}<button class="btn btn-primary" type="submit">Change password</button></form>
+        <form id="pw-form" novalidate>${passwordFields(me.hasPassword)}<button class="btn btn-primary" type="submit">${me.hasPassword ? t("Change password") : t("Save password")}</button></form>
         <p class="hint">Changing your password logs you out on every other device.</p>
       </section>
       ${me.role !== "owner" ? `<section class="card danger-zone">
@@ -1508,13 +1705,33 @@ async function pageAccount() {
   $("#pw-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const res = await submitPassword(e.target, $("#pw-errors"));
-    if (res) { applyMe(res.me); toast("Password changed", "success"); }
+    if (res) { applyMe(res.me); toast("Password changed", "success"); render(); }
+  });
+  $("#email-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api.post("/api/auth/email", { email: e.target.email.value });
+      applyMe(res.me);
+      toast(res.message, "success");
+      render();
+    } catch (err) { showError(err); }
+  });
+  const resend = $("#resend");
+  if (resend) resend.addEventListener("click", async () => {
+    try { toast((await api.post("/api/auth/email/resend")).message, "success"); }
+    catch (err) { showError(err); }
+  });
+  $("#newsletter").addEventListener("change", async (e) => {
+    try {
+      applyMe(await api.post("/api/auth/newsletter", { on: e.target.checked ? "1" : "0" }));
+      toast(e.target.checked ? "You will get update emails." : "No more update emails.", "success");
+    } catch (err) { showError(err); e.target.checked = !e.target.checked; }
   });
   const del = $("#delete-account");
   if (del) del.addEventListener("click", () => openModal(`
-    <h2>Delete your account?</h2><p class="muted">Type your password to confirm. Everything you saved will be removed.</p>
+    <h2>Delete your account?</h2><p class="muted">${me.hasPassword ? t("Type your password to confirm. Everything you saved will be removed.") : t("Type your username to confirm. Everything you saved will be removed.")}</p>
     <div id="del-errors"></div>
-    <label class="field"><span>Password</span><input type="password" id="del-pw" autocomplete="current-password"></label>
+    <label class="field"><span>${me.hasPassword ? t("Password") : t("Username")}</span><input type="${me.hasPassword ? "password" : "text"}" id="del-pw" autocomplete="off"></label>
     <div class="btn-row" style="justify-content:flex-end"><button class="btn" id="m-cancel">Cancel</button><button class="btn btn-primary" id="m-ok">Delete account</button></div>`, (m) => {
     $("#m-cancel", m).onclick = closeModal;
     $("#m-ok", m).onclick = async () => {
@@ -1535,13 +1752,14 @@ const ADMIN_TABS = [
   { id: "recipes", label: "🍳 Recipes & media", show: () => can("edit_recipes") || can("edit_media") || can("moderate_recipes") },
   { id: "team", label: "🛡️ Moderators", show: () => isOwner() },
   { id: "site", label: "📣 Site", show: () => can("announce") || isOwner() },
+  { id: "email", label: "✉️ Email users", show: () => can("send_email") },
   { id: "activity", label: "🧾 Activity log", show: () => isOwner() },
 ];
 
 function adminShell(active, body) {
   return `
     <div class="page-head"><div><h1>${state.me.role === "owner" ? "Owner" : "Moderator"} panel</h1>
-      <p>Everything here is checked again by the C++ server. Switch to <strong>User</strong> mode at the top to use PantryPal like everyone else.</p></div></div>
+      <p>${t("Everything here is checked again by the C++ server. Switch to User mode in the menu behind your round picture to use PantryPal like everyone else.")}</p></div></div>
     <nav class="admin-tabs" aria-label="Admin sections">${ADMIN_TABS.filter((t) => t.show()).map((t) =>
       `<a href="#/admin/${t.id}" class="${t.id === active ? "on" : ""}">${t.label}</a>`).join("")}</nav>
     <div id="admin-body">${body}</div>`;
@@ -1560,7 +1778,7 @@ async function pageAdmin(tab) {
   if (!tabs.find((t) => t.id === tab)) tab = "overview";
   main.innerHTML = adminShell(tab, `<div class="loading">Loading…</div>`);
   const body = $("#admin-body");
-  const pages = { overview: adminOverview, users: adminUsers, recipes: adminRecipes, team: adminTeam, site: adminSite, activity: adminActivity };
+  const pages = { overview: adminOverview, users: adminUsers, recipes: adminRecipes, team: adminTeam, site: adminSite, email: adminEmail, activity: adminActivity };
   await pages[tab](body);
 }
 
@@ -1568,6 +1786,12 @@ async function adminOverview(body) {
   const o = await api.get("/api/admin/overview");
   const card = (num, label, href) => `<a class="stat-card" ${href ? `href="${href}"` : ""}><div class="num">${num}</div><div class="label">${label}</div></a>`;
   body.innerHTML = `
+    ${o.backup !== undefined ? `<section class="card ${o.backupOk ? "" : "attention"}" style="margin-bottom:18px">
+      <h3>${o.backupOk ? "☁️ " + t("Cloud backup") : "⚠️ " + t("Cloud backup is not working")}</h3>
+      <p class="small ${o.backupOk ? "muted" : ""}">${esc(o.backup)}</p>
+      ${o.backupOk ? "" : `<p class="small">${t("Without the backup, accounts and pantries are lost whenever the free server restarts. Set PANTRYPAL_SYNC_REPO in Render (see README, section Deploy).")}</p>`}
+      <p class="small muted" style="margin:0">✉️ ${esc(o.emailStatus)}</p>
+    </section>` : ""}
     <div class="stat-cards">
       ${card(o.users, `accounts · ${o.newThisWeek} new this week`, can("view_users") ? "#/admin/users" : "")}
       ${card(o.activeThisWeek, "logged in this week")}
@@ -1600,11 +1824,12 @@ async function adminUsers(body) {
           ? `<select data-role="${esc(u.username)}" aria-label="Role of ${esc(u.username)}"><option value="user" ${u.role === "user" ? "selected" : ""}>User</option><option value="moderator" ${u.role === "moderator" ? "selected" : ""}>Moderator</option></select>`
           : `<span class="pill ${u.role === "owner" ? "primary" : u.role === "moderator" ? "amber" : ""}">${ROLE_LABEL[u.role]}</span>`}
           ${u.banned ? ` <span class="pill red">blocked</span>` : ""}</td>
+        <td class="small">${u.email ? `${esc(u.email)} ${u.emailVerified ? "✓" : `<span class="pill amber">${t("not verified")}</span>`}` : `<span class="muted">–</span>`}</td>
         <td class="nowrap">${esc(u.created)}</td><td class="nowrap">${esc(u.lastLogin || "–")}</td>
         <td>${u.pantry}</td><td>${u.favorites}</td><td>${u.cooked}</td><td>${u.recipes}</td>
         <td class="nowrap">${u.role !== "owner" && u.username !== state.me.username && data.canBan && (data.isOwner || u.role === "user")
           ? `<button class="btn btn-sm" data-ban="${esc(u.username)}" data-banned="${u.banned ? "0" : "1"}">${u.banned ? "Unblock" : "Block"}</button>` : ""}</td>
-      </tr>`).join("") || `<tr><td colspan="9" class="muted">No users match.</td></tr>`;
+      </tr>`).join("") || `<tr><td colspan="10" class="muted">No users match.</td></tr>`;
   }
   body.innerHTML = `
     <div class="toolbar">
@@ -1612,7 +1837,7 @@ async function adminUsers(body) {
       ${data.isOwner ? `<a class="btn" href="/api/admin/users.csv" download>⬇ Download CSV</a>` : ""}
     </div>
     <div class="card table-wrap" style="padding:6px 8px"><table class="table">
-      <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Last login</th><th>Pantry</th><th>Fav.</th><th>Cooked</th><th>Recipes</th><th></th></tr></thead>
+      <thead><tr><th>User</th><th>Role</th><th>Email</th><th>Joined</th><th>Last login</th><th>Pantry</th><th>Fav.</th><th>Cooked</th><th>Recipes</th><th></th></tr></thead>
       <tbody id="user-rows"></tbody></table></div>
     <p class="hint">${plural(data.users.length, "account")}. Click a name to see that person's pantry, favorites and history.</p>`;
   draw();
@@ -1800,6 +2025,55 @@ async function adminSite(body) {
   });
 }
 
+async function adminEmail(body) {
+  const info = await api.get("/api/admin/email");
+  body.innerHTML = `
+    <div class="two-col even">
+      <section class="card">
+        <h3>✉️ ${t("Send an email to users")}</h3>
+        <form id="mail-form" novalidate>
+          <label class="field"><span>${t("Subject")}</span><input type="text" name="subject" maxlength="150" required placeholder="${t("e.g. 5 new Uzbek recipes")}"></label>
+          <label class="field"><span>${t("Message")}</span><textarea name="message" rows="9" maxlength="5000" required placeholder="${t("Write your news here. Links like https://... become clickable.")}"></textarea></label>
+          <label class="field"><span>${t("Send to")}</span>
+            <select name="audience">
+              <option value="verified">${t("Users with a verified email")} (${info.verified})</option>
+              <option value="all">${t("All users with an email")} (${info.all})</option>
+              <option value="me">${t("Only me (test)")}${info.myEmail ? ` · ${esc(info.myEmail)}` : ""}</option>
+            </select></label>
+          <button class="btn btn-primary" type="submit">${t("Send email")}</button>
+        </form>
+      </section>
+      <section class="card">
+        <h3>${t("How it works")}</h3>
+        <p class="small ${info.configured ? "muted" : "text-red"}">${esc(info.status)}</p>
+        <ul class="small muted">
+          <li>${t("Every email starts with the person's name and ends with an unsubscribe link.")}</li>
+          <li>${t("People who unsubscribed or are blocked never get it.")} (${t("unsubscribed")}: ${info.unsubscribed}, ${t("no email")}: ${info.noEmail})</li>
+          <li>${t("Emails are sent one by one in the background; the free Brevo plan allows 300 per day.")}</li>
+        </ul>
+      </section>
+    </div>`;
+  $("#mail-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const data = { subject: form.subject.value.trim(), message: form.message.value.trim(), audience: form.audience.value };
+    if (!data.subject || !data.message) { toast(t("Please write a subject and a message."), "error"); return; }
+    const count = data.audience === "verified" ? info.verified : data.audience === "all" ? info.all : 1;
+    openModal(`<h2>${t("Send this email?")}</h2><p class="muted">“${esc(data.subject)}” → ${count} ${t("recipient(s)")}. ${t("Emails cannot be taken back once sent.")}</p>
+      <div class="btn-row" style="justify-content:flex-end"><button class="btn" id="m-cancel">${t("Cancel")}</button><button class="btn btn-primary" id="m-ok">${t("Send email")}</button></div>`, (m) => {
+      $("#m-cancel", m).onclick = closeModal;
+      $("#m-ok", m).onclick = async () => {
+        try {
+          const res = await api.post("/api/admin/email/send", data);
+          closeModal();
+          toast(res.message, "success");
+          if (data.audience !== "me") form.reset();
+        } catch (err) { closeModal(); showError(err); }
+      };
+    });
+  });
+}
+
 async function adminActivity(body) {
   const data = await api.get("/api/admin/audit");
   body.innerHTML = `<div class="card table-wrap" style="padding:6px 8px"><table class="table">
@@ -1946,7 +2220,9 @@ async function pageAbout() {
           <tr><td>Student Mode</td><td>Conditionals, vectors, functions, enums</td><td><code>passesFilters()</code> in <code>core/Matcher.cpp</code></td></tr>
           <tr><td>Website</td><td>Classes, sockets, threads with a mutex, maps, JSON output</td><td><code>web/Http.cpp</code>, <code>web/Api.cpp</code>, <code>web/Json.cpp</code></td></tr>
           <tr><td>Step videos</td><td>Structures, vectors, string searching, sorting (picks the clip for each step from its words)</td><td><code>core/Techniques.cpp</code>, <code>data/techniques.txt</code></td></tr>
-          <tr><td>Testing</td><td>Macros, functions, assertions (364 automatic checks)</td><td><code>tests/tests.cpp</code></td></tr>
+          <tr><td>Accounts and security</td><td>Password hashing (salted PBKDF2-SHA256, written from scratch), HMAC-signed email links, sessions</td><td><code>core/Security.cpp</code>, <code>core/Accounts.cpp</code></td></tr>
+          <tr><td>Emails and Google sign-in</td><td>Running another program (curl), temporary files, a queue with a background thread</td><td><code>web/Outbound.cpp</code></td></tr>
+          <tr><td>Testing</td><td>Macros, functions, assertions (437 automatic checks)</td><td><code>tests/tests.cpp</code></td></tr>
         </tbody></table></div>
     </section>
 
@@ -1981,11 +2257,14 @@ const routes = {
   home: pageHome, pantry: pagePantry, recipes: pageRecipes, recipe: pageRecipe, cook: pageCook,
   shopping: pageShopping, favorites: pageFavorites, stats: pageStats, new: () => pageNewRecipe(null), about: pageAbout,
   edit: pageNewRecipe, login: pageLogin, password: pagePassword, account: pageAccount, admin: pageAdmin, adminuser: pageAdminUser,
+  reset: pageReset, notice: pageNotice,
 };
-const PUBLIC_ROUTES = ["login", "about"];
+// Pages guests may open without an account (the C++ server also allows only these for guests).
+const PUBLIC_ROUTES = ["login", "about", "recipes", "recipe", "cook", "reset", "notice"];
 const TITLES = { home: "PantryPal", pantry: "My pantry", recipes: "Recipes", recipe: "Recipe", cook: "Cooking",
   shopping: "Shopping list", favorites: "Favorites", stats: "My kitchen", new: "Add a recipe", about: "About",
-  edit: "Edit recipe", login: "Log in", password: "New password", account: "My account", admin: "Admin", adminuser: "User" };
+  edit: "Edit recipe", login: "Log in", password: "New password", account: "My account", admin: "Admin", adminuser: "User",
+  reset: "New password", notice: "Email" };
 let currentRoute = { name: "home", arg: null };
 
 function parseHash() {
@@ -1995,6 +2274,7 @@ function parseHash() {
 }
 
 async function render() {
+  const myNumber = ++renderNumber;
   if (cookCleanup) { cookCleanup(); cookCleanup = null; }
   currentRoute = parseHash();
   // Nothing but the login page (and About) without an account; a reset password must be changed first.
@@ -2003,18 +2283,21 @@ async function render() {
     currentRoute = { name: "login", arg: null };
   } else if (state.me && state.me.mustChangePassword && currentRoute.name !== "password") {
     currentRoute = { name: "password", arg: null };
-  } else if (state.me && !state.booted && currentRoute.name !== "password") {
-    await loadBootstrap();
+  } else if (!state.booted && currentRoute.name !== "password") {
+    try { await loadBootstrap(); } catch (err) { if (err instanceof StaleError) return; }
   }
+  if (myNumber !== renderNumber) return; // the visitor already clicked somewhere else
+  renderUserArea();
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === currentRoute.name ||
     (a.dataset.route === "recipes" && ["recipe", "cook", "edit"].includes(currentRoute.name)) ||
     (a.dataset.route === "admin" && currentRoute.name === "adminuser")));
-  document.title = currentRoute.name === "home" ? "PantryPal" : `${TITLES[currentRoute.name]} · PantryPal`;
+  document.title = currentRoute.name === "home" ? "PantryPal" : `${t(TITLES[currentRoute.name])} · PantryPal`;
   try {
     await routes[currentRoute.name](currentRoute.arg);
   } catch (err) {
-    main.innerHTML = emptyState("😕", "Something went wrong", esc(err.message || "Could not load this page.") +
-      "<br>Is the PantryPal server still running?", `<a class="btn" href="#/">Go home</a>`);
+    if (err instanceof StaleError || myNumber !== renderNumber) return;
+    main.innerHTML = emptyState("😕", t("Something went wrong"), esc(t(err.message || "Could not load this page.")) +
+      "<br>" + t("Please try again in a moment."), `<a class="btn" href="#/">${t("Go home")}</a>`);
   }
 }
 
@@ -2034,12 +2317,27 @@ async function loadBootstrap() {
   state.booted = true;
 }
 
+// The free server sleeps after 15 quiet minutes; the first visit then waits up to a minute.
+// Instead of an error we show "waking up" and try again every few seconds.
+const WAKE_RETRY_MS = 3000;
+const WAKE_MAX_TRIES = 30; // about 90 seconds
 async function start() {
-  try {
-    applyMe(await api.get("/api/auth/me"));
-  } catch (err) {
-    main.innerHTML = emptyState("🔌", "Cannot reach the PantryPal server", "Start it with <code>run.bat</code> (Windows) or <code>./build/pantrypal_server</code>, then reload this page.");
-    return;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      applyMe(await api.get("/api/auth/me"));
+      break;
+    } catch (err) {
+      if (attempt >= WAKE_MAX_TRIES) {
+        main.innerHTML = emptyState("🔌", t("Cannot reach the PantryPal server"), t("Please check your internet connection and reload this page."),
+          `<button class="btn btn-primary" id="reload-btn">${t("Reload")}</button>`);
+        const reload = $("#reload-btn");
+        if (reload) reload.addEventListener("click", () => location.reload());
+        return;
+      }
+      main.innerHTML = emptyState("☕", t("Waking up the server…"), t("The free server sleeps when nobody uses it. This can take up to a minute."),
+        `<div class="loading-bar"><span></span></div>`);
+      await new Promise((resolve) => setTimeout(resolve, WAKE_RETRY_MS));
+    }
   }
   if (state.me && !state.me.mustChangePassword) refreshBadges();
   render();

@@ -12,8 +12,9 @@ COPY build.sh ./
 RUN sh build.sh && ./build/pantrypal_tests
 
 FROM debian:bookworm-slim
-# git is used by the cloud backup (PANTRYPAL_SYNC_REPO); ca-certificates for https.
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+# git is used by the cloud backup (PANTRYPAL_SYNC_REPO); curl sends emails / checks Google sign-in;
+# ca-certificates for https.
+RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* && useradd --create-home pantrypal
 WORKDIR /app
 COPY --from=build /src/build/pantrypal_server ./pantrypal_server

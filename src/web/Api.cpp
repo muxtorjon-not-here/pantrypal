@@ -35,6 +35,49 @@ HttpResponse okResponse(const std::string& message) {
 
 Api::Api(PantryPalApp& app, const std::string& webRoot) : app_(app), webRoot_(webRoot) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
+    googleVerifier_ = [this](const std::string& token, GoogleIdentity& who) {
+        return verifyGoogleToken(token, googleClientId_, who);
+    };
+    indexMedia();
+    setEmail("", "", ""); // no email service until main() sets one: emails go to outbox.txt
+}
+
+void Api::setEmail(const std::string& apiKey, const std::string& fromEmail, const std::string& fromName) {
+    mailer_.configure(apiKey, fromEmail, fromName, stateFile("outbox.txt"));
+}
+
+// Lists web/media and <state>/uploads once. Before, every recipe card opened up to four files just to see
+// whether a photo exists - about 200 file opens for the recipe list, slow on a hosting service's shared disk.
+void Api::indexMedia() {
+    namespace fs = std::filesystem;
+    shippedMedia_.clear();
+    uploadedMedia_.clear();
+    std::error_code ec;
+    fs::path shipped = fs::path(webRoot_) / "media";
+    if (fs::is_directory(shipped, ec)) {
+        for (auto it = fs::recursive_directory_iterator(shipped, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) {
+            if (ec) break;
+            if (it->is_regular_file(ec)) shippedMedia_.insert(fs::relative(it->path(), shipped, ec).generic_string());
+        }
+    }
+    fs::path uploads = fs::path(app_.stateDirectory()) / "uploads";
+    if (fs::is_directory(uploads, ec)) {
+        for (auto it = fs::recursive_directory_iterator(uploads, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) {
+            if (ec) break;
+            if (it->is_regular_file(ec)) rememberUpload(fs::relative(it->path(), uploads, ec).generic_string());
+        }
+    }
+}
+
+// The version number in "?v=" is the file's change time, so a new upload of the same size still shows up.
+void Api::rememberUpload(const std::string& relative) {
+    std::error_code ec;
+    auto changed = std::filesystem::last_write_time(app_.stateDirectory() + "/uploads/" + relative, ec);
+    if (ec) {
+        uploadedMedia_.erase(relative);
+        return;
+    }
+    uploadedMedia_[relative] = static_cast<long long>(changed.time_since_epoch().count() % 1000000000000LL);
 }
 
 static std::string header(const HttpRequest& request, const std::string& name) {
@@ -42,21 +85,53 @@ static std::string header(const HttpRequest& request, const std::string& name) {
     return it == request.headers.end() ? "" : it->second;
 }
 
-HttpResponse Api::handle(const HttpRequest& request) {
+HttpResponse Api::handle(const HttpRequest& original) {
+    // HEAD = "GET, but send only the headers" (used by link checkers and uptime monitors).
+    bool head = original.method == "HEAD";
+    HttpRequest headAsGet;
+    if (head) {
+        headAsGet = original;
+        headAsGet.method = "GET";
+    }
+    const HttpRequest& request = head ? headAsGet : original;
+
+    HttpResponse response;
     if (!startsWith(request.path, "/api/")) {
         if (request.method != "GET") return errorResponse("Method not allowed", 405);
         std::string range = header(request, "range");
+        std::string etag = header(request, "if-none-match");
         // Photos and videos uploaded on the admin page live in <state>/uploads and win over web/media.
-        if (startsWith(request.path, "/media/")) {
-            HttpResponse uploaded = serveStaticFile(app_.stateDirectory() + "/uploads", request.path.substr(6), range);
-            if (uploaded.status != 404) return uploaded;
-        }
-        return serveStaticFile(webRoot_, request.path, range);
+        response.status = 404;
+        if (startsWith(request.path, "/media/"))
+            response = serveStaticFile(app_.stateDirectory() + "/uploads", request.path.substr(6), range, etag);
+        if (response.status == 404) response = serveStaticFile(webRoot_, request.path, range, etag);
+    } else {
+        // Asking Google takes a moment: do it BEFORE taking the lock, so other visitors do not wait for it.
+        GoogleIdentity who;
+        std::string googleError;
+        bool google = request.method == "POST" && request.path == "/api/auth/google";
+        if (google) googleError = googleVerifier_(request.param("credential"), who);
+
+        std::lock_guard<std::mutex> lock(mutex_);
+        googleWho_ = who;
+        googleError_ = googleError;
+        response = dispatch(request);
+        if (request.method == "POST" && response.status < 400 && onChange_) onChange_();
     }
-    std::lock_guard<std::mutex> lock(mutex_);
-    HttpResponse response = dispatch(request);
-    if (request.method == "POST" && response.status < 400 && onChange_) onChange_();
+    response.headOnly = head;
     return response;
+}
+
+// The visitor's network address. Behind Render's proxy the real one is the LAST entry of X-Forwarded-For
+// (earlier entries can be typed in by the visitor, the last one is added by the proxy itself).
+static std::string clientAddress(const HttpRequest& r) {
+    auto it = r.headers.find("x-forwarded-for");
+    if (it != r.headers.end() && !it->second.empty()) {
+        std::string list = it->second;
+        size_t comma = list.rfind(',');
+        return trim(comma == std::string::npos ? list : list.substr(comma + 1));
+    }
+    return r.remoteAddress;
 }
 
 void Api::runLocked(const std::function<void()>& work) {
@@ -72,13 +147,15 @@ HttpResponse Api::dispatch(const HttpRequest& r) {
 
     // Behind a hosting proxy (Render) the original protocol is in X-Forwarded-Proto.
     secureRequest_ = toLower(header(r, "x-forwarded-proto")) == "https";
+    clientIp_ = clientAddress(r);
+    std::string host = header(r, "x-forwarded-host");
+    if (host.empty()) host = header(r, "host");
+    requestSiteUrl_ = (secureRequest_ ? "https://" : "http://") + host;
 
     // A form on another website must not be able to act for a logged-in user (CSRF).
     // Browsers send "Origin" with every POST; it must be our own address.
     std::string origin = header(r, "origin");
     if (post && !origin.empty()) {
-        std::string host = header(r, "x-forwarded-host");
-        if (host.empty()) host = header(r, "host");
         size_t scheme = origin.find("://");
         std::string originHost = scheme == std::string::npos ? origin : origin.substr(scheme + 3);
         if (toLower(originHost) != toLower(host)) return errorResponse("Request from another website was blocked.", 403);
@@ -104,6 +181,19 @@ HttpResponse Api::dispatch(const HttpRequest& r) {
     if (post && p == "/api/auth/signup") return authSignup(r);
     if (post && p == "/api/auth/login") return authLogin(r);
     if (post && p == "/api/auth/logout") return authLogout();
+    if (post && p == "/api/auth/google") return authGoogle();
+    if (get && p == "/api/auth/verify") return authVerify(r);
+    if (get && p == "/api/auth/unsubscribe") return authUnsubscribe(r);
+    if (post && p == "/api/auth/forgot") return authForgot(r);
+    if (post && p == "/api/auth/reset") return authReset(r);
+
+    // Visitors without an account may look at the recipes (read only), so they can see what PantryPal does
+    // before signing up. They get an empty "guest" pantry; nothing they do is saved.
+    if (currentUser_.empty() && get &&
+        (p == "/api/bootstrap" || p == "/api/recipes" || p == "/api/recipe" || p == "/api/random")) {
+        app_.useUserFolder("guest");
+        return route(r);
+    }
 
     if (currentUser_.empty()) {
         JsonWriter j;
@@ -119,6 +209,9 @@ HttpResponse Api::dispatch(const HttpRequest& r) {
     if (post && p == "/api/auth/profile") return authProfile(r);
     if (post && p == "/api/auth/mode") return authMode(r);
     if (post && p == "/api/auth/delete") return authDelete(r);
+    if (post && p == "/api/auth/email") return authEmail(r);
+    if (post && p == "/api/auth/email/resend") return authResendVerification();
+    if (post && p == "/api/auth/newsletter") return authNewsletter(r);
 
     // From here on every pantry / favorites / shopping file belongs to the logged-in user.
     app_.useUserFolder("users/" + currentUser_);
@@ -164,24 +257,18 @@ HttpResponse Api::route(const HttpRequest& r) {
 
 // ---------------- media (dish photos and step animations in web/media) ----------------
 
+// 'relativePath' is "media/dishes/x.jpg" (inside the web folder).
 bool Api::mediaExists(const std::string& relativePath) const {
-    std::ifstream file(webRoot_ + "/" + relativePath, std::ios::binary);
-    return file.is_open();
+    return startsWith(relativePath, "media/") && shippedMedia_.count(relativePath.substr(6)) > 0;
 }
 
-bool Api::isUploaded(const std::string& relative) const {
-    std::ifstream file(app_.stateDirectory() + "/uploads/" + relative, std::ios::binary);
-    return file.is_open();
-}
+bool Api::isUploaded(const std::string& relative) const { return uploadedMedia_.count(relative) > 0; }
 
 // "dishes/plov.jpg" -> the address the browser should load, or "" when there is no such file.
-// An uploaded file gets "?v=<size>" so the browser does not keep showing the old picture.
+// An uploaded file gets "?v=<change time>" so the browser does not keep showing the old picture.
 std::string Api::mediaUrl(const std::string& relative) const {
-    if (isUploaded(relative)) {
-        std::error_code ec;
-        auto size = std::filesystem::file_size(app_.stateDirectory() + "/uploads/" + relative, ec);
-        return "/media/" + relative + "?v=" + std::to_string(ec ? 0 : static_cast<unsigned long long>(size));
-    }
+    auto upload = uploadedMedia_.find(relative);
+    if (upload != uploadedMedia_.end()) return "/media/" + relative + "?v=" + std::to_string(upload->second);
     if (hiddenMedia_.count(relative)) return "";
     return mediaExists("media/" + relative) ? "/media/" + relative : "";
 }

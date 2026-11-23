@@ -25,16 +25,22 @@ public:
     // Starts a background thread that uploads changes every 'intervalSeconds' and when the server stops.
     void startBackground(Api& api, int intervalSeconds);
     void markChanged() { changed_ = true; }
+    // One line for the owner's admin page. Starts with "OK" when the last upload worked.
+    std::string status() const;
 
 private:
     std::string stateDir_;
     std::string repoUrl_;
     std::atomic<bool> changed_{false};
     bool unpushed_ = false;           // a commit exists that could not be uploaded yet
+    std::string startupMessage_;      // what pullAtStartup() reported
+    std::atomic<long long> lastUpload_{0}; // unix time of the last successful upload (0 = none yet)
+    std::atomic<bool> lastUploadFailed_{false};
     mutable std::string lastError_;   // git's message for the last failed command (token hidden)
     std::string reportedError_;       // last error printed, so the log is not flooded
     bool run(const std::string& gitArguments) const; // runs "git -C <state> ...", remembers the error
     bool pushNow(Api& api);
+    std::string pullFromRepository();
 };
 
 // Replaces the token from the repository address with *** and keeps the last few lines,

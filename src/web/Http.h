@@ -16,6 +16,7 @@ struct HttpRequest {
     std::map<std::string, std::string> headers; // header names are lowercase
     std::map<std::string, std::string> form;    // POST body (application/x-www-form-urlencoded)
     std::string body;
+    std::string remoteAddress;                  // the visitor's IP address as our socket sees it
 
     // Returns the value from the form or query string, or 'fallback'.
     std::string param(const std::string& name, const std::string& fallback = "") const;
@@ -26,6 +27,7 @@ struct HttpResponse {
     std::string contentType = "text/plain; charset=utf-8";
     std::string body;
     std::map<std::string, std::string> headers;
+    bool headOnly = false; // answer to a HEAD request: send the headers (with the real length) but no body
 };
 
 // ---- pure helper functions (unit tested) ----
@@ -39,8 +41,17 @@ std::string mimeTypeFor(const std::string& path);
 // Reads one cookie from a "Cookie: a=1; b=2" header. Returns "" if it is not there.
 std::string cookieValue(const std::string& cookieHeader, const std::string& name);
 
-// The biggest request we accept (step videos are uploaded in one request).
+// The biggest request we accept (step videos are uploaded in one request) - only for uploads.
 const size_t MAX_REQUEST_BYTES = 40 * 1024 * 1024;
+// Every other request is small (forms, recipe text); a smaller limit stops anyone filling our memory.
+const size_t MAX_NORMAL_REQUEST_BYTES = 1024 * 1024;
+// Only this path may send MAX_REQUEST_BYTES.
+const std::string UPLOAD_PATH = "/api/admin/upload";
+// At most this many visitors are served at the same time (each one gets a thread); more get "503, try again".
+const int MAX_OPEN_CONNECTIONS = 64;
+// A video player asking for "the rest of the file" gets at most this much per answer and then asks again,
+// so a 10 MB clip never sits in memory all at once.
+const long long MAX_RANGE_BYTES = 2 * 1024 * 1024;
 
 using RequestHandler = std::function<HttpResponse(const HttpRequest&)>;
 
@@ -61,6 +72,8 @@ private:
 std::vector<std::string> localIpAddresses();
 
 // 'rangeHeader' is the browser's "Range: bytes=start-end" header (used by video players), or "".
-HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlPath, const std::string& rangeHeader = "");
+// 'ifNoneMatch' is the browser's "If-None-Match" header: if the file did not change we answer 304 (no body).
+HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlPath, const std::string& rangeHeader = "",
+                             const std::string& ifNoneMatch = "");
 
 #endif

@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -27,12 +27,19 @@
         <a href="#/recipes" data-route="recipes"><span class="nav-icon" aria-hidden="true">🍳</span><span>Recipes</span></a>
         <a href="#/shopping" data-route="shopping"><span class="nav-icon" aria-hidden="true">🛒</span><span>Shopping</span><span class="badge" id="badge-shopping" hidden></span></a>
         <a href="#/favorites" data-route="favorites"><span class="nav-icon" aria-hidden="true">♥</span><span>Favorites</span></a>
-        <a href="#/stats" data-route="stats" class="nav-extra"><span class="nav-icon" aria-hidden="true">📊</span><span>My kitchen</span></a>
-        <a href="#/admin" data-route="admin" id="nav-admin" class="nav-admin" hidden><span class="nav-icon" aria-hidden="true">🛠</span><span>Admin</span></a>
       </nav>
       <div class="topbar-actions">
         <a class="icon-btn logged-in-only" href="#/new" title="Add your own recipe" aria-label="Add your own recipe">＋</a>
-        <button class="icon-btn" id="theme-toggle" type="button" title="Switch light/dark" aria-label="Switch light or dark theme">◐</button>
+        <label class="lang-pick" title="Language / Язык / Til">
+          <span class="visually-hidden">Language</span>
+          <select id="lang-select" aria-label="Language">
+            <option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option>
+          </select>
+        </label>
+        <button class="icon-btn" id="theme-toggle" type="button" title="Switch light/dark" aria-label="Switch light or dark theme">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        </button>
         <div id="user-area" class="user-area"></div>
       </div>
     </div>
@@ -54,6 +61,7 @@
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <div id="modal-root"></div>
 
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

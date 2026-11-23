@@ -50,11 +50,51 @@ std::string join(const std::vector<std::string>& parts, const std::string& glue)
     return result;
 }
 
+// Uzbek phone keyboards type o' and g' with "curly" apostrophes (U+02BB, U+02BC, U+2018, U+2019) or a backtick.
+// Returns how many bytes of 'text' at 'i' are such an apostrophe (0 = none).
+static size_t apostropheLength(const std::string& text, size_t i) {
+    unsigned char c = static_cast<unsigned char>(text[i]);
+    if (c == '`') return 1;
+    if (c == 0xCA && i + 1 < text.size()) {
+        unsigned char d = static_cast<unsigned char>(text[i + 1]);
+        if (d == 0xBB || d == 0xBC) return 2;
+    }
+    if (c == 0xE2 && i + 2 < text.size() && static_cast<unsigned char>(text[i + 1]) == 0x80) {
+        unsigned char d = static_cast<unsigned char>(text[i + 2]);
+        if (d == 0x98 || d == 0x99) return 3;
+    }
+    return 0;
+}
+
+// Lowercase for Russian letters (UTF-8 uses two bytes each): "А".."П" -> "а".."п", "Р".."Я" -> "р".."я", "Ё" -> "ё".
+// Returns true and changes the two bytes at 'i' when it was a capital Cyrillic letter.
+static bool lowerCyrillic(std::string& out, const std::string& text, size_t i) {
+    unsigned char c = static_cast<unsigned char>(text[i]);
+    if (c != 0xD0 || i + 1 >= text.size()) return false;
+    unsigned char d = static_cast<unsigned char>(text[i + 1]);
+    if (d >= 0x90 && d <= 0x9F) out += {static_cast<char>(0xD0), static_cast<char>(d + 0x20)};
+    else if (d >= 0xA0 && d <= 0xAF) out += {static_cast<char>(0xD1), static_cast<char>(d - 0x20)};
+    else if (d == 0x81) out += {static_cast<char>(0xD1), static_cast<char>(0x91)};
+    else return false;
+    return true;
+}
+
 std::string normalizeName(const std::string& text) {
     std::string result;
     bool lastWasSpace = true; // true so leading spaces are skipped
-    for (char raw : text) {
-        unsigned char c = static_cast<unsigned char>(raw);
+    for (size_t i = 0; i < text.size(); i++) {
+        if (size_t length = apostropheLength(text, i)) {
+            result += '\'';
+            lastWasSpace = false;
+            i += length - 1;
+            continue;
+        }
+        if (lowerCyrillic(result, text, i)) {
+            lastWasSpace = false;
+            i++;
+            continue;
+        }
+        unsigned char c = static_cast<unsigned char>(text[i]);
         if (std::isalnum(c) || c == '\'' || c == '-' || c >= 128) {
             result += static_cast<char>(std::tolower(c));
             lastWasSpace = false;

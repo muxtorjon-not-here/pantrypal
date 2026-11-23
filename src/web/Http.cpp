@@ -2,7 +2,9 @@
 #include "Http.h"
 #include "../core/StringUtils.h"
 
+#include <atomic>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -108,6 +110,8 @@ std::string statusText(int status) {
         case 200: return "OK";
         case 201: return "Created";
         case 206: return "Partial Content";
+        case 302: return "Found";
+        case 304: return "Not Modified";
         case 400: return "Bad Request";
         case 401: return "Unauthorized";
         case 409: return "Conflict";
@@ -118,6 +122,7 @@ std::string statusText(int status) {
         case 413: return "Payload Too Large";
         case 416: return "Range Not Satisfiable";
         case 500: return "Internal Server Error";
+        case 503: return "Service Unavailable";
         default: return "Unknown";
     }
 }
@@ -132,7 +137,7 @@ std::string buildResponse(const HttpResponse& response) {
     out += "Referrer-Policy: same-origin\r\n";
     for (const auto& header : response.headers) out += header.first + ": " + header.second + "\r\n";
     out += "\r\n";
-    out += response.body;
+    if (!response.headOnly) out += response.body;
     return out;
 }
 
@@ -162,7 +167,8 @@ std::string cookieValue(const std::string& cookieHeader, const std::string& name
     return "";
 }
 
-HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlPath, const std::string& rangeHeader) {
+HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlPath, const std::string& rangeHeader,
+                             const std::string& ifNoneMatch) {
     HttpResponse response;
     std::string relative = urlPath == "/" ? "/index.html" : urlPath;
     // Never allow leaving the web folder.
@@ -171,19 +177,38 @@ HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlP
         response.body = "Forbidden";
         return response;
     }
-    std::ifstream file(rootDir + relative, std::ios::binary);
-    if (!file.is_open()) {
+    std::string fullPath = rootDir + relative;
+    std::ifstream file(fullPath, std::ios::binary);
+    std::error_code ec;
+    if (!file.is_open() || std::filesystem::is_directory(fullPath, ec)) {
         response.status = 404;
         response.body = "Not found: " + urlPath;
         return response;
     }
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    std::string content = buffer.str();
+    long long size = static_cast<long long>(std::filesystem::file_size(fullPath, ec));
+    if (ec) size = 0;
+    // ETag = a short "fingerprint" of the file version (size + change time). The browser sends it back;
+    // if the file did not change we answer "304 Not Modified" without sending the file again.
+    auto changed = std::filesystem::last_write_time(fullPath, ec);
+    std::string etag = "\"" + std::to_string(size) + "-" +
+                       std::to_string(ec ? 0 : static_cast<long long>(changed.time_since_epoch().count() % 1000000000000LL)) + "\"";
     response.contentType = mimeTypeFor(relative);
-    // Photos and videos never change, so the browser may keep them; pages and scripts are re-checked.
+    // Photos and videos never change, so the browser may keep them; pages and scripts are re-checked (cheap with the ETag).
     response.headers["Cache-Control"] = startsWith(relative, "/media/") ? "max-age=86400" : "no-cache";
     response.headers["Accept-Ranges"] = "bytes";
+    response.headers["ETag"] = etag;
+    if (!ifNoneMatch.empty() && trim(ifNoneMatch) == etag) {
+        response.status = 304;
+        return response;
+    }
+    // Reads 'count' bytes starting at 'start' straight from the disk (not the whole file).
+    auto readPart = [&file](long long start, long long count) {
+        std::string part(static_cast<size_t>(count), '\0');
+        file.seekg(start);
+        file.read(&part[0], count);
+        part.resize(static_cast<size_t>(file.gcount()));
+        return part;
+    };
 
     // Video players ask for parts of the file: "Range: bytes=1000-" or "bytes=1000-1999".
     std::string range = toLower(trim(rangeHeader));
@@ -192,14 +217,16 @@ HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlP
         int first = 0, last = 0;
         std::string a = range.substr(6, dash == std::string::npos ? std::string::npos : dash - 6);
         std::string b = dash == std::string::npos ? "" : range.substr(dash + 1);
-        long long size = static_cast<long long>(content.size());
         long long start = 0, end = size - 1;
         bool ok = dash != std::string::npos;
         if (ok && !a.empty() && parseInt(a, first)) start = first;
         else if (ok && a.empty() && parseInt(b, last)) start = size - last; // "bytes=-500" = last 500 bytes
         else ok = false;
+        bool openEnded = b.empty();
         if (ok && !a.empty() && !b.empty()) ok = parseInt(b, last), end = last;
         if (end >= size) end = size - 1;
+        // "bytes=1000-" (the rest of the file): send one piece; the player asks for the next one itself.
+        if (openEnded && end - start + 1 > MAX_RANGE_BYTES) end = start + MAX_RANGE_BYTES - 1;
         if (!ok || start < 0 || start > end) {
             response.status = 416;
             response.body = "";
@@ -207,11 +234,11 @@ HttpResponse serveStaticFile(const std::string& rootDir, const std::string& urlP
             return response;
         }
         response.status = 206;
-        response.body = content.substr(static_cast<size_t>(start), static_cast<size_t>(end - start + 1));
+        response.body = readPart(start, end - start + 1);
         response.headers["Content-Range"] = "bytes " + std::to_string(start) + "-" + std::to_string(end) + "/" + std::to_string(size);
         return response;
     }
-    response.body = content;
+    response.body = readPart(0, size);
     return response;
 }
 
@@ -304,7 +331,10 @@ static bool readRequest(socket_t client, std::string& raw, bool& tooLarge) {
                 if (parseInt(head.substr(pos + 15, lineEnd - pos - 15), length) && length >= 0)
                     contentLength = static_cast<size_t>(length);
             }
-            if (contentLength > MAX_REQUEST_BYTES) {
+            // Only uploads may be big; the path is the second word of the first line ("POST /api/... HTTP/1.1").
+            size_t pathStart = raw.find(' ');
+            bool upload = pathStart != std::string::npos && raw.compare(pathStart + 1, UPLOAD_PATH.size(), UPLOAD_PATH) == 0;
+            if (contentLength > (upload ? MAX_REQUEST_BYTES : MAX_NORMAL_REQUEST_BYTES)) {
                 tooLarge = true;
                 return false;
             }
@@ -323,6 +353,21 @@ static void sendAll(socket_t client, const std::string& data) {
     }
 }
 
+static std::atomic<int> openConnections{0};
+
+// The address of the computer on the other end of the socket (for the login lock).
+static std::string peerAddress(socket_t client) {
+    sockaddr_in address{};
+#ifdef _WIN32
+    int length = sizeof(address);
+#else
+    socklen_t length = sizeof(address);
+#endif
+    if (getpeername(client, reinterpret_cast<sockaddr*>(&address), &length) != 0) return "";
+    char text[INET_ADDRSTRLEN] = {0};
+    return inet_ntop(AF_INET, &address.sin_addr, text, sizeof(text)) ? std::string(text) : "";
+}
+
 static void handleClient(socket_t client, RequestHandler handler) {
     // Do not wait forever for slow or idle clients (browsers sometimes open spare connections).
 #ifdef _WIN32
@@ -338,11 +383,15 @@ static void handleClient(socket_t client, RequestHandler handler) {
     if (readRequest(client, raw, tooLarge)) {
         HttpRequest request;
         if (parseHttpRequest(raw, request)) {
+            request.remoteAddress = peerAddress(client);
             try {
                 response = handler(request);
             } catch (const std::exception& ex) {
+                // The details are for us (server log), not for visitors.
+                std::cerr << "  error while answering " << request.method << " " << request.path << ": " << ex.what() << "\n";
+                response = HttpResponse();
                 response.status = 500;
-                response.body = std::string("Server error: ") + ex.what();
+                response.body = "Server error. Please try again.";
             }
         } else {
             response.status = 400;
@@ -355,6 +404,7 @@ static void handleClient(socket_t client, RequestHandler handler) {
         sendAll(client, buildResponse(response));
     }
     closeSocket(client);
+    openConnections--;
 }
 
 void HttpServer::run(const RequestHandler& handler) {
@@ -362,6 +412,17 @@ void HttpServer::run(const RequestHandler& handler) {
     while (true) {
         socket_t client = accept(server, nullptr, nullptr);
         if (client == BAD_SOCKET) continue;
+        if (openConnections >= MAX_OPEN_CONNECTIONS) {
+            // Too busy: answer at once instead of starting yet another thread.
+            HttpResponse busy;
+            busy.status = 503;
+            busy.body = "The server is busy. Please try again in a moment.";
+            busy.headers["Retry-After"] = "2";
+            sendAll(client, buildResponse(busy));
+            closeSocket(client);
+            continue;
+        }
+        openConnections++;
         std::thread(handleClient, client, handler).detach();
     }
 }

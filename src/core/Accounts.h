@@ -26,6 +26,7 @@ const std::string ModerateRecipes = "moderate_recipes"; // delete recipes that u
 const std::string ViewUsers = "view_users";             // see the list of users and their activity
 const std::string BanUsers = "ban_users";               // block / unblock normal users
 const std::string Announce = "announce";                // change the banner shown to everyone
+const std::string SendEmail = "send_email";             // send a newsletter email to all users
 }  // namespace Perm
 const std::vector<std::string>& allPermissions();
 std::string permissionLabel(const std::string& permission); // human text for the admin page
@@ -41,12 +42,21 @@ struct Account {
     std::string lastLogin;     // YYYY-MM-DD or ""
     bool banned = false;
     bool mustChangePassword = false; // after the owner resets a password or a generated owner password
+    std::string email;          // lowercase, "" = none given yet (older accounts)
+    bool emailVerified = false; // the user clicked the link we emailed them (or signed in with Google)
+    std::string googleId;       // Google's id for this person ("sub"), "" = never used Google sign-in
+    bool newsletter = true;     // wants update emails (new recipes, news). Every email has an unsubscribe link.
+    // Accounts created with Google have no password until the user sets one.
+    bool hasPassword() const { return !passwordHash.empty(); }
 };
 
 // Each check returns "" when the value is fine, otherwise a message for the user.
 std::string checkUsername(const std::string& username);
 std::string checkDisplayName(const std::string& displayName);
 std::string checkPassword(const std::string& password, const std::string& username);
+// A simple, strict email check (name@domain.tld, no spaces, max 100 characters). Expects normalizeEmail() first.
+std::string checkEmail(const std::string& email);
+std::string normalizeEmail(const std::string& text); // trimmed + lowercase
 // Lowercase + trimmed, so "Ali " and "ali" are the same account.
 std::string normalizeUsername(const std::string& text);
 
@@ -56,9 +66,16 @@ public:
     std::string create(const std::string& username, const std::string& displayName, const std::string& password,
                        Role role, const std::string& today);
     Account* find(const std::string& username);
+    Account* findByEmail(const std::string& email);
+    Account* findByGoogleId(const std::string& googleId);
+    // Turns "Ali.Valiyev@gmail.com" into a free username like "ali_valiyev" (or "ali_valiyev2").
+    std::string freeUsernameFor(const std::string& email) const;
     const Account* find(const std::string& username) const;
     bool verifyPassword(const Account& account, const std::string& password) const;
     void setPassword(Account& account, const std::string& password);
+    // Creates an account that signs in with Google only (no password yet). Returns "" or the problem.
+    std::string createWithGoogle(const std::string& username, const std::string& displayName, const std::string& email,
+                                 const std::string& googleId, const std::string& today);
     bool remove(const std::string& username);
     const Account* owner() const;
     int countWithRole(Role role) const;
@@ -76,7 +93,8 @@ private:
 
 // ---------------- login protection ----------------
 // After MAX_LOGIN_FAILURES wrong passwords in a row an account is locked for LOGIN_LOCK_SECONDS,
-// so nobody can try thousands of passwords.
+// so nobody can try thousands of passwords. The lock is per account AND per network address (the API passes
+// "username|ip" as the key), so a stranger typing wrong passwords cannot lock the real owner out.
 const int MAX_LOGIN_FAILURES = 5;
 const long long LOGIN_LOCK_SECONDS = 5 * 60;
 

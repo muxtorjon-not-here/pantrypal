@@ -14,6 +14,7 @@
 #include "../src/web/DataSync.h"
 #include "../src/web/Http.h"
 #include "../src/web/Json.h"
+#include "../src/web/Outbound.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -144,6 +145,13 @@ static void testStringUtils() {
     CHECK_EQ(trim("   "), std::string(""));
     CHECK_EQ(normalizeName("  Green   ONION! "), std::string("green onion"));
     CHECK_EQ(normalizeName("go'sht"), std::string("go'sht"));
+    // Phone keyboards: curly apostrophes (U+02BB, U+2019) and the backtick all mean '
+    CHECK_EQ(normalizeName("go\xCA\xBBsht"), std::string("go'sht"));
+    CHECK_EQ(normalizeName("go\xE2\x80\x99sht"), std::string("go'sht"));
+    CHECK_EQ(normalizeName("go\x60sht"), std::string("go'sht"));
+    // Russian capitals become small letters: "ЯЙЦА Ёж" -> "яйца ёж"
+    CHECK_EQ(normalizeName("\xD0\xAF\xD0\x99\xD0\xA6\xD0\x90 \xD0\x81\xD0\xB6"),
+             std::string("\xD1\x8F\xD0\xB9\xD1\x86\xD0\xB0 \xD1\x91\xD0\xB6"));
     CHECK_EQ(split("a, b ,,c", ',').size(), static_cast<size_t>(3));
     CHECK_EQ(join({"a", "b"}, "+"), std::string("a+b"));
     CHECK_EQ(singularize("tomatoes"), std::string("tomato"));
@@ -637,6 +645,9 @@ static void testRealDataFiles() {
     CHECK(catalog.loadFromFile(dataDir + "/ingredients.txt"));
     CHECK(catalog.errors().empty());
     for (const std::string& e : catalog.errors()) std::cout << "    " << e << "\n";
+    // Russian (Cyrillic) names and Uzbek words with a phone apostrophe are understood.
+    CHECK_EQ(catalog.resolve("\xD0\x9F\xD0\xBE\xD0\xBC\xD0\xB8\xD0\xB4\xD0\xBE\xD1\x80\xD1\x8B").match, std::string("tomato")); // Помидоры
+    CHECK_EQ(catalog.resolve("go\xCA\xBBsht").match, std::string("beef"));
     RecipeBook book;
     CHECK(book.loadFromFile(dataDir + "/recipes.txt", catalog, false));
     CHECK(book.errors().empty());
@@ -967,19 +978,20 @@ static void testWebsiteApi() {
     CHECK(safe.find("SECRET123") == std::string::npos);
     CHECK(safe.find("Permission denied") != std::string::npos);
 
-    CHECK_EQ(api.handle(req("GET", "/api/recipes")).status, 401); // must log in
+    CHECK_EQ(api.handle(req("GET", "/api/pantry")).status, 401);  // must log in
+    CHECK_EQ(api.handle(req("GET", "/api/recipes")).status, 200); // guests may look at recipes
     CHECK_EQ(api.handle(req("GET", "/api/health")).status, 200);
 
     // Sign up: every field is checked in C++.
     CHECK_EQ(api.handle(req("POST", "/api/auth/signup", {{"username", "ali"}, {"password", "short"}, {"password2", "short"}})).status, 400);
     CHECK_EQ(api.handle(req("POST", "/api/auth/signup", {{"username", "ali"}, {"password", "tomato2026"}, {"password2", "tomato2027"}})).status, 400);
     HttpResponse signup = api.handle(req("POST", "/api/auth/signup",
-        {{"username", "Ali"}, {"displayName", "Ali"}, {"password", "tomato2026"}, {"password2", "tomato2026"}}));
+        {{"username", "Ali"}, {"displayName", "Ali"}, {"email", "ali@example.com"}, {"password", "tomato2026"}, {"password2", "tomato2026"}}));
     CHECK_EQ(signup.status, 201);
     std::string ali = tokenFrom(signup);
     CHECK_EQ(ali.size(), static_cast<size_t>(64));
     CHECK(signup.headers.at("Set-Cookie").find("HttpOnly") != std::string::npos);
-    CHECK_EQ(api.handle(req("POST", "/api/auth/signup", {{"username", "ali"}, {"password", "tomato2026"}, {"password2", "tomato2026"}})).status, 409);
+    CHECK_EQ(api.handle(req("POST", "/api/auth/signup", {{"username", "ali"}, {"email", "other@example.com"}, {"password", "tomato2026"}, {"password2", "tomato2026"}})).status, 409);
     CHECK(has(api.handle(req("GET", "/api/auth/me", {}, ali)), "\"role\":\"user\""));
 
     // Each user has their own pantry.
@@ -1034,7 +1046,7 @@ static void testWebsiteApi() {
 
     // Blocking logs the user out at once.
     CHECK_EQ(api.handle(req("POST", "/api/admin/ban", {{"username", "ali"}, {"banned", "1"}}, boss)).status, 200);
-    CHECK_EQ(api.handle(req("GET", "/api/recipes", {}, ali)).status, 401);
+    CHECK_EQ(api.handle(req("GET", "/api/pantry", {}, ali)).status, 401);
     CHECK_EQ(api.handle(req("POST", "/api/auth/login", {{"username", "ali"}, {"password", "tomato2026"}})).status, 403);
 
     // Too many wrong passwords lock the account for a while.
@@ -1051,6 +1063,167 @@ static void testWebsiteApi() {
     // Logging out ends the session.
     CHECK_EQ(api.handle(req("POST", "/api/auth/logout", {}, boss)).status, 200);
     CHECK_EQ(api.handle(req("GET", "/api/pantry", {}, boss)).status, 401);
+    std::filesystem::remove_all(dir);
+}
+
+// Reads the outbox (emails written while no email service is set up) and returns the text after 'marker'
+// up to the end of that line, from the LAST email that contains it.
+static std::string fromOutbox(const Api& api, const std::string& marker) {
+    std::ifstream file(api.outboxFile());
+    std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    size_t pos = text.rfind(marker);
+    if (pos == std::string::npos) return "";
+    pos += marker.size();
+    return text.substr(pos, text.find('\n', pos) - pos);
+}
+
+static void testEmailAndGoogle() {
+    test("email addresses and Google answers");
+    CHECK(checkEmail("ali@gmail.com").empty());
+    CHECK(checkEmail("ali.v+food@mail.uz").empty());
+    CHECK(!checkEmail("").empty());
+    CHECK(!checkEmail("ali@gmail").empty());
+    CHECK(!checkEmail("ali gmail.com").empty());
+    CHECK(!checkEmail("a@b@c.com").empty());
+    CHECK(!checkEmail("ali@x.com|admin").empty());
+    CHECK_EQ(normalizeEmail("  Ali@Gmail.COM "), std::string("ali@gmail.com"));
+    AccountStore names;
+    CHECK_EQ(names.freeUsernameFor("Ali.Valiyev@gmail.com"), std::string("ali_valiyev"));
+    CHECK_EQ(names.freeUsernameFor("007@gmail.com"), std::string("cook007"));
+
+    std::string answer = R"({"iss":"https://accounts.google.com","aud":"my-id","sub":"123","email":"Ali@gmail.com",)"
+                         R"("email_verified":"true","exp":"9999999999","name":"Ali \u0412"})";
+    GoogleIdentity who;
+    CHECK(checkGoogleAnswer(answer, "my-id", 1000, who).empty());
+    CHECK_EQ(who.email, std::string("ali@gmail.com"));
+    CHECK_EQ(who.googleId, std::string("123"));
+    CHECK_EQ(who.name, std::string("Ali \xD0\x92"));                     // \u0412 = Cyrillic В in UTF-8
+    CHECK(!checkGoogleAnswer(answer, "someone-else", 1000, who).empty());  // made for another website
+    CHECK(!checkGoogleAnswer(answer, "my-id", 99999999999LL, who).empty()); // expired
+    CHECK(looksLikeGoogleToken("eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.abc-_123"));
+    CHECK(!looksLikeGoogleToken("abc\" & del *.* & echo hacked"));       // never reaches the command line
+    CHECK(emailHtml("a<b>\nhttps://x.com/a?b=1").find("<a href=\"https://x.com/a?b=1\">") != std::string::npos);
+    CHECK(emailHtml("<script>").find("<script>") == std::string::npos);
+
+    test("website API: email verification, password reset, newsletter");
+    std::filesystem::path dir = makeSiteFolder("pantrypal_test_email");
+    PantryPalApp app(dir.string(), (dir / "state").string());
+    std::vector<std::string> messages;
+    CHECK(app.load(messages));
+    Api api(app, dir.string());
+    api.setHashRoundsForTesting(2);
+    api.loadAccounts(messages);
+    api.ensureOwner("boss", "Secret123");
+
+    // Email is required when signing up; the site can be used before the address is confirmed.
+    std::map<std::string, std::string> form = {{"username", "zara"}, {"password", "tomato2026"}, {"password2", "tomato2026"}};
+    CHECK_EQ(api.handle(req("POST", "/api/auth/signup", form)).status, 400);
+    form["email"] = "Zara@Example.com";
+    HttpResponse signup = api.handle(req("POST", "/api/auth/signup", form));
+    CHECK_EQ(signup.status, 201);
+    std::string zara = tokenFrom(signup);
+    CHECK(has(signup, "\"emailVerified\":false"));
+    CHECK_EQ(api.handle(req("GET", "/api/pantry", {}, zara)).status, 200);
+    form["username"] = "zara2";
+    CHECK_EQ(api.handle(req("POST", "/api/auth/signup", form)).status, 409); // same email twice
+
+    // The emailed link verifies the address; a changed link does not.
+    std::string query = fromOutbox(api, "/api/auth/verify?");
+    CHECK(!query.empty());
+    HttpRequest verify = req("GET", "/api/auth/verify");
+    verify.query = parseUrlEncoded(query);
+    HttpRequest forged = verify;
+    forged.query["t"] = std::string(64, 'a');
+    CHECK_EQ(api.handle(forged).headers["Location"], std::string("/#/notice/verify-failed"));
+    HttpResponse verified = api.handle(verify);
+    CHECK_EQ(verified.status, 302);
+    CHECK_EQ(verified.headers["Location"], std::string("/#/notice/verified"));
+    CHECK(has(api.handle(req("GET", "/api/auth/me", {}, zara)), "\"emailVerified\":true"));
+    CHECK_EQ(api.handle(req("POST", "/api/auth/email/resend", {}, zara)).status, 400); // already verified
+
+    // Logging in with the email instead of the username works too.
+    CHECK_EQ(api.handle(req("POST", "/api/auth/login", {{"username", "zara@example.com"}, {"password", "tomato2026"}})).status, 200);
+
+    // Forgotten password: the link works once.
+    CHECK_EQ(api.handle(req("POST", "/api/auth/forgot", {{"who", "nobody@example.com"}})).status, 200); // same answer
+    CHECK_EQ(api.handle(req("POST", "/api/auth/forgot", {{"who", "zara@example.com"}})).status, 200);
+    std::vector<std::string> parts = split(fromOutbox(api, "/#/reset/"), '.');
+    CHECK_EQ(parts.size(), static_cast<size_t>(3));
+    if (parts.size() == 3) {
+        std::map<std::string, std::string> reset = {{"u", parts[0]}, {"x", parts[1]}, {"t", parts[2]},
+                                                    {"password", "pepper2027"}, {"password2", "pepper2027"}};
+        reset["password2"] = "different1";
+        CHECK_EQ(api.handle(req("POST", "/api/auth/reset", reset)).status, 400);
+        reset["password2"] = "pepper2027";
+        CHECK_EQ(api.handle(req("POST", "/api/auth/reset", reset)).status, 200);
+        CHECK_EQ(api.handle(req("POST", "/api/auth/reset", reset)).status, 400); // used up
+        CHECK_EQ(api.handle(req("POST", "/api/auth/login", {{"username", "zara"}, {"password", "pepper2027"}})).status, 200);
+    }
+
+    // Newsletter: only for staff with the permission; every email has an unsubscribe link.
+    std::string boss = tokenFrom(api.handle(req("POST", "/api/auth/login", {{"username", "boss"}, {"password", "Secret123"}})));
+    zara = tokenFrom(api.handle(req("POST", "/api/auth/login", {{"username", "zara"}, {"password", "pepper2027"}})));
+    api.handle(req("POST", "/api/auth/mode", {{"staff", "1"}}, boss));
+    CHECK_EQ(api.handle(req("GET", "/api/admin/email", {}, zara)).status, 403);
+    CHECK(has(api.handle(req("GET", "/api/admin/email", {}, boss)), "\"verified\":1"));
+    CHECK_EQ(api.handle(req("POST", "/api/admin/email/send", {{"subject", ""}, {"message", "Hi"}}, boss)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/email/send", {{"subject", "New"}, {"message", "Hi"}, {"audience", "me"}}, boss)).status, 400); // boss has no email
+    CHECK_EQ(api.handle(req("POST", "/api/admin/email/send", {{"subject", "New recipes"}, {"message", "Try plov!"}}, boss)).status, 200);
+    std::string unsubscribe = fromOutbox(api, "/api/auth/unsubscribe?");
+    CHECK(!unsubscribe.empty());
+    HttpRequest unsub = req("GET", "/api/auth/unsubscribe");
+    unsub.query = parseUrlEncoded(unsubscribe);
+    CHECK_EQ(api.handle(unsub).headers["Location"], std::string("/#/notice/unsubscribed"));
+    CHECK(has(api.handle(req("GET", "/api/admin/email", {}, boss)), "\"verified\":0"));
+    CHECK_EQ(api.handle(req("POST", "/api/admin/email/send", {{"subject", "Again"}, {"message", "Hi"}}, boss)).status, 400); // nobody left
+
+    test("website API: Google sign-in");
+    GoogleIdentity fake{"g-1", "lola@gmail.com", "Lola"};
+    std::string fakeError;
+    api.setGoogleVerifierForTesting([&](const std::string&, GoogleIdentity& out) {
+        out = fake;
+        return fakeError;
+    });
+    // An unverified account that merely typed lola's address must not be handed to her.
+    CHECK_EQ(api.handle(req("POST", "/api/auth/signup", {{"username", "fake"}, {"email", "lola@gmail.com"},
+                                                         {"password", "tomato2026"}, {"password2", "tomato2026"}})).status, 201);
+    HttpResponse google = api.handle(req("POST", "/api/auth/google", {{"credential", "x"}}));
+    CHECK_EQ(google.status, 201);
+    CHECK(has(google, "\"username\":\"lola\""));
+    CHECK(has(google, "\"emailVerified\":true"));
+    CHECK(has(google, "\"hasPassword\":false"));
+    std::string lola = tokenFrom(google);
+    CHECK_EQ(api.handle(req("POST", "/api/auth/google", {{"credential", "x"}})).status, 200); // same person again
+    CHECK_EQ(api.handle(req("POST", "/api/auth/login", {{"username", "lola"}, {"password", "anything1"}})).status, 401);
+    // A Google account can add a first password without knowing an old one.
+    CHECK_EQ(api.handle(req("POST", "/api/auth/password", {{"password", "garlic2026"}, {"password2", "garlic2026"}}, lola)).status, 200);
+    CHECK_EQ(api.handle(req("POST", "/api/auth/login", {{"username", "lola"}, {"password", "garlic2026"}})).status, 200);
+    fakeError = "Google sign-in failed.";
+    CHECK_EQ(api.handle(req("POST", "/api/auth/google", {{"credential", "x"}})).status, 401);
+
+    test("website: HEAD, ETag and the login lock per address");
+    HttpResponse headPage = api.handle(req("HEAD", "/index.html"));
+    CHECK_EQ(headPage.status, 200);
+    CHECK(buildResponse(headPage).find("<!doctype") == std::string::npos); // headers only
+    CHECK(buildResponse(headPage).find("Content-Length: 15") != std::string::npos);
+    HttpRequest again = req("GET", "/index.html");
+    again.headers["if-none-match"] = headPage.headers["ETag"];
+    CHECK_EQ(api.handle(again).status, 304);
+    // Wrong passwords from one address lock only that address, not the real owner somewhere else.
+    for (int i = 0; i < MAX_LOGIN_FAILURES; i++) {
+        HttpRequest bad = req("POST", "/api/auth/login", {{"username", "boss"}, {"password", "wrong1234"}});
+        bad.headers["x-forwarded-for"] = "1.2.3.4";
+        api.handle(bad);
+    }
+    HttpRequest attacker = req("POST", "/api/auth/login", {{"username", "boss"}, {"password", "Secret123"}});
+    attacker.headers["x-forwarded-for"] = "1.2.3.4";
+    CHECK_EQ(api.handle(attacker).status, 429);
+    HttpRequest realOwner = attacker;
+    realOwner.headers["x-forwarded-for"] = "5.6.7.8";
+    CHECK_EQ(api.handle(realOwner).status, 200);
+    // Typing a fake first address does not help: the proxy's address (the last one) counts.
+    attacker.headers["x-forwarded-for"] = "9.9.9.9, 1.2.3.4";
+    CHECK_EQ(api.handle(attacker).status, 429);
     std::filesystem::remove_all(dir);
 }
 
@@ -1076,6 +1249,7 @@ int main() {
     testRatings();
     testMultiUserApp();
     testWebsiteApi();
+    testEmailAndGoogle();
     std::cout << "\n" << passed << " checks passed, " << failed << " failed.\n";
     return failed == 0 ? 0 : 1;
 }

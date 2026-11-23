@@ -29,7 +29,8 @@ bool parseRole(const std::string& text, Role& role) {
 
 const std::vector<std::string>& allPermissions() {
     static const std::vector<std::string> all = {Perm::EditRecipes, Perm::EditMedia, Perm::ModerateRecipes,
-                                                 Perm::ViewUsers, Perm::BanUsers, Perm::Announce};
+                                                 Perm::ViewUsers, Perm::BanUsers, Perm::Announce,
+                                                 Perm::SendEmail};
     return all;
 }
 
@@ -40,6 +41,7 @@ std::string permissionLabel(const std::string& p) {
     if (p == Perm::ViewUsers) return "See the user list and activity";
     if (p == Perm::BanUsers) return "Block and unblock normal users";
     if (p == Perm::Announce) return "Change the announcement banner";
+    if (p == Perm::SendEmail) return "Send update emails to all users";
     return p;
 }
 
@@ -101,6 +103,27 @@ std::string checkPassword(const std::string& password, const std::string& userna
     return "";
 }
 
+std::string normalizeEmail(const std::string& text) { return toLower(trim(text)); }
+
+std::string checkEmail(const std::string& email) {
+    if (email.empty()) return "Please enter your email address.";
+    if (email.size() > 100) return "Email address is too long (max 100 characters).";
+    size_t at = email.find('@');
+    if (at == std::string::npos || at == 0 || email.find('@', at + 1) != std::string::npos)
+        return "Please enter a valid email address, like name@gmail.com.";
+    std::string domain = email.substr(at + 1);
+    size_t dot = domain.rfind('.');
+    if (dot == std::string::npos || dot == 0 || dot + 2 > domain.size() || domain.find("..") != std::string::npos)
+        return "Please enter a valid email address, like name@gmail.com.";
+    for (char c : email) {
+        unsigned char u = static_cast<unsigned char>(c);
+        // Only plain characters: the address is written into accounts.txt and into the email we send.
+        bool ok = std::isalnum(u) || c == '@' || c == '.' || c == '_' || c == '-' || c == '+';
+        if (!ok) return "Email address contains a character that is not allowed.";
+    }
+    return "";
+}
+
 // ---------------- accounts ----------------
 
 // Stored as "<rounds>$<hex hash>" so the number of rounds can be raised later without breaking old accounts.
@@ -128,6 +151,60 @@ std::string AccountStore::create(const std::string& rawUsername, const std::stri
     return "";
 }
 
+Account* AccountStore::findByEmail(const std::string& email) {
+    std::string key = normalizeEmail(email);
+    if (key.empty()) return nullptr;
+    for (Account& a : accounts_) {
+        if (a.email == key) return &a;
+    }
+    return nullptr;
+}
+
+Account* AccountStore::findByGoogleId(const std::string& googleId) {
+    if (googleId.empty()) return nullptr;
+    for (Account& a : accounts_) {
+        if (a.googleId == googleId) return &a;
+    }
+    return nullptr;
+}
+
+std::string AccountStore::freeUsernameFor(const std::string& email) const {
+    // Keep a-z, 0-9 and _ from the part before '@' ("ali.valiyev" -> "ali_valiyev").
+    std::string base;
+    for (char c : email.substr(0, email.find('@'))) {
+        unsigned char u = static_cast<unsigned char>(std::tolower(static_cast<unsigned char>(c)));
+        if (std::islower(u) || std::isdigit(u)) base += static_cast<char>(u);
+        else if (!base.empty() && base.back() != '_') base += '_';
+    }
+    while (!base.empty() && base.back() == '_') base.pop_back();
+    if (base.empty() || !std::islower(static_cast<unsigned char>(base[0]))) base = "cook" + base;
+    if (base.size() < 3) base += "cook";
+    if (base.size() > 16) base = base.substr(0, 16);
+    // Add 2, 3, 4... until the name is free.
+    std::string candidate = base;
+    for (int n = 2; find(candidate) != nullptr; n++) candidate = base + std::to_string(n);
+    return candidate;
+}
+
+std::string AccountStore::createWithGoogle(const std::string& username, const std::string& displayName,
+                                           const std::string& email, const std::string& googleId,
+                                           const std::string& today) {
+    std::string problem = checkUsername(username);
+    if (problem.empty()) problem = checkDisplayName(displayName);
+    if (problem.empty()) problem = checkEmail(email);
+    if (!problem.empty()) return problem;
+    if (find(username) != nullptr) return "That username is already taken.";
+    Account account;
+    account.username = username;
+    account.displayName = trim(displayName);
+    account.created = today;
+    account.email = email;
+    account.emailVerified = true; // Google already checked that this address belongs to the person
+    account.googleId = googleId;
+    accounts_.push_back(account);  // no salt/hash: the user can add a password later on the account page
+    return "";
+}
+
 Account* AccountStore::find(const std::string& username) {
     std::string key = normalizeUsername(username);
     for (Account& a : accounts_) {
@@ -141,6 +218,7 @@ const Account* AccountStore::find(const std::string& username) const {
 }
 
 bool AccountStore::verifyPassword(const Account& account, const std::string& password) const {
+    if (!account.hasPassword()) return false; // Google-only account
     size_t dollar = account.passwordHash.find('$');
     int rounds = 0;
     if (dollar == std::string::npos || !parseInt(account.passwordHash.substr(0, dollar), rounds) || rounds < 1) return false;
@@ -179,15 +257,19 @@ int AccountStore::countWithRole(Role role) const {
 }
 
 // accounts.txt: username | name | role | salt | hash | created | last login | banned | must change password
+//               | email | email verified | google id | newsletter
+// (older files have only the first 9 fields; the email fields are then empty)
 bool AccountStore::save(const std::string& path) const {
     std::ofstream file(path);
     if (!file.is_open()) return false;
     file << "# PantryPal accounts. Passwords are stored only as salted PBKDF2-SHA256 hashes.\n";
-    file << "# username | name | role | salt | hash | created | last login | banned | must change password\n";
+    file << "# username | name | role | salt | hash | created | last login | banned | must change password"
+            " | email | email verified | google id | newsletter\n";
     for (const Account& a : accounts_) {
         file << a.username << " | " << a.displayName << " | " << roleName(a.role) << " | " << a.salt << " | "
              << a.passwordHash << " | " << a.created << " | " << a.lastLogin << " | " << (a.banned ? 1 : 0) << " | "
-             << (a.mustChangePassword ? 1 : 0) << "\n";
+             << (a.mustChangePassword ? 1 : 0) << " | " << a.email << " | " << (a.emailVerified ? 1 : 0) << " | "
+             << a.googleId << " | " << (a.newsletter ? 1 : 0) << "\n";
     }
     return true;
 }
@@ -225,6 +307,12 @@ bool AccountStore::load(const std::string& path) {
         a.lastLogin = f[6];
         a.banned = f[7] == "1";
         a.mustChangePassword = f[8] == "1";
+        if (f.size() >= 13) {
+            a.email = checkEmail(normalizeEmail(f[9])).empty() ? normalizeEmail(f[9]) : "";
+            a.emailVerified = !a.email.empty() && f[10] == "1";
+            a.googleId = f[11];
+            a.newsletter = f[12] != "0";
+        }
         if (a.role == Role::Owner && owner() != nullptr) a.role = Role::Moderator; // never two owners
         accounts_.push_back(a);
     }

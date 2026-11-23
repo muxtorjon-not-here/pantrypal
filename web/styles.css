@@ -283,8 +283,9 @@ a.stat-card:hover { border-color: var(--primary); }
   display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
 }
 .pantry-list li:last-child { border-bottom: 0; }
-.pantry-list .name { flex: 1; font-weight: 600; text-transform: capitalize; min-width: 0; }
-.pantry-list input[type="date"] { width: 150px; min-height: 34px; padding: 4px 8px; font-size: .85rem; }
+.pantry-list .name { flex: 1 1 110px; font-weight: 600; text-transform: capitalize; min-width: 90px; overflow-wrap: anywhere; }
+.pantry-list .pantry-badge:empty { display: none; }
+.pantry-list input[type="date"] { width: 140px; min-width: 0; flex: 0 1 140px; min-height: 34px; padding: 4px 8px; font-size: .85rem; }
 
 /* ---------------- recipe detail ---------------- */
 .detail-head { display: grid; grid-template-columns: 140px 1fr; gap: 24px; align-items: center; margin-bottom: 24px; }
@@ -367,7 +368,7 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
 .errors ul { margin: 6px 0 0; padding-left: 18px; }
 
 /* ---------------- toasts, timers, modal ---------------- */
-.toasts { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(92vw, 460px); pointer-events: none; }
+.toasts { position: fixed; bottom: 20px; right: 20px; z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; width: min(92vw, 400px); pointer-events: none; }
 .toast {
   background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow-lg);
   font-weight: 500; font-size: .93rem; animation: pop .2s ease-out; pointer-events: auto; width: 100%;
@@ -464,8 +465,9 @@ body:has(.cook) .toasts { bottom: 110px; }
 .clip video, .clip > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .clip.anim { background: #FFF6E9; aspect-ratio: auto; }
 .clip.anim > img { height: auto; aspect-ratio: 16 / 10; object-fit: contain; }
-.btn-youtube { background: #FF0033; color: #fff; border-color: #FF0033; }
-.btn-youtube:hover { background: #D9002B; }
+/* Only "Start cooking" is a solid red button; YouTube is a secondary (outline) action. */
+.btn-youtube { background: transparent; color: #D9002B; border-color: #D9002B; }
+.btn-youtube:hover { background: #FFF0F2; }
 .clip-label {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 7px; color: #fff; font-size: .78rem; font-weight: 600;
   background: linear-gradient(transparent, rgba(0,0,0,.65)); display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
@@ -596,4 +598,34 @@ input[type="password"], input[type="url"] {
 @media (max-width: 1060px) and (min-width: 901px) {
   .nav a { padding: 8px 9px; }
   body.staff-mode .nav a .nav-icon { display: none; }
+}
+
+/* ---------------- added: language picker, theme icon, avatar menu, email, guests ---------------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lang-pick select { min-height: 36px; padding: 4px 8px; border-radius: 10px; font-size: .8rem; font-weight: 600; width: auto; }
+#theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] #theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] #theme-toggle .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #theme-toggle .icon-sun { display: block; }
+  :root:not([data-theme="light"]) #theme-toggle .icon-moon { display: none; }
+}
+.avatar { position: relative; }
+.alert-dot { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid var(--surface); }
+.alert-dot.inline { position: static; display: inline-block; vertical-align: middle; margin-left: 4px; border: 0; }
+.user-menu .menu .mode-switch { margin: 6px 8px 8px; }
+.user-menu .menu .mode-switch button { flex: 1; }
+.card.attention { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 15%, transparent); }
+.text-red { color: var(--red); }
+.google-btn { display: flex; justify-content: center; min-height: 44px; margin-bottom: 4px; }
+.or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; margin: 10px 0 14px; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.sidebar-layout.no-sidebar { grid-template-columns: minmax(0, 1fr); }
+.card-desc { margin: 6px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.grid.folded > :nth-child(n + 7) { display: none; }
+.loading-bar { width: 220px; height: 6px; border-radius: 6px; background: var(--surface-2); overflow: hidden; margin: 8px auto 0; }
+.loading-bar span { display: block; width: 40%; height: 100%; background: var(--primary); border-radius: 6px; animation: wake 1.4s ease-in-out infinite; }
+@keyframes wake { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (max-width: 900px) {
+  .toasts { right: 50%; transform: translateX(50%); align-items: center; }
 }

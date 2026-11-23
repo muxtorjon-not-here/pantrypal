@@ -8,11 +8,14 @@
 #include "Api.h"
 #include "DataSync.h"
 #include "Http.h"
+#include "Outbound.h"
 
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <chrono>
 #include <string>
+#include <thread>
 #include <vector>
 
 #ifdef _WIN32
@@ -77,7 +80,10 @@ int main(int argc, char* argv[]) {
             std::cout << "Usage: pantrypal_server [--port 8080] [--host 127.0.0.1] [--data data] [--web web]\n"
                          "                        [--state folder] [--owner username] [--open]\n"
                          "Environment: PORT, PANTRYPAL_STATE, PANTRYPAL_OWNER_USER, PANTRYPAL_OWNER_PASSWORD,\n"
-                         "             PANTRYPAL_SYNC_REPO (private git repository used as a backup)\n";
+                         "             PANTRYPAL_SYNC_REPO (private git repository used as a backup),\n"
+                         "             BREVO_API_KEY, MAIL_FROM, MAIL_FROM_NAME (sending emails),\n"
+                         "             GOOGLE_CLIENT_ID (Sign in with Google), PANTRYPAL_SITE_URL (address used in emails),\n"
+                         "             PANTRYPAL_KEEP_AWAKE=0 (do not ping our own address on Render)\n";
             return 0;
         } else {
             std::cerr << "Unknown option: " << arg << " (try --help)\n";
@@ -107,12 +113,20 @@ int main(int argc, char* argv[]) {
     if (stateDir != dataDir) std::cout << "  Changing files (accounts, users, uploads) are kept in " << stateDir << "/\n";
 
     Api api(app, webDir);
+    // Optional outside services. Render sets RENDER_EXTERNAL_URL to the site's public address by itself.
+    std::string siteUrl = envOr("PANTRYPAL_SITE_URL", envOr("RENDER_EXTERNAL_URL", ""));
+    api.setSiteUrl(siteUrl);
+    api.setEmail(envOr("BREVO_API_KEY", ""), envOr("MAIL_FROM", ""), envOr("MAIL_FROM_NAME", "PantryPal"));
+    api.setGoogleClientId(envOr("GOOGLE_CLIENT_ID", ""));
+    std::cout << "  Email: " << (envOr("BREVO_API_KEY", "").empty() ? "not set up (emails go to outbox.txt)" : "Brevo")
+              << ", Google sign-in: " << (envOr("GOOGLE_CLIENT_ID", "").empty() ? "off" : "on") << "\n";
     std::vector<std::string> accountMessages;
     api.loadAccounts(accountMessages);
     for (const std::string& m : accountMessages) std::cout << "  " << m << "\n";
     std::string ownerMessage = api.ensureOwner(ownerName, envOr("PANTRYPAL_OWNER_PASSWORD", ""),
                                                envOr("PANTRYPAL_OWNER_RESET", "") == "1");
     if (!ownerMessage.empty()) std::cout << "  " << ownerMessage << "\n";
+    api.setBackupStatus([&sync] { return sync.status(); });
     if (sync.enabled()) {
         api.setChangeListener([&sync] { sync.markChanged(); });
         if (!ownerMessage.empty()) sync.markChanged(); // upload the new owner account
@@ -148,8 +162,25 @@ int main(int argc, char* argv[]) {
 #elif __APPLE__
         std::system(("open " + url).c_str());
 #else
-        std::system(("xdg-open " + url + " >/dev/null 2>&1 &").c_str());
+        if (std::system(("xdg-open " + url + " >/dev/null 2>&1 &").c_str()) != 0) {
+            std::cout << "  (could not open the browser, open the address above yourself)\n";
+        }
 #endif
+    }
+
+    // Render's free plan puts the server to sleep after 15 minutes without visitors, and waking it takes up to
+    // a minute. A request to our own public address every 10 minutes counts as a visitor and keeps it awake
+    // (one service running all month uses ~744 of the 750 free hours). Turn off with PANTRYPAL_KEEP_AWAKE=0.
+    std::string renderUrl = envOr("RENDER_EXTERNAL_URL", "");
+    if (!renderUrl.empty() && envOr("PANTRYPAL_KEEP_AWAKE", "1") != "0") {
+        std::cout << "  Keep-awake: pinging " << renderUrl << "/api/health every 10 minutes.\n";
+        std::thread([renderUrl] {
+            while (true) {
+                std::this_thread::sleep_for(std::chrono::minutes(10));
+                std::string ignored;
+                curlRequest(renderUrl + "/api/health", {}, "", ignored);
+            }
+        }).detach();
     }
 
     server.run([&api](const HttpRequest& request) { return api.handle(request); });

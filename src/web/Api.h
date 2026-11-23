@@ -10,8 +10,10 @@
 #include "../core/PantryPal.h"
 #include "Http.h"
 #include "Json.h"
+#include "Outbound.h"
 
 #include <functional>
+#include <map>
 #include <mutex>
 #include <set>
 #include <string>
@@ -44,6 +46,21 @@ public:
     void runLocked(const std::function<void()>& work);
     void setHashRoundsForTesting(int rounds) { accounts_.setHashRoundsForTesting(rounds); }
 
+    // ---- outside services (all optional; the site works without them) ----
+    // Brevo email API key + verified sender address. Without them emails go to <state>/outbox.txt.
+    void setEmail(const std::string& apiKey, const std::string& fromEmail, const std::string& fromName);
+    // OAuth client id from Google Cloud Console ("....apps.googleusercontent.com"). "" = no Google button.
+    void setGoogleClientId(const std::string& clientId) { googleClientId_ = clientId; }
+    // Public address used in email links, e.g. https://pantrypal-9650.onrender.com ("" = taken from the request).
+    void setSiteUrl(const std::string& url) { siteUrl_ = url; }
+    // A function that describes the cloud backup, shown to the owner on the admin page.
+    void setBackupStatus(std::function<std::string()> status) { backupStatus_ = std::move(status); }
+    // Tests replace the call to Google with a fake one.
+    using GoogleVerifier = std::function<std::string(const std::string& token, GoogleIdentity& who)>;
+    void setGoogleVerifierForTesting(GoogleVerifier verifier) { googleVerifier_ = std::move(verifier); }
+    // The text of the emails written to outbox.txt while no email service is set up (used by tests).
+    std::string outboxFile() const { return stateFile("outbox.txt"); }
+
 private:
     PantryPalApp& app_;
     std::string webRoot_;
@@ -56,10 +73,27 @@ private:
     SiteSettings site_;
     AuditLog audit_;
     std::set<std::string> hiddenMedia_; // shipped photos/videos the owner removed ("dishes/x.jpg")
+    // Which media files exist, read once at start-up instead of opening files for every recipe card.
+    std::set<std::string> shippedMedia_;                // inside web/media ("dishes/plov.jpg")
+    std::map<std::string, long long> uploadedMedia_;    // inside <state>/uploads -> version for "?v="
+    void indexMedia();
+    void rememberUpload(const std::string& relative);
+
+    Mailer mailer_;
+    std::string googleClientId_;
+    std::string siteUrl_;
+    std::string secret_; // random key for the links in emails (kept in <state>/secret.txt)
+    std::function<std::string()> backupStatus_;
+    GoogleVerifier googleVerifier_;
+    GoogleIdentity googleWho_;   // result of the Google check for the current request
+    std::string googleError_;
+    std::map<std::string, long long> lastEmailSent_; // username -> time, so nobody can flood an inbox
+    std::string requestSiteUrl_; // "https://host" of the current request
 
     // Who is making the current request. Set in handle() while the mutex is held.
     std::string currentUser_;   // "" = not logged in
     std::string currentToken_;
+    std::string clientIp_;      // network address of the person asking (for the login lock)
     bool secureRequest_ = false; // reached us over https (cookies then get the Secure flag)
 
     HttpResponse dispatch(const HttpRequest& request);
@@ -86,6 +120,19 @@ private:
     HttpResponse authProfile(const HttpRequest& request);
     HttpResponse authMode(const HttpRequest& request);
     HttpResponse authDelete(const HttpRequest& request);
+    HttpResponse authGoogle();
+    HttpResponse authEmail(const HttpRequest& request);       // set / change the email address
+    HttpResponse authResendVerification();
+    HttpResponse authVerify(const HttpRequest& request);      // the link in the verification email
+    HttpResponse authNewsletter(const HttpRequest& request);
+    HttpResponse authUnsubscribe(const HttpRequest& request); // the link at the bottom of every newsletter
+    HttpResponse authForgot(const HttpRequest& request);      // "forgot password": email a reset link
+    HttpResponse authReset(const HttpRequest& request);       // set a new password with that link
+    // Links in emails carry an HMAC of their content, so nobody can make one up without secret_.
+    std::string linkToken(const std::string& purpose, const std::string& data) const;
+    std::string siteUrl() const;
+    std::string sendVerificationEmail(Account& account); // "" or why it was not sent
+    std::string unsubscribeLink(const Account& account) const;
     HttpResponse loggedIn(const std::string& username, bool remember, int status, const std::string& message);
 
     // ---- admin endpoints (AdminApi.cpp) ----
@@ -102,6 +149,8 @@ private:
     HttpResponse adminRemoveMedia(const HttpRequest& request);
     HttpResponse adminSite(const HttpRequest& request);
     HttpResponse adminAudit();
+    HttpResponse adminEmail();
+    HttpResponse adminEmailSend(const HttpRequest& request);
     void removeUserData(const std::string& username);
 
     // ---- user endpoints (Api.cpp) ----

@@ -37,7 +37,7 @@ Set the run configuration's **working directory to the project folder** so the p
 | Command | What it does |
 |---|---|
 | `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
-| `build\pantrypal_tests.exe` | Runs the 364 automatic checks |
+| `build\pantrypal_tests.exe` | Runs the 437 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
 
@@ -71,9 +71,20 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 - **Sign up / log in** with your own pantry, favorites, shopping list, history and settings (`data/users/<username>/`).
 - **Passwords are never stored.** The C++ server stores a salted **PBKDF2-HMAC-SHA256** hash (20 000 rounds), written
   from scratch in `src/core/Security.cpp` and checked against the official test vectors. Login cookies are random
-  256-bit tokens (`HttpOnly`, `SameSite=Lax`); only their SHA-256 is saved. 5 wrong passwords lock an account for 5 minutes.
-- **Three roles:** user, moderator, owner. The owner has a **User / Owner switch** in the header: in user mode the site looks
-  exactly like it does for everyone; in owner mode an **Admin** tab appears and recipes get an **Edit** button.
+  256-bit tokens (`HttpOnly`, `SameSite=Lax`); only their SHA-256 is saved. 5 wrong passwords from one network address lock
+  that address out of the account for 5 minutes (a stranger cannot lock the real owner out).
+- **Email address** is required at sign-up (log in with username *or* email). The site works at once; a red dot on the
+  avatar and the account page reminds the user to click the **verification link** we email them. Links are signed with
+  HMAC-SHA256, expire after 3 days and stop working if the address changes. **Forgot password** emails a one-time reset link.
+- **Sign in with Google** (optional): Google's button gives the browser a signed ticket; the C++ server asks Google to
+  check it (`src/web/Outbound.cpp`) and only accepts tickets made for our site with a verified email.
+- **Newsletter**: the owner (or a moderator with the *send email* right) writes an email on the **Email users** tab of
+  the owner panel and sends it to every user with a verified email. Every email has a one-click unsubscribe link.
+- **Three languages**: English (default), Russian and Uzbek, switched with the EN / RU / UZ picker in the header
+  (`web/i18n.js`). Ingredients can also be typed in Russian (Cyrillic) and with the curly apostrophes of phone keyboards.
+- **Guests** can browse all recipes and open cook mode without an account.
+- **Three roles:** user, moderator, owner. The owner has a **User / Owner switch** in the avatar menu: in user mode the site
+  looks exactly like it does for everyone; in owner mode an **Admin panel** link appears and recipes get an **Edit** button.
 - **Owner panel** (`#/admin`): overview (users, active this week, top rated, most cooked), **user database** (search, pantry,
   favorites, history of every user, CSV download), change roles, block/unblock, reset a password (temporary password the
   user must change), delete accounts, **edit any recipe** (text, steps, timers, YouTube link), **upload or remove dish photos
@@ -137,12 +148,13 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Api.*` | `/api/...` endpoints for pantry, recipes, shopping, ratings |
 | `src/web/AdminApi.cpp` | Sign up / log in / user-owner mode and every `/api/admin/...` endpoint |
 | `src/web/DataSync.*` | Optional cloud backup of the data folder to a private GitHub repository (for free hosting) |
+| `src/web/Outbound.*` | Talks to other websites with `curl`: sends emails (Brevo), checks Google sign-in, keeps Render awake |
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
 | `src/console/main_console.cpp` | Console menu version |
-| `tests/tests.cpp` | 364 automatic checks (own mini test framework) |
+| `tests/tests.cpp` | 437 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
-| `web/` | HTML, CSS, JavaScript and the illustration from our slides |
+| `web/` | HTML, CSS, JavaScript (`app.js` pages, `i18n.js` English/Russian/Uzbek texts) and the illustration from our slides |
 | `web/media/dishes/` | One real photo per recipe (`<recipe-id>.jpg`) |
 | `web/media/videos/` | Step video clips, one folder per recipe (`gumma/step-3.mp4`); steps without a clip use the animation |
 | `web/media/steps/` | Step animations (`peel.svg`, `knead.svg`, ...), made by `tools/make_step_animations.js` (Node) |
@@ -196,11 +208,12 @@ Delete them to start fresh.
 * Console: every menu re-asks until the input is a valid number in range; dates must be real dates (`2026-02-30` is rejected); end of input saves and exits cleanly.
 * Website: the C++ server checks every value (dates, numbers, diet, equipment, recipe fields, unknown ingredients) and answers with a clear message.
 * Accounts: usernames (3-20 of a-z 0-9 _), names, passwords (8+ chars, letter + digit, not the username), roles, stars (1-5), upload types (checked from the file's first bytes) and sizes are all checked in C++.
-* Server: malformed requests → 400, not logged in → 401, no permission → 403, uploads over 40 MB → 413, `../` paths → 403, POSTs from other websites → 403, slow clients time out after 5 s. Tested with 100 parallel requests.
+* Server: malformed requests → 400, not logged in → 401, no permission → 403, uploads over 40 MB (other requests over 1 MB) → 413, `../` paths → 403, POSTs from other websites → 403, more than 64 visitors at once → 503, slow clients time out after 5 s, crashes inside a request → a generic "Server error" (details only in the server log). Tested with 100 parallel requests.
+* Email addresses, email subjects and messages (length, characters) and every link in an email (HMAC signature, expiry) are checked in C++.
 * Files: bad lines in data files are reported and skipped; bad values in `settings.txt` fall back to safe defaults.
 
 ## Tests
-`build\pantrypal_tests.exe` runs 364 checks covering string helpers, dates (leap years), typo correction,
+`build\pantrypal_tests.exe` runs 437 checks covering string helpers, dates (leap years), typo correction,
 recipe parsing (including broken files), recipe save/load round-trip, the matcher and every Student Mode filter,
 save/load of all user files, the full cook → shopping → pantry workflow, HTTP parsing, JSON output, path-traversal
 protection, step timers in seconds, YouTube link checks, HTTP range requests, the step-animation matcher (including "no frying pan in a microwave recipe"),
@@ -208,6 +221,9 @@ and that the shipped `data/` files load with zero errors, every animation file e
 The account tests check SHA-256 / HMAC / PBKDF2 against official test vectors, username and password rules, the accounts and
 sessions files, login lock-out, moderator permissions, ratings, separate pantries per user, recipe edits that survive a restart,
 and the whole website flow (sign up → log in → roles → blocked user → upload type check → logout) through the real `Api` class.
+The email tests check address rules, the verification and password-reset links (forged and reused links fail), the
+newsletter (permissions, unsubscribe link), Google sign-in with a fake Google answer (a stranger's unverified address is not
+handed over), HEAD requests, ETag / 304, Russian and curly-apostrophe ingredient names, and the login lock per network address.
 
 ## Put it online (free)
 The website runs as a Docker container on **[Render](https://render.com)**'s free plan (no credit card needed).
@@ -222,6 +238,28 @@ Free servers forget their files when they restart (after 15 minutes without visi
    * `PANTRYPAL_OWNER_PASSWORD`: the owner's first password (8+ characters, a letter and a digit),
    * `PANTRYPAL_SYNC_REPO`: `https://x-access-token:<token>@github.com/<you>/pantrypal-data.git`.
 5. Wait for the build (it compiles the C++ code and runs all tests), then open `https://<name>.onrender.com` and log in as `owner`.
+6. **Check that the backup works** (otherwise every pantry is lost at the next restart): log in as owner, switch to Owner
+   mode, open the **Admin panel**. The first card says "OK - data last uploaded ..." when it works, or the exact error.
+   Then sign up a test user, wait 20 seconds and check that a commit appeared in `pantrypal-data`.
+
+**Emails (optional, free).** Render's free plan blocks normal mail servers, so emails go through
+[Brevo](https://www.brevo.com)'s https API (free: 300 emails per day):
+1. Create a free Brevo account, add your sender address under *Senders, domains & dedicated IPs → Senders* and confirm it.
+2. *SMTP & API → API keys → Generate a new API key*.
+3. On Render → Environment add `BREVO_API_KEY` = the key and `MAIL_FROM` = the confirmed sender address.
+Without them the site still works and emails are written to `outbox.txt` in the state folder (handy for testing locally).
+
+**Sign in with Google (optional, free).**
+1. [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services → OAuth consent screen*: app name PantryPal,
+   user type *External*, then *Publish app*.
+2. *Credentials → Create credentials → OAuth client ID → Web application*. Under **Authorized JavaScript origins** add
+   `https://<name>.onrender.com` and `http://localhost:8080`.
+3. On Render → Environment add `GOOGLE_CLIENT_ID` = the client id (`....apps.googleusercontent.com`). The Google button
+   appears on the login page by itself.
+
+**Staying awake.** On Render the server pings its own public address every 10 minutes, so it does not fall asleep and the
+first visitor does not wait a minute (one service running all month uses ~744 of the 750 free hours).
+Set `PANTRYPAL_KEEP_AWAKE` = `0` to turn this off.
 
 **Troubleshooting (Render → Logs):**
 * `ERROR: could not create the owner account ... letter and one digit`: the owner password is too weak (e.g. `iamtheboss`
@@ -232,8 +270,8 @@ Free servers forget their files when they restart (after 15 minutes without visi
   `403` / `Permission denied` = the token needs **Contents: Read and write** on `pantrypal-data`;
   `Authentication failed` = wrong or expired token; `not found` = wrong repository name in the address.
 
-The first visit after a quiet period takes about a minute while the free server wakes up. Without `PANTRYPAL_SYNC_REPO`
-the site still works, but accounts disappear whenever the server restarts.
+If the server was asleep anyway (e.g. right after a deploy), the page shows "Waking up the server…" and retries by itself.
+Without `PANTRYPAL_SYNC_REPO` the site still works, but accounts and pantries disappear whenever the server restarts.
 
 ## Photo credits
 Dish photos come from Wikimedia Commons (CC BY / CC BY-SA / public domain). Step animations are drawn for this project. Step video clips were generated with Google Flow (Veo) for this project. YouTube videos are only linked.

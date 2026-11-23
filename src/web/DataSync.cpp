@@ -3,6 +3,7 @@
 #include "Api.h"
 
 #include <chrono>
+#include <ctime>
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
@@ -66,12 +67,32 @@ bool DataSync::run(const std::string& gitArguments) const {
     return ok;
 }
 
+std::string DataSync::status() const {
+    if (!enabled())
+        return "Cloud backup is OFF. On free hosting every account and pantry is lost when the server restarts. "
+               "Set PANTRYPAL_SYNC_REPO (see README).";
+    if (lastUploadFailed_) return "Backup upload FAILS: " + reportedError_ + " (" + startupMessage_ + ")";
+    if (lastUpload_ == 0) {
+        if (startupMessage_.find("NOT working") != std::string::npos || startupMessage_.find("could not") != std::string::npos)
+            return startupMessage_;
+        return "OK so far - " + startupMessage_ + " Nothing changed since the start, so nothing was uploaded yet.";
+    }
+    long long ago = static_cast<long long>(std::time(nullptr)) - lastUpload_;
+    return "OK - data last uploaded to the backup repository " + std::to_string(ago / 60) + " minute(s) ago.";
+}
+
 std::string DataSync::pullAtStartup() {
+    startupMessage_ = pullFromRepository();
+    return startupMessage_;
+}
+
+std::string DataSync::pullFromRepository() {
     if (!enabled()) return "Cloud backup: off (set PANTRYPAL_SYNC_REPO to keep data when the server restarts).";
     std::error_code ignored;
     std::filesystem::create_directories(stateDir_, ignored);
     // owner_password.txt holds a password, so it never leaves this computer.
-    std::ofstream(stateDir_ + "/.gitignore") << "owner_password.txt\n";
+    // outbox.txt holds emails with private links (only written while no email service is set up).
+    std::ofstream(stateDir_ + "/.gitignore") << "owner_password.txt\noutbox.txt\nguest/\n";
 
     // The usual mistakes with the address, explained before git gives a cryptic error.
     bool https = repoUrl_.rfind("https://", 0) == 0;
@@ -105,6 +126,8 @@ bool DataSync::pushNow(Api& api) {
     if (!committed && !unpushed_) return true; // nothing new
     // A commit whose upload failed earlier is uploaded now, even if nothing changed since.
     unpushed_ = !run("push -q origin HEAD:main");
+    lastUploadFailed_ = unpushed_;
+    if (!unpushed_) lastUpload_ = static_cast<long long>(std::time(nullptr));
     return !unpushed_;
 }
 

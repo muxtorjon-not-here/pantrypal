@@ -26,6 +26,14 @@ void Api::loadAccounts(std::vector<std::string>& messages) {
     sessions_.removeExpired(nowSeconds());
     site_.load(stateFile("site.txt"));
     audit_.setFile(stateFile("audit.txt"));
+    // The key that signs the links in our emails. Made once and kept, so links still work after a restart.
+    std::ifstream secretFile(stateFile("secret.txt"));
+    std::getline(secretFile, secret_);
+    secret_ = trim(secret_);
+    if (secret_.size() < 32) {
+        secret_ = randomHex(32);
+        std::ofstream(stateFile("secret.txt")) << secret_ << "\n";
+    }
     audit_.load();
     std::ifstream hidden(stateFile("hidden_media.txt"));
     std::string line;
@@ -138,11 +146,18 @@ void Api::writeMe(JsonWriter& j) {
         j.key("mustChangePassword").value(account->mustChangePassword);
         j.key("created").value(account->created);
         j.key("permissions").stringArray(permissionsOf(*account, site_));
+        j.key("email").value(account->email);
+        j.key("emailVerified").value(account->emailVerified);
+        j.key("newsletter").value(account->newsletter);
+        j.key("hasPassword").value(account->hasPassword());
+        j.key("google").value(!account->googleId.empty());
         j.endObject();
     }
     j.key("site").beginObject();
     j.key("announcement").value(site_.announcement);
     j.key("signupsOpen").value(site_.signupsOpen);
+    j.key("googleClientId").value(googleClientId_);
+    j.key("emailEnabled").value(mailer_.configured());
     j.endObject();
     j.endObject();
 }
@@ -176,11 +191,20 @@ HttpResponse Api::authSignup(const HttpRequest& r) {
     if (password != r.param("password2")) return errorResponse("The two passwords are not the same.");
     std::string displayName = trim(r.param("displayName"));
     if (displayName.empty()) displayName = username;
+    std::string email = normalizeEmail(r.param("email"));
+    std::string emailProblem = checkEmail(email);
+    if (!emailProblem.empty()) return errorResponse(emailProblem);
+    if (accounts_.findByEmail(email) != nullptr) return errorResponse("An account with this email already exists. Log in instead.", 409);
     std::string problem = accounts_.create(username, displayName, password, Role::User, app_.today());
     if (!problem.empty()) return errorResponse(problem, problem.find("taken") != std::string::npos ? 409 : 400);
-    accounts_.find(username)->lastLogin = app_.today();
+    Account* account = accounts_.find(username);
+    account->lastLogin = app_.today();
+    account->email = email;
+    account->newsletter = r.param("newsletter", "1") == "1";
     saveAccounts();
     audit_.add(username, "signup", "new account");
+    // The site can be used right away; the account page reminds the user to click the link.
+    sendVerificationEmail(*account);
     return loggedIn(username, r.param("remember") == "1", 201, "Welcome to PantryPal, " + displayName + "!");
 }
 
@@ -188,19 +212,26 @@ HttpResponse Api::authLogin(const HttpRequest& r) {
     std::string username = normalizeUsername(r.param("username"));
     std::string password = r.param("password");
     if (username.empty() || password.empty()) return errorResponse("Please enter your username and password.");
+    // People often type their email instead of the username: accept both.
+    if (username.find('@') != std::string::npos) {
+        if (const Account* byEmail = accounts_.findByEmail(username)) username = byEmail->username;
+    }
     long long now = nowSeconds();
-    long long wait = loginGuard_.lockedFor(username, now);
+    std::string lockKey = username + "|" + clientIp_;
+    long long wait = loginGuard_.lockedFor(lockKey, now);
     if (wait > 0) {
         return errorResponse("Too many wrong passwords. Try again in " + std::to_string((wait + 59) / 60) + " minute(s).", 429);
     }
     Account* account = accounts_.find(username);
     // The same message for "no such user" and "wrong password", so nobody can find out which usernames exist.
     if (account == nullptr || !accounts_.verifyPassword(*account, password)) {
-        loginGuard_.recordFailure(username, now);
+        loginGuard_.recordFailure(lockKey, now);
+        if (account != nullptr && !account->hasPassword())
+            return errorResponse("This account uses Google sign-in. Press \"Sign in with Google\".", 401);
         return errorResponse("Wrong username or password.", 401);
     }
     if (account->banned) return errorResponse("This account has been blocked. Contact the site owner.", 403);
-    loginGuard_.recordSuccess(username);
+    loginGuard_.recordSuccess(lockKey);
     account->lastLogin = app_.today();
     saveAccounts();
     return loggedIn(account->username, r.param("remember") == "1", 200, "Welcome back, " + account->displayName + "!");
@@ -216,10 +247,12 @@ HttpResponse Api::authLogout() {
 
 HttpResponse Api::authPassword(const HttpRequest& r) {
     Account* account = accounts_.find(currentUser_);
-    if (!accounts_.verifyPassword(*account, r.param("current"))) return errorResponse("Your current password is wrong.");
+    // Accounts made with Google have no password yet: they may set one without typing an old one.
+    bool firstPassword = !account->hasPassword();
+    if (!firstPassword && !accounts_.verifyPassword(*account, r.param("current"))) return errorResponse("Your current password is wrong.");
     std::string password = r.param("password");
     if (password != r.param("password2")) return errorResponse("The two new passwords are not the same.");
-    if (password == r.param("current")) return errorResponse("The new password must be different from the old one.");
+    if (!firstPassword && password == r.param("current")) return errorResponse("The new password must be different from the old one.");
     std::string problem = checkPassword(password, account->username);
     if (!problem.empty()) return errorResponse(problem);
     accounts_.setPassword(*account, password);
@@ -273,7 +306,9 @@ void Api::removeUserData(const std::string& username) {
 HttpResponse Api::authDelete(const HttpRequest& r) {
     const Account* account = me();
     if (account->role == Role::Owner) return errorResponse("The owner account cannot be deleted.", 403);
-    if (!accounts_.verifyPassword(*account, r.param("password"))) return errorResponse("Wrong password.");
+    if (account->hasPassword() ? !accounts_.verifyPassword(*account, r.param("password"))
+                               : r.param("password") != account->username)
+        return errorResponse(account->hasPassword() ? "Wrong password." : "Type your username to confirm.");
     std::string username = account->username;
     removeUserData(username);
     audit_.add(username, "delete-account", "deleted own account");
@@ -281,6 +316,216 @@ HttpResponse Api::authDelete(const HttpRequest& r) {
     HttpResponse response = okResponse("Your account was deleted.");
     response.headers["Set-Cookie"] = sessionCookie("", 0);
     return response;
+}
+
+// ---------------- email address, verification, newsletter ----------------
+
+std::string Api::linkToken(const std::string& purpose, const std::string& data) const {
+    return toHex(hmacSha256(secret_, purpose + "|" + data));
+}
+
+std::string Api::siteUrl() const {
+    std::string url = siteUrl_.empty() ? requestSiteUrl_ : siteUrl_;
+    while (!url.empty() && url.back() == '/') url.pop_back();
+    return url;
+}
+
+std::string Api::unsubscribeLink(const Account& account) const {
+    return siteUrl() + "/api/auth/unsubscribe?u=" + account.username + "&t=" + linkToken("unsubscribe", account.username);
+}
+
+// The link is valid for 3 days and only for the address it was sent to (changing the email makes it useless).
+const long long VERIFY_LINK_SECONDS = 3LL * 24 * 60 * 60;
+// One email per minute per person, so nobody can use our site to flood an inbox.
+const long long EMAIL_PAUSE_SECONDS = 60;
+
+std::string Api::sendVerificationEmail(Account& account) {
+    if (account.email.empty()) return "Add an email address first.";
+    if (account.emailVerified) return "Your email address is already verified.";
+    long long now = nowSeconds();
+    long long& last = lastEmailSent_[account.username];
+    if (now - last < EMAIL_PAUSE_SECONDS) return "Please wait a minute before asking for another email.";
+    last = now;
+    std::string expires = std::to_string(now + VERIFY_LINK_SECONDS);
+    std::string link = siteUrl() + "/api/auth/verify?u=" + account.username + "&x=" + expires + "&t=" +
+                       linkToken("verify", account.username + "|" + account.email + "|" + expires);
+    Email email;
+    email.to = account.email;
+    email.subject = "Confirm your PantryPal email address";
+    email.text = "Hi " + account.displayName + ",\n\nPlease confirm that this is your email address by opening this link:\n" +
+                 link + "\n\nThe link works for 3 days. If you did not create a PantryPal account, just ignore this email.\n\n"
+                 "PantryPal - Team Byte Bites";
+    mailer_.send(email);
+    return "";
+}
+
+HttpResponse Api::authEmail(const HttpRequest& r) {
+    Account* account = accounts_.find(currentUser_);
+    std::string email = normalizeEmail(r.param("email"));
+    std::string problem = checkEmail(email);
+    if (!problem.empty()) return errorResponse(problem);
+    if (email == account->email) return errorResponse("That is already your email address.");
+    const Account* other = accounts_.findByEmail(email);
+    if (other != nullptr && other->username != account->username) return errorResponse("Another account already uses this email.", 409);
+    account->email = email;
+    account->emailVerified = false;
+    saveAccounts();
+    audit_.add(account->username, "email", "changed email address");
+    lastEmailSent_.erase(account->username); // a new address always gets its link at once
+    std::string notSent = sendVerificationEmail(*account);
+    JsonWriter j;
+    j.beginObject().key("message").value(notSent.empty() ? "Saved. We sent a confirmation link to " + email + "." : notSent);
+    j.key("me");
+    writeMe(j);
+    j.endObject();
+    return jsonResponse(j);
+}
+
+HttpResponse Api::authResendVerification() {
+    std::string notSent = sendVerificationEmail(*accounts_.find(currentUser_));
+    if (!notSent.empty()) return errorResponse(notSent, notSent.find("wait") != std::string::npos ? 429 : 400);
+    return okResponse("We sent the link again. Check your inbox (and the spam folder).");
+}
+
+// Opened from the email, so it answers with a redirect to a page of the website instead of JSON.
+static HttpResponse redirectTo(const std::string& location) {
+    HttpResponse response;
+    response.status = 302;
+    response.headers["Location"] = location;
+    response.headers["Cache-Control"] = "no-store";
+    return response;
+}
+
+HttpResponse Api::authVerify(const HttpRequest& r) {
+    Account* account = accounts_.find(r.param("u"));
+    long long expires = 0;
+    try {
+        expires = std::stoll(r.param("x"));
+    } catch (...) {
+        expires = 0;
+    }
+    bool valid = account != nullptr && !account->email.empty() && expires > nowSeconds() &&
+                 constantTimeEquals(r.param("t"), linkToken("verify", account->username + "|" + account->email + "|" + r.param("x")));
+    if (!valid) return redirectTo("/#/notice/verify-failed");
+    if (!account->emailVerified) {
+        account->emailVerified = true;
+        saveAccounts();
+        audit_.add(account->username, "email-verified", account->email);
+    }
+    return redirectTo("/#/notice/verified");
+}
+
+HttpResponse Api::authNewsletter(const HttpRequest& r) {
+    Account* account = accounts_.find(currentUser_);
+    account->newsletter = r.param("on") == "1";
+    saveAccounts();
+    return authMe();
+}
+
+HttpResponse Api::authUnsubscribe(const HttpRequest& r) {
+    Account* account = accounts_.find(r.param("u"));
+    if (account == nullptr || !constantTimeEquals(r.param("t"), linkToken("unsubscribe", account->username)))
+        return redirectTo("/#/notice/unsubscribe-failed");
+    account->newsletter = false;
+    saveAccounts();
+    return redirectTo("/#/notice/unsubscribed");
+}
+
+// ---------------- forgotten password ----------------
+// The reset link contains an HMAC of the CURRENT password hash, so it stops working once it has been used.
+const long long RESET_LINK_SECONDS = 60 * 60; // 1 hour
+
+HttpResponse Api::authForgot(const HttpRequest& r) {
+    std::string who = trim(r.param("who"));
+    if (who.empty()) return errorResponse("Please enter your email address or username.");
+    Account* account = who.find('@') != std::string::npos ? accounts_.findByEmail(who) : accounts_.find(who);
+    // Always the same answer, so nobody can find out which emails have an account.
+    HttpResponse same = okResponse("If an account with a verified email exists, we sent it a link to choose a new password.");
+    if (account == nullptr || !account->emailVerified || account->banned) return same;
+    long long now = nowSeconds();
+    long long& last = lastEmailSent_["reset:" + account->username];
+    if (now - last < EMAIL_PAUSE_SECONDS) return same;
+    last = now;
+    std::string expires = std::to_string(now + RESET_LINK_SECONDS);
+    std::string token = linkToken("reset", account->username + "|" + account->passwordHash + "|" + expires);
+    Email email;
+    email.to = account->email;
+    email.subject = "Choose a new PantryPal password";
+    email.text = "Hi " + account->displayName + ",\n\nSomeone (hopefully you) asked to reset the password of your PantryPal account \"" +
+                 account->username + "\". Open this link to choose a new one:\n" + siteUrl() + "/#/reset/" + account->username +
+                 "." + expires + "." + token + "\n\nThe link works for 1 hour. If you did not ask for this, ignore this email - "
+                 "your password stays the same.\n\nPantryPal - Team Byte Bites";
+    mailer_.send(email);
+    audit_.add(account->username, "forgot-password", "reset link emailed");
+    return same;
+}
+
+HttpResponse Api::authReset(const HttpRequest& r) {
+    Account* account = accounts_.find(r.param("u"));
+    long long expires = 0;
+    try {
+        expires = std::stoll(r.param("x"));
+    } catch (...) {
+        expires = 0;
+    }
+    bool valid = account != nullptr && expires > nowSeconds() &&
+                 constantTimeEquals(r.param("t"), linkToken("reset", account->username + "|" + account->passwordHash + "|" + r.param("x")));
+    if (!valid) return errorResponse("This link has expired or was already used. Ask for a new one.", 400);
+    if (account->banned) return errorResponse("This account has been blocked. Contact the site owner.", 403);
+    std::string password = r.param("password");
+    if (password != r.param("password2")) return errorResponse("The two new passwords are not the same.");
+    std::string problem = checkPassword(password, account->username);
+    if (!problem.empty()) return errorResponse(problem);
+    accounts_.setPassword(*account, password);
+    account->mustChangePassword = false;
+    account->lastLogin = app_.today();
+    saveAccounts();
+    sessions_.removeUser(account->username); // log out everywhere: someone may have known the old password
+    audit_.add(account->username, "reset-password", "with email link");
+    return loggedIn(account->username, true, 200, "Password changed. Welcome back, " + account->displayName + "!");
+}
+
+// ---------------- Google sign-in ----------------
+// The browser shows Google's button; Google gives it a signed ticket (ID token). handle() already asked Google
+// whether the ticket is real (googleWho_ / googleError_); here we find or create the matching account.
+HttpResponse Api::authGoogle() {
+    if (!googleError_.empty()) return errorResponse(googleError_, 401);
+    const GoogleIdentity& who = googleWho_;
+    std::string email = normalizeEmail(who.email);
+    if (!checkEmail(email).empty()) return errorResponse("Google sent an email address PantryPal cannot use.");
+    bool created = false;
+    Account* account = accounts_.findByGoogleId(who.googleId);
+    if (account == nullptr) {
+        account = accounts_.findByEmail(email);
+        if (account != nullptr && !account->emailVerified) {
+            // Someone typed this address without proving it is theirs. Google just proved it belongs to this
+            // person, so the unproven claim is removed instead of handing that account over.
+            audit_.add(account->username, "email", "unverified address removed (claimed with Google by its owner)");
+            account->email.clear();
+            account = nullptr;
+        }
+        if (account != nullptr) account->googleId = who.googleId; // link Google to the existing account
+    }
+    if (account == nullptr) {
+        if (!site_.signupsOpen) return errorResponse("New sign-ups are closed at the moment.", 403);
+        std::string username = accounts_.freeUsernameFor(email);
+        std::string name = trim(who.name);
+        if (!checkDisplayName(name).empty()) name = username;
+        std::string problem = accounts_.createWithGoogle(username, name, email, who.googleId, app_.today());
+        if (!problem.empty()) return errorResponse(problem);
+        account = accounts_.find(username);
+        audit_.add(username, "signup", "new account with Google");
+        created = true;
+    }
+    if (account->banned) return errorResponse("This account has been blocked. Contact the site owner.", 403);
+    if (account->email.empty() || account->email == email) {
+        account->email = email;
+        account->emailVerified = true;
+    }
+    account->lastLogin = app_.today();
+    saveAccounts();
+    return loggedIn(account->username, true, created ? 201 : 200,
+                    (created ? "Welcome to PantryPal, " : "Welcome back, ") + account->displayName + "!");
 }
 
 // ---------------- reading another user's files ----------------
@@ -330,6 +575,8 @@ HttpResponse Api::adminRoute(const HttpRequest& r) {
     if (post && p == "/api/admin/media/remove") return adminRemoveMedia(r);
     if (p == "/api/admin/site" && (get || post)) return adminSite(r);
     if (get && p == "/api/admin/audit") return adminAudit();
+    if (get && p == "/api/admin/email") return adminEmail();
+    if (post && p == "/api/admin/email/send") return adminEmailSend(r);
     return errorResponse("Unknown API endpoint: " + r.method + " " + p, 404);
 }
 
@@ -388,8 +635,85 @@ HttpResponse Api::adminOverview() {
     }
     j.endArray();
     j.key("permissions").stringArray(permissionsOf(*me(), site_));
+    if (me()->role == Role::Owner) {
+        // Is the data safe on free hosting? The owner sees the backup state right on the admin page.
+        j.key("backup").value(backupStatus_ ? backupStatus_() : "Cloud backup is off: data lives only on this computer.");
+        j.key("backupOk").value(backupStatus_ && backupStatus_().rfind("OK", 0) == 0);
+        j.key("emailStatus").value(mailer_.status());
+    }
     j.endObject();
     return jsonResponse(j);
+}
+
+// ---------------- newsletter emails ----------------
+
+// Who gets a newsletter: not blocked, has an address, did not unsubscribe (and verified it, if asked).
+static bool newsletterRecipient(const Account& a, bool verifiedOnly) {
+    return !a.banned && !a.email.empty() && a.newsletter && (a.emailVerified || !verifiedOnly);
+}
+
+HttpResponse Api::adminEmail() {
+    if (!can(Perm::SendEmail)) return errorResponse("You may not send emails to users.", 403);
+    int verified = 0, all = 0, noEmail = 0, unsubscribed = 0;
+    for (const Account& a : accounts_.all()) {
+        if (a.email.empty()) noEmail++;
+        else if (!a.newsletter) unsubscribed++;
+        if (newsletterRecipient(a, true)) verified++;
+        if (newsletterRecipient(a, false)) all++;
+    }
+    JsonWriter j;
+    j.beginObject();
+    j.key("configured").value(mailer_.configured());
+    j.key("status").value(mailer_.status());
+    j.key("verified").value(verified);
+    j.key("all").value(all);
+    j.key("noEmail").value(noEmail);
+    j.key("unsubscribed").value(unsubscribed);
+    j.key("myEmail").value(me()->email);
+    j.endObject();
+    return jsonResponse(j);
+}
+
+const size_t MAX_EMAIL_SUBJECT = 150;
+const size_t MAX_EMAIL_MESSAGE = 5000;
+
+HttpResponse Api::adminEmailSend(const HttpRequest& r) {
+    if (!can(Perm::SendEmail)) return errorResponse("You may not send emails to users.", 403);
+    std::string subject = trim(r.param("subject"));
+    std::string message = trim(r.param("message"));
+    for (char& c : subject) {
+        if (c == '\n' || c == '\r') c = ' ';
+    }
+    if (subject.empty()) return errorResponse("Please write a subject.");
+    if (subject.size() > MAX_EMAIL_SUBJECT) return errorResponse("The subject can have at most 150 characters.");
+    if (message.empty()) return errorResponse("Please write a message.");
+    if (message.size() > MAX_EMAIL_MESSAGE) return errorResponse("The message can have at most 5000 characters.");
+    std::string audience = r.param("audience", "verified");
+    if (audience != "verified" && audience != "all" && audience != "me")
+        return errorResponse("Choose who gets the email: verified, all or me.");
+
+    std::vector<const Account*> recipients;
+    if (audience == "me") {
+        if (me()->email.empty()) return errorResponse("Add your own email address on the account page first.");
+        recipients.push_back(me());
+    } else {
+        for (const Account& a : accounts_.all()) {
+            if (newsletterRecipient(a, audience == "verified")) recipients.push_back(&a);
+        }
+    }
+    if (recipients.empty()) return errorResponse("Nobody would get this email yet.");
+    for (const Account* a : recipients) {
+        Email email;
+        email.to = a->email;
+        email.subject = subject;
+        email.text = "Hi " + a->displayName + ",\n\n" + message + "\n\n--\nPantryPal - " + siteUrl() +
+                     "\nYou get this email because you have a PantryPal account. Unsubscribe: " + unsubscribeLink(*a);
+        mailer_.send(email);
+    }
+    if (audience != "me") audit_.add(currentUser_, "newsletter", subject + " (" + std::to_string(recipients.size()) + " recipients)");
+    std::string count = std::to_string(recipients.size());
+    return okResponse(audience == "me" ? "Test email sent to " + me()->email + "."
+                                       : "Sending to " + count + " user(s). It continues in the background.");
 }
 
 HttpResponse Api::adminUsers() {
@@ -409,6 +733,8 @@ HttpResponse Api::adminUsers() {
         j.key("created").value(a.created);
         j.key("lastLogin").value(a.lastLogin);
         j.key("banned").value(a.banned);
+        j.key("email").value(a.email);
+        j.key("emailVerified").value(a.emailVerified);
         j.key("pantry").value(static_cast<int>(files.pantry.size()));
         j.key("favorites").value(static_cast<int>(files.favorites.ids().size()));
         j.key("cooked").value(static_cast<int>(files.history.entries().size()));
@@ -636,6 +962,8 @@ HttpResponse Api::adminUpload(const HttpRequest& r) {
     if (!file.is_open()) return errorResponse("Could not save the file on the server.", 500);
     file.write(r.body.data(), static_cast<std::streamsize>(r.body.size()));
     file.close();
+    rememberUpload(relative);
+    if (kind == "photo") rememberUpload("dishes/" + recipe->id + (type == "jpg" ? ".png" : ".jpg"));
     hiddenMedia_.erase(relative);
     saveHiddenMedia();
     audit_.add(currentUser_, "upload-" + kind, relative + " (" + std::to_string(r.body.size() / 1024) + " KB)");
@@ -665,6 +993,7 @@ HttpResponse Api::adminRemoveMedia(const HttpRequest& r) {
         if (isUploaded(relative)) {
             // Removing an upload brings back the shipped file (if there is one).
             fs::remove(app_.stateDirectory() + "/uploads/" + relative, ec);
+            rememberUpload(relative); // forgets it, the file is gone
             removedUpload = true;
         } else if (mediaExists("media/" + relative) && !hiddenMedia_.count(relative)) {
             hiddenMedia_.insert(relative);

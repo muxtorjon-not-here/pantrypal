@@ -19,3 +19,13 @@ services:
       # https://x-access-token:<fine-grained token>@github.com/<you>/pantrypal-data.git
       - key: PANTRYPAL_SYNC_REPO
         sync: false
+      # Emails (verification links, password reset, newsletters) through Brevo's free plan (300 emails/day).
+      # Render's free plan blocks normal mail servers (SMTP), so we use Brevo's https API instead.
+      - key: BREVO_API_KEY
+        sync: false
+      # The sender address you verified in Brevo (Senders & IP -> Senders), e.g. yourname@gmail.com
+      - key: MAIL_FROM
+        sync: false
+      # OAuth client id for "Sign in with Google" (Google Cloud Console -> APIs & Services -> Credentials).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
