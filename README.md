@@ -37,7 +37,7 @@ Set the run configuration's **working directory to the project folder** so the p
 | Command | What it does |
 |---|---|
 | `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
-| `build\pantrypal_tests.exe` | Runs the 437 automatic checks |
+| `build\pantrypal_tests.exe` | Runs the 708 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
 
@@ -80,9 +80,18 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
   check it (`src/web/Outbound.cpp`) and only accepts tickets made for our site with a verified email.
 - **Newsletter**: the owner (or a moderator with the *send email* right) writes an email on the **Email users** tab of
   the owner panel and sends it to every user with a verified email. Every email has a one-click unsubscribe link.
+- **Community recipes** (`#/community`): recipes users share, with 👍 / 👎, star reviews and comments under every recipe.
+  The order is decided in C++ (`src/core/Community.cpp`): **For you** = quality (Wilson lower bound of likes, dislikes and
+  stars, so 40 likes out of 45 beat 1 out of 1) + a small bonus for discussion + a "new recipe" bonus that fades over about
+  two weeks + a bonus for recipes you can already cook from your pantry. Also **Top rated**, **Newest** and **Most discussed**.
+  You cannot vote for or review your own recipe, comments are checked (length, characters, one every 15 s) and moderators
+  can delete any comment.
 - **Three languages**: English (default), Russian and Uzbek, switched with the EN / RU / UZ picker in the header
   (`web/i18n.js`). Ingredients can also be typed in Russian (Cyrillic) and with the curly apostrophes of phone keyboards.
-- **Guests** can browse all recipes and open cook mode without an account.
+  Recipe names, descriptions, steps, ingredient names and amounts are translated by the C++ server from
+  `data/translations_ru.txt` / `data/translations_uz.txt` (`src/core/Translations.cpp`); the English data stays the master
+  copy, so matching and the pantry always use the English names. Searching in Russian or Uzbek finds recipes by their translated name.
+- **Guests** can browse all recipes, the community page and cook mode without an account.
 - **Three roles:** user, moderator, owner. The owner has a **User / Owner switch** in the avatar menu: in user mode the site
   looks exactly like it does for everyone; in owner mode an **Admin panel** link appears and recipes get an **Edit** button.
 - **Owner panel** (`#/admin`): overview (users, active this week, top rated, most cooked), **user database** (search, pantry,
@@ -143,6 +152,8 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/core/Techniques.*` | Picks the animation(s) for each recipe step from its words, the same sentence and the recipe's equipment |
 | `src/core/PantryPal.*` | `PantryPalApp`: owns all data, switches between users' folders, recipe edits, high-level actions (cook, shopping → pantry, stats) |
 | `src/core/Security.*` | SHA-256, HMAC, PBKDF2 password hashing and random tokens, written from scratch |
+| `src/core/Community.*` | Likes / dislikes, comments and reviews, and the community ranking (Wilson score, freshness, pantry fit) |
+| `src/core/Translations.*` | Russian and Uzbek texts for recipes and ingredients, read from `data/translations_*.txt` |
 | `src/core/Accounts.*` | Accounts, roles, permissions, login sessions, login lock-out, site settings, activity log |
 | `src/web/Http.*` | HTTP request parser, response builder, socket server, static files |
 | `src/web/Api.*` | `/api/...` endpoints for pantry, recipes, shopping, ratings |
@@ -152,7 +163,7 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
 | `src/console/main_console.cpp` | Console menu version |
-| `tests/tests.cpp` | 437 automatic checks (own mini test framework) |
+| `tests/tests.cpp` | 708 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
 | `web/` | HTML, CSS, JavaScript (`app.js` pages, `i18n.js` English/Russian/Uzbek texts) and the illustration from our slides |
 | `web/media/dishes/` | One real photo per recipe (`<recipe-id>.jpg`) |
@@ -213,7 +224,7 @@ Delete them to start fresh.
 * Files: bad lines in data files are reported and skipped; bad values in `settings.txt` fall back to safe defaults.
 
 ## Tests
-`build\pantrypal_tests.exe` runs 437 checks covering string helpers, dates (leap years), typo correction,
+`build\pantrypal_tests.exe` runs 708 checks covering string helpers, dates (leap years), typo correction,
 recipe parsing (including broken files), recipe save/load round-trip, the matcher and every Student Mode filter,
 save/load of all user files, the full cook → shopping → pantry workflow, HTTP parsing, JSON output, path-traversal
 protection, step timers in seconds, YouTube link checks, HTTP range requests, the step-animation matcher (including "no frying pan in a microwave recipe"),
@@ -252,10 +263,15 @@ Without them the site still works and emails are written to `outbox.txt` in the 
 **Sign in with Google (optional, free).**
 1. [Google Cloud Console](https://console.cloud.google.com) → *APIs & Services → OAuth consent screen*: app name PantryPal,
    user type *External*, then *Publish app*.
-2. *Credentials → Create credentials → OAuth client ID → Web application*. Under **Authorized JavaScript origins** add
-   `https://<name>.onrender.com` and `http://localhost:8080`.
-3. On Render → Environment add `GOOGLE_CLIENT_ID` = the client id (`....apps.googleusercontent.com`). The Google button
-   appears on the login page by itself.
+2. *Credentials → Create credentials → OAuth client ID → Web application*. Fill in **both** lists (otherwise Google shows
+   "Error 400: origin_mismatch" or "redirect_uri_mismatch"):
+   - **Authorized JavaScript origins**: `https://<name>.onrender.com` and `http://localhost:8080` (no slash at the end)
+   - **Authorized redirect URIs**: `https://<name>.onrender.com/api/auth/google/callback` and
+     `http://localhost:8080/api/auth/google/callback`
+3. On Render → Environment add `GOOGLE_CLIENT_ID` = the client id (`....apps.googleusercontent.com`). The
+   "Continue with Google" button appears on the login page by itself. It is our own button: it opens
+   `/api/auth/google/start`, Google sends the person back to `/api/auth/google/callback` with a signed ticket, and the C++
+   server checks the ticket (and a signed, 10-minute `state` value) before logging anyone in.
 
 **Staying awake.** On Render the server pings its own public address every 10 minutes, so it does not fall asleep and the
 first visitor does not wait a minute (one service running all month uses ~744 of the 750 free hours).

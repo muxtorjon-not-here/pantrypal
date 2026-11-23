@@ -5,10 +5,12 @@
 #ifndef PANTRYPAL_APP_H
 #define PANTRYPAL_APP_H
 
+#include "Community.h"
 #include "Ingredient.h"
 #include "Matcher.h"
 #include "Recipe.h"
 #include "Techniques.h"
+#include "Translations.h"
 #include "UserData.h"
 
 #include <string>
@@ -49,6 +51,7 @@ public:
     bool saveUserRecipes() const;
     bool saveRecipeEdits() const;  // built-in recipes changed by the owner / moderators
     bool saveRatings() const;
+    bool saveCommunity() const;  // likes and comments
     bool saveAll() const;
 
     // ---- several users (web server) ----
@@ -89,6 +92,8 @@ public:
     CookingHistory history;
     Settings settings;
     RatingBook ratings;          // shared by all users
+    CommunityBook community;     // likes / dislikes and comments, shared by all users
+    Translations translations;   // Russian and Uzbek recipe texts (data/translations_ru.txt, _uz.txt)
 
 private:
     std::string dataDir_;

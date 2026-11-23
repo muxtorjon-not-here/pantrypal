@@ -1,0 +1,833 @@
+# PantryPal translations: Uzbek (O'zbekcha)
+# Read by src/core/Translations.cpp. The English data files stay the master copy.
+#   [ingredients]  english name = translation
+#   [words]        word inside an amount = translation ("2 pcs" -> "2 dona")
+#   [recipe <id>]  name, description and one "step =" per step, in the same order as recipes.txt
+# If a recipe gets more or fewer steps than written here, its steps are shown in English.
+
+[ingredients]
+salt = tuz
+black pepper = qora murch
+water = suv
+vegetable oil = o'simlik yog'i
+tomato = pomidor
+onion = piyoz
+garlic = sarimsoq
+potato = kartoshka
+carrot = sabzi
+cucumber = bodring
+bell pepper = bulg'or qalampiri
+cabbage = karam
+eggplant = baqlajon
+zucchini = qovoqcha
+spinach = ismaloq
+lettuce = salat bargi
+green onion = ko'k piyoz
+mushroom = qo'ziqorin
+green peas = ko'k no'xat
+corn = makkajo'xori
+chili pepper = achchiq qalampir
+pumpkin = oshqovoq
+beetroot = lavlagi
+dill = shivit
+parsley = petrushka
+cilantro = kashnich
+basil = rayhon
+banana = banan
+apple = olma
+lemon = limon
+orange = apelsin
+raisins = mayiz
+rice = guruch
+pasta = makaron
+instant noodles = tez tayyorlanadigan lapsha
+bread = non
+flour = un
+oats = suli yormasi
+buckwheat = grechka
+lavash = lavash
+frozen dumplings = muzlatilgan chuchvara
+chickpeas = no'xat
+red lentils = qizil yasmiq
+beans = loviya
+milk = sut
+butter = sariyog'
+cheese = pishloq
+yogurt = qatiq
+sour cream = smetana
+egg = tuxum
+beef = mol go'shti
+lamb = qo'y go'shti
+chicken = tovuq
+minced meat = qiyma
+sausage = kolbasa
+canned tuna = konserva tunets
+soy sauce = soya sousi
+tomato paste = tomat pastasi
+ketchup = ketchup
+mayonnaise = mayonez
+mustard = xantal
+vinegar = sirka
+cumin = zira
+paprika = paprika
+chili flakes = qalampir parchalari
+curry powder = karri
+cinnamon = dolchin
+oregano = oregano
+bay leaf = dafna bargi
+ginger = zanjabil
+chicken stock cube = tovuq bulyon kubigi
+sugar = shakar
+baking powder = qabartirgich
+cocoa = kakao
+honey = asal
+jam = murabbo
+walnuts = yong'oq
+peanut butter = yeryong'oq pastasi
+radish = rediska
+mung beans = mosh
+yeast = xamirturush
+sesame = kunjut
+green tea = ko'k choy
+
+[words]
+soft-boiled in advance = oldindan yumshoq qaynatilgan
+tbsp = osh qoshiq
+tsp = choy qoshiq
+g = g
+ml = ml
+l = l
+pc = dona
+pcs = dona
+medium = o'rtacha
+small = kichik
+large = katta
+ripe = pishgan
+bunch = bog'
+small bunch = kichik bog'
+can = banka
+cans = banka
+clove = tish
+cloves = tish
+cup = stakan
+cups = stakan
+cups cooked = stakan pishgan
+head = bosh
+pack = pachka
+sheet = varaq
+sheets = varaq
+slice = bo'lak
+slices = bo'lak
+stalk = poya
+stalks = poya
+buns = bulochka
+leaves = barg
+cold = sovuq
+small piece = kichik bo'lak
+a small piece = kichik bo'lak
+a few = bir nechta
+a few leaves = bir nechta barg
+a few sprigs = bir nechta novda
+a handful = bir hovuch
+a pinch = bir chimdim
+for boiling = qaynatish uchun
+leftover = qolgan
+to serve = dasturxonga tortish uchun
+to taste = ta'bga ko'ra
+
+[recipe tomato-omelette]
+name = Pomidorli omlet
+description = Yumshoq qovurilgan pomidor ustida pishgan momiq tuxum. Besh mahsulotli yotoqxona klassikasi.
+step = Pomidorni mayda kubik qilib to'g'rang. Tuxumni bir chimdim tuz bilan kosada ko'pirtiring.
+step = Tovada yog'ni o'rtacha olovda qizdiring va pomidorni yumshaguncha qovuring.
+step = Tuxumni quying va chetidan o'rtaga qarab sekin aralashtiring.
+step = Qopqog'ini yoping va ust qismi qotguncha past olovda pishiring.
+step = Bo'lsa, to'g'ralgan ko'k piyoz yoki pishloq sepib, issiq holda torting.
+
+[recipe fried-eggs-toast]
+name = Tostdagi quymoq tuxum
+description = Sariyog'da qizartirilgan qarsildoq non va ikkita ko'zli tuxum.
+step = Sariyog'ning yarmini tovada eriting va nonni ikki tomonini oltin rangga kirguncha qizartiring.
+step = Nonni likopchaga oling va qolgan sariyog'ni eriting.
+step = Tuxumlarni tovaga chaqing va oqi qotguncha qovuring.
+step = Tuz va murch sepib, tuxumni tost ustiga qo'ying va darhol yeng.
+
+[recipe shakshuka]
+name = Shakshuka
+description = Achchiq pomidor va qalampir sousida pishgan tuxum, non bilan yeyiladi.
+step = Piyoz va bulg'or qalampirini to'g'rang, sarimsoqni yupqa kesing, pomidorni kubik qiling.
+step = Piyoz va qalampirni yog'da yumshaguncha qovuring.
+step = Sarimsoq, paprika va zirani qo'shib, xushbo'y hid chiqquncha 30 soniya aralashtiring.
+step = Pomidor va bir chimdim tuz qo'shing. Quyuq sous bo'lguncha sekin qaynating.
+step = Sousda 3 ta kichik chuqurcha qiling va har biriga bittadan tuxum chaqing.
+step = Qopqog'ini yoping, oqi qotguncha, sarig'i esa yumshoq qolguncha pishiring.
+step = Petrushka sepib, to'g'ridan-to'g'ri tovada non bilan torting.
+
+[recipe cheesy-scrambled-eggs]
+name = Pishloqli quymoq
+description = Erigan pishloqli yumshoq, qaymoqdek quymoq.
+step = Tuxum, sut va tuzni birga ko'pirtiring. Pishloqni qirg'ichdan o'tkazing.
+step = Tovada sariyog'ni past olovda eriting va tuxumni quying.
+step = Kurakcha bilan tuxumni chetidan o'rtaga surib, sekin aralashtiring.
+step = Tuxum deyarli qotganda tovani olovdan oling va pishloqni aralashtiring.
+step = Xohlasangiz ko'k piyoz sepib, darhol torting.
+
+[recipe french-toast]
+name = Fransuzcha tost
+description = Qotib qolayotgan nonni qutqarishning eng yaxshi usuli.
+step = Keng kosada tuxum, sut, shakar va dolchinni ko'pirtiring.
+step = Har bir bo'lak nonni aralashmaga har tomonidan bir necha soniya botiring.
+step = Tovada sariyog'ni o'rtacha olovda eriting.
+step = Bo'laklarni ikki tomonini oltin rangga kirguncha qovuring.
+step = Asal yoki to'g'ralgan banan bilan torting.
+
+[recipe banana-pancakes]
+name = 2 mahsulotli banan quymog'i
+description = Faqat banan va tuxum. Qoraya boshlagan bananlar uchun ayni muddao.
+step = Bananni vilka bilan bir xil bo'lguncha ezing.
+step = Tuxumni qo'shib aralashtiring (ishlatsangiz suli yoki dolchin ham qo'shing).
+step = Tovani ozgina yog'lab, o'rtachadan pastroq olovga qo'ying.
+step = Xamirdan kichik doirachalar quying, pufakchalar chiqqanda ag'daring.
+step = Ikkinchi tomonini oltin rangga kirguncha pishiring. Qolgan xamir bilan takrorlang.
+step = Bo'lsa asal bilan, iliq holda torting.
+
+[recipe classic-pancakes]
+name = Klassik pankeyklar
+description = Oddiy pishiriq mahsulotlaridan qalin, momiq pankeyklar.
+step = Kosada un, shakar, qabartirgich va tuzni aralashtiring.
+step = Boshqa kosada sut va tuxumni ko'pirtiring, sariyog'ni eritib qo'shing.
+step = Suyuq aralashmani quruq aralashmaga quying va endi qo'shilguncha aralashtiring. Kichik kesakchalar bo'lsa mayli.
+step = Pankeyklar momiq bo'lishi uchun xamirni dam oldiring.
+step = Ozgina yog'langan tovada bir cho'mich xamirni pufakchalar chiqquncha pishiring, so'ng ag'daring.
+step = Asal yoki murabbo bilan torting.
+
+[recipe overnight-oats]
+name = Tungi suli
+description = Uxlashdan oldin aralashtiring, ertalab soat 8 dagi darsdan oldin sovuq holda yeng.
+step = Suli, sut va qatiqni bankaga yoki idishga solib, yaxshilab aralashtiring.
+step = Asalni qo'shib aralashtiring.
+step = Bankani yoping va tun bo'yi (kamida 4 soat) muzlatgichda saqlang.
+step = Ertalab ustiga banan, yong'oq yoki mayiz qo'yib, sovuq holda yeng.
+
+[recipe oatmeal-porridge]
+name = Issiq suli bo'tqasi
+description = Tushlikkacha to'q tutadigan arzon va to'yimli nonushta.
+step = Sutni kichik qozonchaga quying va sekin qaynating.
+step = Suli, shakar va bir chimdim tuz qo'shing.
+step = Past olovda tez-tez aralashtirib, quyuq va qaymoqdek bo'lguncha pishiring.
+step = Bir bo'lak sariyog' qo'shing va ustiga mayiz yoki to'g'ralgan olma seping.
+
+[recipe fried-potatoes]
+name = Piyozli qovurilgan kartoshka
+description = Yumshoq piyozli oltin rang, qarsildoq kartoshka — uydagilarning sevimlisi.
+step = Kartoshkani arching va ingichka tayoqcha yoki yupqa bo'lak qilib to'g'rang. Piyozni to'g'rang.
+step = Katta tovada yog'ni yaxshilab qizdiring.
+step = Kartoshkani bir qavat qilib soling va qobiq hosil bo'lishi uchun aralashtirmay qovuring.
+step = Ag'daring, piyoz qo'shing va vaqti-vaqti bilan ag'darib qovuring.
+step = Tuz seping, to'g'ralgan shivit sepib torting.
+
+[recipe mashed-potatoes]
+name = Kartoshka pyuresi
+description = Silliq pyure — o'zi ham, sosiska bilan ham mazali.
+step = Kartoshkani arching va bir xil bo'laklarga kesing.
+step = Sovuq tuzli suv quyib, pichoq oson kirguncha qaynating.
+step = Suvini to'king. Sutni isiting.
+step = Kartoshkani sariyog' bilan ezing, so'ng iliq sutni oz-ozdan qo'shing.
+step = Tuz seping va to'g'ralgan shivit bilan torting.
+
+[recipe uzbek-plov]
+name = O'zbek oshi (talabalar varianti)
+description = Yotoqxona oshxonasida bitta qozonda tayyorlab, xonadoshlar bilan baham ko'rsa bo'ladigan sodda osh.
+step = Guruchni suvi tiniq bo'lguncha bir necha marta yuving, so'ng iliq tuzli suvda iviting.
+step = Mol go'shtini kichik kubik qilib to'g'rang, piyozni halqa qiling, sabzini ingichka somoncha qilib to'g'rang.
+step = Og'ir qozonda yog'ni qizdiring va go'shtni baland olovda qizartiring.
+step = Piyozni qo'shib, oltin rangga kirguncha qovuring.
+step = Ustiga sabzini soling va sekin aralashtirib, yumshaguncha qovuring.
+step = Zira, tuz, no'xat va mayiz qo'shing. Ustini yopguncha suv quyib, sekin qaynating (bu zirvak).
+step = Guruchning suvini to'kib, ustiga tekis yoying. Guruchni 1 sm yopadigan qilib suv qo'shing.
+step = Suv yuzadan yo'qolguncha baland olovda pishiring.
+step = Butun sarimsoq boshini guruchga botiring, qoshiq dastasi bilan bir nechta teshik oching, zich yopib eng past olovda dimlang.
+step = Sekin aralashtiring, katta laganga go'shtni ustiga qo'yib suzing va achchiq-chuchuk salat bilan torting.
+
+[recipe mastava]
+name = Mastava (guruchli sho'rva)
+description = Guruch, go'sht va sabzavotli isituvchi o'zbek sho'rvasi, qatiq bilan tortiladi.
+step = Mol go'shtini kichik kubik qilib to'g'rang. Piyoz, sabzi va kartoshkani kubik qiling.
+step = Qozonda go'shtni yog'da qizarguncha qovuring.
+step = Piyoz va sabzini qo'shib yumshaguncha qovuring, so'ng tomat pastasini aralashtiring.
+step = Suv quying, tuz soling va sekin qaynating.
+step = Yuvilgan guruch va kartoshkani qo'shing va guruch yumshaguncha pishiring.
+step = Bir qoshiq qatiq va to'g'ralgan shivit bilan torting.
+
+[recipe chicken-noodle-soup]
+name = Tovuqli lapsha sho'rva
+description = Imtihon oldidan shamollaganingizda ichgingiz keladigan yengil va yoqimli sho'rva.
+step = Tovuqni sovuq suvli qozonga solib qaynating. Ko'pigini oling.
+step = Butun piyoz, dafna bargi va tuz qo'shib, sekin qaynating.
+step = Tovuqni olib, kichik bo'laklarga to'g'rang va piyozni olib tashlang.
+step = Bulyonga kubik qilingan kartoshka va sabzini qo'shib pishiring.
+step = Makaron va tovuq bo'laklarini qo'shing va makaron yumshaguncha pishiring.
+step = Murch seping va ko'p shivit bilan torting.
+
+[recipe red-lentil-soup]
+name = Qizil yasmiq sho'rvasi
+description = Mayin, oqsilga boy va juda arzon. Eng yaxshi tejamkor taomlardan biri.
+step = Yasmiqni yuving. Piyoz va sabzini kubik qiling.
+step = Piyoz va sabzini yog'da yumshaguncha qovuring.
+step = Sarimsoq, zira va tomat pastasini qo'shib, 1 daqiqa aralashtiring.
+step = Yasmiq va suv qo'shing, qaynating va yasmiq ezilib ketguncha sekin pishiring.
+step = Sho'rvani blenderda yoki ezib bir xil qiling va tuz soling.
+step = Limon sharbati va qalampir parchalari bilan torting.
+
+[recipe achichuk]
+name = Achchiq-chuchuk salati
+description = Har bir osh bilan tortiladigan yangi pomidor va piyoz salati.
+step = Piyozni juda yupqa yarim halqa qilib to'g'rang. Ta'mini yumshatish uchun sovuq suvda chayqang.
+step = Pomidorni yupqa yarim oy shaklida to'g'rang.
+step = Pomidor va piyozni aralashtiring, tuz va murch seping.
+step = Xohlasangiz to'g'ralgan rayhon yoki qalampir qo'shib, darhol torting.
+
+[recipe cucumber-tomato-salad]
+name = Bodring va pomidor salati
+description = Yengil smetanali qarsildoq yozgi salat.
+step = Bodring va pomidorni yuvib, kichik bo'laklarga to'g'rang.
+step = Shivit va ko'k piyozni to'g'rang.
+step = Yeyishdan oldin hammasini smetana va tuz bilan aralashtiring.
+
+[recipe pasta-tomato-sauce]
+name = Tomat sousli makaron
+description = Oddiy mahsulotlardan sodda va halol pomidorli makaron.
+step = Katta qozonda tuzli suvni qaynatib, makaronni pishiring.
+step = Shu orada to'g'ralgan piyozni yog'da yumshaguncha qovuring.
+step = Sarimsoq, tomat pastasi (va yangi pomidor) qo'shib, bir daqiqa qovuring.
+step = Makaron suvidan yarim stakan qo'shib, sous bo'lguncha qaynating.
+step = Makaronni suzib, sous bilan aralashtiring.
+step = Qirg'ichdan o'tkazilgan pishloq va rayhon bilan torting.
+
+[recipe garlic-butter-pasta]
+name = Sarimsoqli sariyog'li makaron
+description = To'rt mahsulot, o'n besh daqiqa, maksimal rohat.
+step = Makaronni yaxshi tuzlangan qaynoq suvda pishiring.
+step = Sarimsoqni yupqa kesing.
+step = Tovada sariyog'ni past olovda eriting va sarimsoqni ozgina oltin rangga kirguncha pishiring.
+step = Suzilgan makaron va ozgina makaron suvini qo'shib, yaxshilab aralashtiring.
+step = Pishloq, petrushka va qalampir parchalari bilan yakunlang.
+
+[recipe pasta-bolognese]
+name = Bolonyeze makaroni
+description = To'yimli go'shtli sous. Katta qozonda qilib, bir necha kun yeng.
+step = Piyoz, sarimsoq va sabzini mayda to'g'rang.
+step = Sabzavotlarni yog'da yumshaguncha qovuring.
+step = Qiymani qo'shib, uvalab qizarguncha qovuring.
+step = Tomat pastasi, oregano, tuz va bir stakan suvni qo'shib, sekin qaynating.
+step = Shu orada makaronni tuzli suvda pishiring.
+step = Sousni makaron ustiga qo'yib, qirg'ichdan o'tkazilgan pishloq bilan torting.
+
+[recipe mac-and-cheese]
+name = Plitada pishloqli makaron
+description = Bitta qozonda qaymoqdek pishloq sousi, duxovka kerak emas.
+step = Makaronni tuzli suvda pishirib, suzib oling.
+step = O'sha qozonda sariyog'ni eriting, un qo'shib 1 daqiqa aralashtiring.
+step = Ko'pirtirgich bilan aralashtirib, sutni sekin quying va quyuqlashguncha pishiring.
+step = Olovdan olib, pishloqni (va xantalni) erigancha aralashtiring.
+step = Makaronni aralashtiring, tuz va paprika seping va torting.
+
+[recipe tuna-pasta]
+name = Tunetsli tomat makaroni
+description = Konserva tunets oddiy makaronni oqsilga boy taomga aylantiradi.
+step = Makaronni tuzli suvda pishiring.
+step = To'g'ralgan piyoz va sarimsoqni yog'da yumshaguncha qovuring.
+step = Tomat pastasi va bir necha qoshiq makaron suvini qo'shib, sekin qaynating.
+step = Suvi to'kilgan tunetsni qo'shib, bo'laklarga ajrating.
+step = Makaron bilan aralashtiring, limon sharbati va petrushka qo'shib torting.
+
+[recipe egg-fried-rice]
+name = Tuxumli qovurilgan guruch
+description = Kechagi pishgan guruchni ishlatishning eng yaxshi usuli.
+step = Pishgan guruch bo'lmasa, avval guruchni qaynatib sovuting (sovuq guruch yaxshi qovuriladi).
+step = Tovada yog'ni baland olovda qizdiring, tuxumni quymoq qilib, bir chetga suring.
+step = Sabzi, no'xat va sarimsoqni qo'shib, aralashtirib qovuring.
+step = Guruchni qo'shing va tovaga bosib, isiguncha qovuring.
+step = Soya sousi va ko'k piyoz qo'shing, yaxshilab aralashtirib torting.
+
+[recipe chicken-fried-rice]
+name = Tovuqli qovurilgan guruch
+description = Tovuq, tuxum va sabzavotli bitta tovadagi to'liq taom.
+step = Tovuqni kichik kubik qilib to'g'rang, piyoz va sabzini kubik qiling.
+step = Tovuqni qaynoq yog'da pishguncha qovuring va bir chetga qo'ying.
+step = O'sha tovada piyoz va sabzini qovuring.
+step = Sabzavotlarni chetga surib, tuxumni quymoq qiling, so'ng guruch va tovuqni qo'shing.
+step = Soya sousi qo'shib, hammasi isiguncha aralashtirib qovuring.
+step = Ko'k piyoz sepib torting.
+
+[recipe upgraded-instant-noodles]
+name = Yaxshilangan tez lapsha
+description = Bir pachka lapshani tuxum va ko'katlar bilan haqiqiy taomga aylantiring.
+step = Suvni qaynating, lapsha va ziravor paketining yarmini qo'shing.
+step = Tuxumni qozonga chaqing va aralashtirmang; pashot bo'lib pishsin.
+step = Bo'lsa ismaloq yoki to'g'ralgan kolbasa qo'shing.
+step = Kosaga quyib, ustiga ko'k piyoz, soya sousi va qalampir parchalari seping.
+
+[recipe chicken-stir-fry]
+name = Qalampirli tovuq qovurdog'i
+description = Sarimsoq-soya glazurida shirali tovuq va qarsildoq qalampir.
+step = Tovuqni ingichka tasma qilib kesing. Qalampir va piyozni to'g'rang.
+step = Tovuqni juda qaynoq yog'da aralashtirib qizarguncha qovuring.
+step = Piyoz, qalampir, sarimsoq va zanjabilni qo'shib, aralashtirib qovuring.
+step = Soya sousi va asalni quyib, yaltiroq bo'lguncha aralashtiring.
+step = Guruch bilan torting.
+
+[recipe garlic-paprika-chicken]
+name = Tovada sarimsoq va paprikali tovuq
+description = Paprikali tutunli qobiqli oltin rang tovuq, bitta tovada tayyor.
+step = Tovuqni quriting va tuz, murch, paprika bilan ishqalang.
+step = Uni qaynoq yog'da qimirlatmay oltin rangga kirguncha qovuring.
+step = Bo'laklarni ag'daring, olovni pasaytiring va to'liq pishiring.
+step = Oxirgi daqiqada ezilgan sarimsoq (va sariyog') qo'shing va tovuq ustiga quying.
+step = Ustiga limon siqing va kesishdan oldin 3 daqiqa dam oldiring.
+
+[recipe chicken-curry]
+name = Oson tovuqli karri
+description = Qaymoq o'rniga qatiq ishlatilgan yumshoq, qaymoqdek karri.
+step = Piyoz va pomidorni kubik qiling, sarimsoq va zanjabilni maydalang, tovuqni bo'laklarga kesing.
+step = Piyozni yog'da oltin rangga kirguncha qovuring.
+step = Sarimsoq, zanjabil va karri qo'shib, 1 daqiqa aralashtiring.
+step = Tovuqni qo'shing va tashqarisi pushti rangdan chiqquncha qovuring.
+step = Pomidor va tuz qo'shib, qopqoq ostida sekin qaynating.
+step = Olovdan olib, qatiqni aralashtiring. Guruch va kashnich bilan torting.
+
+[recipe chickpea-curry]
+name = No'xatli karri
+description = Bir banka no'xatdan to'yimli vegan karri.
+step = Piyoz, sarimsoq va pomidorni to'g'rang. No'xatning suvini to'kib, yuving.
+step = Piyozni yog'da yumshaguncha qovuring.
+step = Sarimsoq va karri qo'shib, 1 daqiqa aralashtiring.
+step = Pomidor, no'xat, tuz va ozgina suv qo'shib, sekin qaynating.
+step = Ismaloqni so'ligunicha aralashtiring va guruch bilan torting.
+
+[recipe beef-potato-stew]
+name = Mol go'shti va kartoshka dimlamasi
+description = O'zbek dimlamasidan ilhomlangan sekin pishadigan to'yimli taom.
+step = Go'shtni kubik qilib, sabzavotlarni yirik bo'laklarga kesing.
+step = Og'ir qozonda go'shtni yog'da qizartiring.
+step = Piyoz va sabzini qo'shib qovuring.
+step = Tomat pastasini aralashtiring, suv, dafna bargi va tuz qo'shing, yopib sekin qaynating.
+step = Kartoshka (hamda qalampir va karam) qo'shib, yumshaguncha pishiring.
+step = 5 daqiqa dam oldiring va non bilan torting.
+
+[recipe homemade-burger]
+name = Uy burgeri
+description = Yetkazib berishdan arzonroq va mazaliroq.
+step = Qiymaga tuz va murch seping va 2 ta yassi kotlet yasang.
+step = Kotletlarni qaynoq quruq tovada qovuring.
+step = Ag'daring, ustiga pishloq qo'yib, ikkinchi tomonini pishiring.
+step = Kesilgan bulochkalarni o'sha tovada qizartiring. Pomidor va piyozni to'g'rang.
+step = Yig'ing: bulochka, sous, salat bargi, kotlet, pomidor, piyoz, ustki bulochka.
+
+[recipe meatballs-tomato]
+name = Tomat sousidagi tefteli
+description = Tomat sousida dimlangan yumshoq tefteli, guruch yoki makaron bilan zo'r.
+step = Piyozning yarmini qiymaga qirg'ichdan o'tkazing, tuxum, ivitilgan non va tuz qo'shib yaxshilab aralashtiring.
+step = Yong'oq kattaligida dumaloqchalar yasang.
+step = Teftelilarni yog'da har tomonini qizartiring, so'ng olib qo'ying.
+step = Qolgan piyozni qovuring, tomat pastasi va suv qo'shib qaynating.
+step = Teftelilarni qaytaring, yopib sekin qaynating.
+step = Guruch yoki makaron bilan torting.
+
+[recipe quesadilla]
+name = Pishloqli kesadilya
+description = Erigan pishloqli qarsildoq lavash. Xohlagan qolgan ovqatni qo'shing.
+step = Pishloqni qirg'ichdan o'tkazing va qo'shimcha masalliqlarni to'g'rang.
+step = Pishloq va masalliqlarni lavashning yarmiga yoyib, buklang.
+step = Quruq tovada o'rtacha olovda oltin rangga kirib, pishloq erigancha qizartiring.
+step = Ag'daring va ikkinchi tomonini qizartiring.
+step = Uchburchak qilib kesing va issiq holda yeng.
+
+[recipe chicken-lavash-wrap]
+name = Tovuqli lavash
+description = Ko'chada sotib olinadigan lavashning uy varianti.
+step = Tovuqni tasma qilib kesing, tuz va paprika seping.
+step = Tovuqni yog'da pishguncha qovuring.
+step = Bodring, pomidor va karamni yupqa to'g'rang.
+step = Lavashga mayonez va ketchup surting, sabzavot va tovuqni qo'ying.
+step = Chetlarini bukib zich o'rang va choki pastga qaratib quruq tovada qizartiring.
+
+[recipe grilled-cheese]
+name = Issiq pishloqli buterbrod
+description = Ichida cho'ziluvchan pishloqli, sariyog'li oltin rang non.
+step = Ikkala bo'lak nonning tashqi tomoniga sariyog' surting.
+step = Pishloqni (va pomidorni) bo'laklar orasiga qo'ying, sariyog'li tomoni tashqarida bo'lsin.
+step = O'rtachadan past olovda oltin rangga kirguncha qovuring.
+step = Ag'daring va pishloq erigancha ikkinchi tomonini qovuring.
+
+[recipe tuna-sandwich]
+name = Tunetsli sendvich
+description = Umuman pishirmasdan tez va oqsilga boy tushlik.
+step = Tunetsning suvini to'kib, mayonez va murch bilan ezing.
+step = Bo'lsa piyozni mayda to'g'rang va bodringni kesing.
+step = Tunetsni nonga surting, sabzavot qo'shing va sendvichni yoping.
+
+[recipe bean-corn-salad]
+name = Loviya va makkajo'xori salati
+description = Rang-barang, to'yimli va ikki bankadan o'n daqiqada tayyor.
+step = Loviya va makkajo'xorining suvini to'kib, yuving.
+step = Piyoz va qalampirni mayda to'g'rang.
+step = Hammasini yog', limon sharbati yoki sirka va tuz bilan aralashtiring.
+step = Ta'mlar qo'shilishi uchun bir necha daqiqa qo'yib, so'ng torting.
+
+[recipe vegetable-soup]
+name = Oddiy sabzavotli sho'rva
+description = Eskira boshlagan har qanday sabzavotni ishlatadi.
+step = Barcha sabzavotlarni kichik bir xil bo'laklarga to'g'rang.
+step = Piyoz va sabzini yog'da qovuring, so'ng tomat pastasini aralashtiring.
+step = Suv (va bulyon kubigi) qo'shib qaynating.
+step = Kartoshka, karam va boshqa sabzavotlarni qo'shib, yumshaguncha qaynating.
+step = Tuz seping va shivit bilan torting.
+
+[recipe stir-fried-cabbage]
+name = Dimlangan karam
+description = Karam eng arzon sabzavotlardan biri; bu usul uni juda mazali qiladi.
+step = Karamni ingichka to'g'rang, piyozni kesing va sabzini qirg'ichdan o'tkazing.
+step = Piyoz va sabzini yog'da yumshaguncha qovuring.
+step = Karamni qo'shing va kichrayguncha aralashtirib qovuring.
+step = Tomat pastasi, tuz va ozgina suv qo'shing, yopib yumshaguncha dimlang.
+
+[recipe garlic-eggplant]
+name = Pomidor va sarimsoqli baqlajon
+description = Sarimsoqli tomat sousidagi yumshoq qovurilgan baqlajon.
+step = Baqlajonni kubik qilib kesing, tuz sepib 10 daqiqa qoldiring, so'ng quriting.
+step = Baqlajonni yog'da oltin rangga kirib yumshaguncha qovuring va olib qo'ying.
+step = Piyozni qovuring, to'g'ralgan pomidor va sarimsoq qo'shib sous tayyorlang.
+step = Baqlajonni qaytaring, aralashtiring va kashnich bilan iliq yoki sovuq holda torting.
+
+[recipe mushroom-potato-pan]
+name = Qo'ziqorinli kartoshka
+description = Qo'ziqorin va bir qoshiq smetanali qarsildoq kartoshka.
+step = Kartoshka, qo'ziqorin va piyozni to'g'rang.
+step = Kartoshkani yog'da deyarli pishguncha qovuring.
+step = Qo'ziqorin va piyozni qo'shib, oltin rangga kirguncha qovuring.
+step = Tuz seping, smetana va shivit qo'shib torting.
+
+[recipe shepherd-salad]
+name = Pishloqli cho'pon salati
+description = Sho'r pishloqli yirik to'g'ralgan pomidor, bodring va qalampir salati.
+step = Pomidor, bodring va qalampirni yirik bo'laklarga, piyozni yupqa to'g'rang.
+step = Hammasini kosaga soling va ustiga pishloqni ushatib yoki kubik qilib qo'ying.
+step = Yog', limon sharbati, oregano va ozgina tuz bilan ziravorlang.
+
+[recipe yogurt-fruit-bowl]
+name = Mevali qatiq
+description = Tez, shirin nonushta yoki darslar orasidagi yengil tamaddi.
+step = Qatiqni qoshiqda kosaga soling.
+step = Ustiga bananni (va olmani) to'g'rang.
+step = Yong'oq yoki suli seping va asal quying.
+
+[recipe banana-milkshake]
+name = Bananli sut kokteyli
+description = Quyuq va shirin. Blender yo'qmi? Yaxshilab ezib, bankada chayqating.
+step = Bananni butunlay bir xil bo'lguncha ezing (yoki blender ishlating).
+step = Sovuq sut va asal yoki kakao qo'shing.
+step = Yopiq bankada chayqating yoki ko'pik chiqquncha aralashtiring va darhol iching.
+
+[recipe fruit-salad]
+name = Meva salati
+description = Mevalar buzilishidan oldin ularni ishlatadigan yangi desert.
+step = Apelsinni arching va barcha mevalarni kichik bo'laklarga to'g'rang.
+step = Qatiq va asal bilan sekin aralashtiring.
+step = Ustiga yong'oq yoki mayiz sepib, sovuq holda torting.
+
+[recipe mug-cake]
+name = Mikroto'lqinli pechda krujkadagi shokoladli keks
+description = Yotoqxona mikroto'lqinli pechida krujkada tayyorlanadigan iliq shokoladli keks.
+step = Katta krujkada un, shakar, kakao va qabartirgichni aralashtiring.
+step = Tuxum, sut va yog' qo'shib, vilka bilan bir xil bo'lguncha ko'pirtiring.
+step = To'liq quvvatda keks ko'tarilib, o'rtasi qotguncha pishiring (taxminan 90 soniya).
+step = Bir daqiqa sovuting va krujkadan yeng.
+
+[recipe microwave-scrambled-eggs]
+name = Mikroto'lqinli pechda quymoq
+description = Plitasiz issiq quymoq.
+step = Mikroto'lqinli pechga mos krujka yoki kosada tuxum, sut va tuzni ko'pirtiring.
+step = 45 soniya pishiring, so'ng aralashtiring.
+step = Tuxum qotguncha yana 30–45 soniya pishiring.
+step = Pishloq va ko'k piyozni aralashtirib yeng.
+
+[recipe draniki]
+name = Kartoshka quymoqlari (draniki)
+description = Smetana bilan tortiladigan qarsildoq qirg'ichlangan kartoshka quymoqlari.
+step = Kartoshka va piyozni mayda qirg'ichdan o'tkazing va ortiqcha suvini siqib oling.
+step = Tuxum, un va tuz bilan aralashtiring.
+step = Qaynoq yog'ga qoshiqda yassi quymoqlar soling va oltin rangga kirguncha qovuring.
+step = Ag'daring va ikkinchi tomonini qovuring.
+step = Qog'ozga olib, smetana bilan issiq holda torting.
+
+[recipe chuchvara-sour-cream]
+name = Smetanali chuchvara
+description = To'g'ri pishirilgan muzlatilgan chuchvara, smetana va ko'katlar bilan.
+step = Katta qozonda tuzli suvni (dafna bargi bilan) qaynating.
+step = Muzlatilgan chuchvarani soling va yopishib qolmasligi uchun aralashtiring.
+step = Suv yuziga chiqquncha, so'ng yana bir necha daqiqa pishiring.
+step = Suzib, sariyog' bilan aralashtiring va smetana, shivit va murch bilan torting.
+
+[recipe buckwheat-egg-onion]
+name = Qovurilgan piyoz va tuxumli grechka
+description = Mintaqa talabalari ulg'aygan arzon va oqsilga boy taom.
+step = Grechkani yuving va suvi singguncha tuzli suvda qopqoq ostida pishiring.
+step = Shu orada to'g'ralgan piyozni (va qo'ziqorinni) sariyog'da oltin rangga kirguncha qovuring.
+step = O'sha tovada tuxumlarni qovuring.
+step = Piyozni grechkaga aralashtiring va ustiga tuxum va shivit qo'ying.
+
+[recipe sausage-pasta]
+name = Sosiska va tomatli makaron
+description = Yotoqxona sevimlisi: makaron, sosiska va ketchup, biroz yaxshilangan.
+step = Makaronni tuzli suvda pishiring.
+step = Sosiska va piyozni to'g'rab, yog'da qizarguncha qovuring.
+step = Tomat pastasi va bir necha qoshiq makaron suvini aralashtiring.
+step = Suzilgan makaronni aralashtiring va pishloq bilan torting.
+
+[recipe pumpkin-soup]
+name = Qaymoqli oshqovoq sho'rvasi
+description = Arzon mavsumiy sabzavotdan tayyorlangan mayin, shirin kuzgi sho'rva.
+step = Oshqovoq, piyoz va sabzini arching va kubik qiling.
+step = Qozonda sariyog'ni eriting va piyozni yumshating.
+step = Oshqovoq, sabzi, sarimsoq, zanjabil, suv va tuz qo'shib, juda yumshaguncha qaynating.
+step = Bir xil bo'lguncha ezing yoki blenderdan o'tkazing, sutni qo'shib isiting.
+
+[recipe peanut-butter-banana-toast]
+name = Yeryong'oq pastasi va bananli tost
+description = Uzoq o'qish uchun besh daqiqada quvvat.
+step = Iloji bo'lsa nonni qizartiring (quruq tova ham bo'ladi).
+step = Nonga yeryong'oq pastasini surting.
+step = Ustiga banan bo'laklari qo'ying, asal quying va dolchin seping.
+
+[recipe spinach-omelette]
+name = Ismaloq va pishloqli omlet
+description = Oqsilga boy yashil omlet.
+step = Tovada ismaloqni (va sarimsoqni) sariyog'da so'litib oling.
+step = Ko'pirtirilgan tuzli tuxumni quying va tovani qiyshaytirib yoying.
+step = Past olovda deyarli pishguncha pishiring, so'ng pishloq qo'shing.
+step = Ikkiga buklab, likopchaga o'tkazing.
+
+[recipe kettle-noodle-cup]
+name = Choynakda tuxum va ko'katli lapsha
+description = Plita yo'q, faqat choynakmi? Baribir haqiqiy issiq taom bo'ladi.
+step = Choynakni qaynating.
+step = Lapsha va ziravorni katta krujka yoki kosaga solib, ustidan qaynoq suv quying.
+step = Likopcha bilan yopib kuting.
+step = Aralashtiring, soya sousi, qalampir va to'g'ralgan ko'k piyoz, bo'lsa tuxum ham qo'shing.
+
+[recipe samsa]
+name = Somsa (go'shtli)
+description = Shirali qo'y go'shti, piyoz va zirali qatlamli uchburchak somsalar — klassik o'zbek ko'cha taomi.
+step = Un, iliq suv va tuzni aralashtiring, xamirni silliq bo'lguncha qoring. Sochiq ostida dam oldiring.
+step = Qo'y go'shtini mayda kubik qilib, piyozni mayda to'g'rang. Zira, tuz va murch bilan aralashtiring.
+step = Xamirni yupqa yoying, yumshoq sariyog' surting, rulet qilib o'rang va 12 bo'lakka kesing.
+step = Har bir bo'lakni doira qilib yoying, o'rtasiga bir qoshiq qiyma qo'yib, chetlarini uchburchak qilib buklang. Chimdib yopishtiring.
+step = Somsaga ko'pirtirilgan tuxum surting va kunjut seping.
+step = 220°C da oltin-jigarrang bo'lguncha pishiring.
+
+[recipe lagman]
+name = Lag'mon (mol go'shti sousli lapsha)
+description = Quyuq go'sht va sabzavot sousi ostidagi uzun lapsha. Talabalar varianti uchun spagetti ham bo'ladi.
+step = Mol go'shtini ingichka tasma qilib kesing. Piyoz, sabzi, kartoshka va bulg'or qalampirini kubik qiling.
+step = Qozonda yog'ni qizdiring va go'shtni qizarguncha qovuring.
+step = Piyoz, sabzi va qalampirni qo'shib, tomat pastasi va zira bilan qovuring.
+step = Kartoshka, pomidor, sarimsoq va suv qo'shing. Yopib, go'sht yumshaguncha sekin qaynating.
+step = Makaronni tuzli suvda qaynatib, suzib oling.
+step = Lapshani chuqur kosalarga soling va ustiga quyuq sousni quying. Kashnich bilan bezang.
+
+[recipe shurpa]
+name = Sho'rva (qo'y go'shti va sabzavotli)
+description = Yirik kartoshka, sabzi va qalampir bo'lakli tiniq, to'yimli qo'y go'shti sho'rvasi.
+step = Qo'y go'shtini yuving, sovuq suvli katta qozonga solib qaynating. Ko'pigini oling.
+step = Olovni pasaytiring, yopib sho'rvani sekin qaynating.
+step = Sabzi va kartoshkani yirik bo'laklarga, piyozni halqa qilib to'g'rang.
+step = Sabzavotlar, butun pomidor, qalampir va dafna bargini qo'shing. Kartoshka yumshaguncha qaynating.
+step = Tuz va murch seping va ko'p to'g'ralgan shivit bilan torting.
+
+[recipe manti]
+name = Manti (bug'da pishirilgan)
+description = Qo'y go'shti va ko'p piyozli katta manti. Mantiqasqon kerak bo'ladi.
+step = Un, suv, tuxum va tuzni aralashtirib, qattiq xamir qoring. Dam oldiring.
+step = Go'sht va piyozni juda mayda to'g'rang va zira, tuz, murch bilan aralashtiring.
+step = Xamirni juda yupqa yoyib, kvadratlarga kesing.
+step = Har bir kvadratga bir qoshiq qiyma va kichik bo'lak sariyog' qo'yib, burchaklarini chimdib yopishtiring.
+step = Mantiqasqon qavatlarini yog'lab, mantilarni tering va qaynoq suv ustida bug'da pishiring.
+step = Smetana bilan issiq holda torting.
+
+[recipe dimlama]
+name = Dimlama (qavatma-qavat go'sht va sabzavot)
+description = Bitta qozonda qavat qilib terilgan va o'z sharbatida sekin dimlangan go'sht va sabzavotlar. Umuman aralashtirilmaydi.
+step = Mol go'shtini o'rtacha bo'laklarga, sabzavotlarni yirik bo'laklarga kesing.
+step = Og'ir qozonda yog'ni qizdiring va go'shtni har tomonidan qovuring.
+step = Go'sht ustiga piyoz, sabzi, kartoshka, baqlajon, qalampir va pomidorni qavat qilib tering. Har bir qavatga tuz va zira seping.
+step = Hammasini karam barglari bilan yoping va ustiga butun sarimsoq qo'ying.
+step = Qopqog'ini zich yopib, aralashtirmasdan juda past olovda dimlang.
+
+[recipe moshkichiri]
+name = Moshkichiri (mosh va guruch bo'tqasi)
+description = Mosh, guruch va go'shtdan quyuq, isituvchi bo'tqa. Juda to'yimli va arzon.
+step = Moshni suvda iviting va guruchni yuving.
+step = Go'shtni kichik bo'laklarga kesing, piyoz va sabzini kubik qiling.
+step = Qozonda yog'ni qizdiring va go'shtni piyoz bilan qizarguncha qovuring.
+step = Sabzi, to'g'ralgan pomidor va zira qo'shib, bir necha daqiqa qovuring.
+step = Mosh va suv qo'shing va mosh yorila boshlaguncha qaynating.
+step = Guruch qo'shib, tez-tez aralashtirib, bo'tqadek quyuq bo'lguncha pishiring.
+step = Ustiga bir qoshiq qatiq qo'yib, issiq holda torting.
+
+[recipe mashhurda]
+name = Moshxo'rda (mosh sho'rvasi)
+description = Mosh, guruch va sabzavotdan to'yimli sho'rva, bir qoshiq qatiq bilan tortiladi.
+step = Moshni yuving va ochila boshlaguncha suvda qaynating.
+step = Mol go'shtini kichik bo'laklarga kesing, piyoz, sabzi va kartoshkani kubik qiling.
+step = Go'sht va piyozni yog'da qovuring, so'ng sabzi va tomat pastasini qo'shib qovuring.
+step = Qovurilgan aralashma, kartoshka va guruchni moshga qo'shing. Guruch yumshaguncha qaynating.
+step = Tuz va murch seping va sho'rvani qatiq va to'g'ralgan kashnich bilan torting.
+
+[recipe chalop]
+name = Chalop (sovuq qatiqli sho'rva)
+description = Issiq yoz kunlari uchun qatiq, bodring va ko'katlardan tetiklantiruvchi sovuq sho'rva.
+step = Qatiqni sovuq suv va tuz bilan bir xil bo'lguncha aralashtiring.
+step = Bodring va rediskani mayda kubik qiling.
+step = Shivit, kashnich va ko'k piyozni to'g'rang.
+step = Hammasini qatiqqa aralashtiring va sovuq holda, kun issiq bo'lsa muz bilan torting.
+
+[recipe tuxum-barak]
+name = Tuxum barak
+description = Ziravorli tuxum solingan va suvda qaynatilgan yupqa xamir cho'ntakchalari — Xorazmning mashhur taomi.
+step = Un, suv va tuzdan qattiq xamir qoring va dam oldiring.
+step = Tuxumni sut, tuz va to'g'ralgan ko'k piyoz bilan ko'pirtiring.
+step = Xamirni yupqa yoyib, uzun tasmalarga kesing. Har bir tasmani ikkiga buklab, yonlarini yopishtirib cho'ntakchalar yasang.
+step = Har bir cho'ntakchaga qoshiqda tuxum aralashmasi quyib, ustini chimdib yoping.
+step = Baraklarni tuzli suvda suv yuziga chiqquncha qaynating.
+step = Bir bo'lak sariyog' yoki bir qoshiq qatiq bilan torting.
+
+[recipe kuk-somsa]
+name = Ko'k somsa
+description = Ismaloq, ko'k piyoz va yangi ko'katlar solingan bahorgi somsalar.
+step = Un, suv va tuzdan yumshoq xamir qoring va dam oldiring.
+step = Ismaloq, ko'k piyoz, shivit va kashnichni to'g'rab, tuz, murch va eritilgan sariyog' bilan aralashtiring.
+step = Xamirni yupqa doiralar qilib yoying.
+step = Har bir doiraga bir hovuch ko'kat qo'yib, yarim oy shaklida buklang. Chetlarini chimdib yopishtiring.
+step = Sariyog' surtib, oltin rangga kirguncha pishiring.
+
+[recipe qovoq-somsa]
+name = Qovoq somsa
+description = Oshqovoq, piyoz va zirali shirin-sho'r kuzgi somsalar.
+step = Un, suv va tuzdan silliq xamir qoring va dam oldiring.
+step = Oshqovoqni arching va juda mayda kubik qiling. Piyozni to'g'rang.
+step = Oshqovoqni piyoz, zira, shakar, tuz, murch va bir necha bo'lak sariyog' bilan aralashtiring.
+step = Xamirni yupqa yoyib, doiralar kesing. Har biriga qiyma solib, uchburchak qilib buklang.
+step = 200°C da oltin-jigarrang bo'lguncha pishiring.
+
+[recipe qozon-kabob]
+name = Qozon kabob (qovurilgan kartoshkali qo'y go'shti)
+description = Og'ir qozonda qovurilib dimlangan qo'y go'shti, oltin rang qovurilgan kartoshka bilan.
+step = Qo'y go'shtini yirik bo'laklarga, kartoshkani to'rtga bo'lib kesing.
+step = Og'ir qozonda yog'ni qizdiring va go'shtni baland olovda har tomonini qizartiring.
+step = Tuz, murch va zira seping, yopib past olovda pishiring.
+step = Kartoshkani tovada qaynoq yog'da oltin rangga kirguncha qovuring.
+step = Kartoshka va piyoz halqalarini go'shtga qo'shing, yopib hammasini birga pishiring.
+step = Shivit sepib torting.
+
+[recipe shashlik]
+name = Shashlik (qo'y go'shtidan)
+description = Xom piyozli marinadlangan qo'y go'shti shashligi. Mangal o'rniga duxovka grilida tayyorlanadi.
+step = Qo'y go'shtini 3 sm li kubiklarga kesing. Piyozni halqa qilib to'g'rang.
+step = Go'shtni piyozning yarmi, sirka, zira, tuz va murch bilan aralashtirib, marinadlanishga qoldiring.
+step = Go'shtni sixlarga tering.
+step = Sixlarni duxovka grili ostida har bir necha daqiqada ag'darib pishiring.
+step = Qolgan xom piyoz halqalari va yangi non bilan torting.
+
+[recipe shirguruch]
+name = Shirguruch (sutli guruch bo'tqasi)
+description = Ustiga bir bo'lak sariyog' qo'yilgan sutda pishgan qaymoqdek guruch — an'anaviy o'zbek nonushtasi.
+step = Guruchni suvi tiniq bo'lguncha yuving.
+step = Guruchni suvda, suv deyarli tugaguncha qaynating.
+step = Sut, tuz va shakar qo'shib, past olovda tez-tez aralashtirib, quyuq va qaymoqdek bo'lguncha qaynating.
+step = Ustiga bir bo'lak sariyog' qo'yib, issiq holda torting.
+
+[recipe katlama]
+name = Qatlama (qatlamli non)
+description = Ko'plab yupqa sariyog'li qatlamlardan qarsildoq, varaqlanuvchi qovurilgan non. Choy bilan ayni muddao.
+step = Un, iliq suv va tuzdan yumshoq xamir qoring va dam oldiring.
+step = Xamirni juda yupqa yoying, yumshoq sariyog' surting va zich rulet qilib o'rang.
+step = Ruletni spiral qilib buring, bosib yassilang va dumaloq non qilib yoying.
+step = Qatlamani tovada qaynoq yog'da ikki tomonini oltin rang va qarsildoq bo'lguncha qovuring.
+step = Bo'laklarga kesib, choy bilan issiq holda torting.
+
+[recipe chak-chak]
+name = Chak-chak (asalli xamir bo'lakchalari)
+description = Issiq asal bilan yopishtirilgan qovurilgan xamirning kichik qarsildoq bo'lakchalari. Bayram deserti.
+step = Tuxumlarni kosaga chaqing va bir chimdim tuz bilan ko'pirtiring.
+step = Un qo'shib, qattiq xamir qoring. Dam oldiring.
+step = Xamirni yupqa yoyib, ingichka tasmalarga, so'ng kichik bo'laklarga kesing.
+step = Kichik xamir bo'laklarini qaynoq yog'da och oltin rangga kirguncha qovuring. Qog'ozga oling.
+step = Asalni shakar bilan qaynab chiqquncha isiting.
+step = Asalni qovurilgan bo'laklarga quying, sekin aralashtiring va tepacha shaklini bering. Qotishiga qo'ying.
+
+[recipe holvaitar]
+name = Holvaytar (un holvasi)
+description = Faqat sariyog', un, shakar va suvdan tayyorlanadigan iliq, shirin un holvasi.
+step = Tovada sariyog'ni eriting va unni past olovda doim aralashtirib, oltin rangga kirguncha qovuring.
+step = Qozonchada suvni shakar bilan qaynating.
+step = Kesak bo'lmasligi uchun tez aralashtirib, shirin suvni unga sekin quying.
+step = Aralashtirib, quyuqlashguncha pishiring.
+step = To'g'ralgan yong'oq bilan iliq holda torting.
+
+[recipe uzbek-non]
+name = O'zbek noni
+description = O'rtasi yupqa naqshli, cheti yumshoq va qalin dumaloq o'zbek noni, uy duxovkasida pishiriladi.
+step = Iliq suv, xamirturush va shakarni aralashtiring va ko'piklanguncha kuting.
+step = Un va tuz qo'shib, silliq xamir qoring.
+step = Yopib, xamirni iliq joyda oshiring.
+step = Xamirni zuvalalarga bo'lib, har birini dumaloq non qilib yoying. O'rtasini barmoqlaringiz bilan bosing.
+step = O'rtasini vilka bilan teshing, suv surting va kunjut seping.
+step = 230°C da oltin rangga kirguncha pishiring.
+
+[recipe nohat-shorak]
+name = No'xat sho'rak
+description = Sirkali piyozli iliq tuzlangan no'xat — mashhur ko'cha tamaddisi.
+step = No'xatni yuving va bir chimdim zira bilan tuzli suvda qaynating.
+step = Piyozni yupqa halqa qilib to'g'rang va ustiga sirka quying.
+step = No'xatni suzib, piyoz, tuz, murch va to'g'ralgan achchiq qalampir bilan aralashtiring.
+step = Qora murch sepib, tamaddi sifatida iliq holda torting.
+
+[recipe khanum]
+name = Xonim (bug'da pishgan kartoshkali rulet)
+description = Kartoshka va piyoz solingan katta xamir spirali, mantiqasqonda pishiriladi.
+step = Un, suv va tuzdan qattiq xamir qoring va dam oldiring.
+step = Kartoshkani qirg'ichdan o'tkazing va piyozni to'g'rang. Tuz, murch, zira va eritilgan sariyog' bilan aralashtiring.
+step = Xamirni yupqa qilib yoying va ustiga qiymani yoying.
+step = Xamirni rulet qilib o'rang va chetlarini chimdib yopishtiring.
+step = O'ralgan ruletni yog'langan mantiqasqon qavatlarida to'liq pishguncha bug'da pishiring.
+step = Bo'laklarga kesib, smetana bilan torting.
+
+[recipe bulgor-dolma]
+name = Bulg'or do'lmasi (to'ldirilgan qalampir)
+description = Qiyma va guruch bilan to'ldirilib, tomat sousida sekin dimlangan bulg'or qalampiri.
+step = Guruchni yuving. Qalampirlarning tepasini kesib, urug'ini oling.
+step = Sabzini qirg'ichdan o'tkazing va piyozni to'g'rang. Qiymani guruch, piyoz va sabzining yarmi, tuz va murch bilan aralashtiring.
+step = Qalampirlarni go'sht va guruch aralashmasi bilan zich to'ldiring.
+step = Qozonda qolgan piyoz va sabzini tomat pastasi bilan qovuring.
+step = Qalampirlarni qozonga tik qo'ying, yarmini yopadigan suv quyib, qopqoq ostida sekin qaynating.
+step = Smetana va shivit bilan torting.
+
+[recipe gumma]
+name = G'umma (qovurilgan go'shtli pirojki)
+description = Go'sht va piyozli yumshoq xamirturushli pirojkilar, oltin rangga kirguncha ko'p yog'da qovuriladi.
+step = Iliq suvni xamirturush va shakar bilan aralashtiring, un va tuz qo'shib, yumshoq xamir qoring.
+step = Xamirni yopib, oshishiga qo'ying.
+step = Qiymani to'g'ralgan piyoz, zira, tuz va murch bilan qovuring.
+step = Xamirni zuvalalarga bo'lib, har birini kichik doira qilib yoying.
+step = Har bir doiraga qiyma qo'yib, buklang va chetlarini chimdib yopishtiring.
+step = Pirojkilarni qaynoq yog'da bir marta ag'darib, oltin rangga kirguncha qovuring.
+
+[recipe kok-choy]
+name = Ko'k choy
+description = Choynakda damlanib, uch marta "qaytarilgan" ko'k choy, piyolaga yarim quyib tortiladi.
+step = Choynakda suvni qaynating.
+step = Damlash choynagini ozgina issiq suv bilan isiting va ko'k choy soling.
+step = Issiq suv quying, choynakni qopqog'i bilan yopib, damlanishiga qo'ying.
+step = Bir piyola choy quyib, uni uch marta choynakka qaytaring (bu qaytarish deyiladi).
+step = Har bir piyolaga choyni faqat yarmigacha quying va ikki qo'llab uzating.

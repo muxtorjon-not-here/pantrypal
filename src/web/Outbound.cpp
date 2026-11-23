@@ -130,6 +130,7 @@ std::string checkGoogleAnswer(const std::string& json, const std::string& client
     who.googleId = jsonField(json, "sub");
     who.email = toLower(jsonField(json, "email"));
     who.name = jsonField(json, "name");
+    who.nonce = jsonField(json, "nonce");
     if (who.googleId.empty() || who.email.empty()) return "Google sign-in failed.";
     return "";
 }

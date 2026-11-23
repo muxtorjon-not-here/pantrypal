@@ -30,6 +30,7 @@ struct GoogleIdentity {
     std::string googleId; // "sub": Google's permanent id for this person
     std::string email;
     std::string name;
+    std::string nonce;    // the random value we put into the sign-in request (redirect sign-in only)
 };
 // True if 'token' only has the characters a Google ID token (a JWT) can have.
 bool looksLikeGoogleToken(const std::string& token);

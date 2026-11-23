@@ -536,6 +536,249 @@ const PHRASES = [
   ["Server error. Please try again", "Ошибка сервера. Попробуйте ещё раз", "Server xatosi. Qayta urinib ko'ring"],
   ["Upload failed: no connection to the server", "Загрузка не удалась: нет связи с сервером", "Yuklab bo'lmadi: server bilan aloqa yo'q"],
   ["Thanks", "Спасибо", "Rahmat"],
+  // ---- community
+  ["Community", "Сообщество", "Hamjamiyat"],
+  ["Community recipes", "Рецепты сообщества", "Hamjamiyat retseptlari"],
+  ["Recipes shared by PantryPal cooks. Like, review and comment to help the best ones rise", "Рецепты, которыми поделились повара PantryPal. Ставьте лайки, оценки и комментарии, чтобы лучшие поднимались выше", "PantryPal oshpazlari ulashgan retseptlar. Eng yaxshilari yuqoriga chiqishi uchun layk bosing, baholang va izoh qoldiring"],
+  ["Sign up to share a recipe", "Зарегистрируйтесь, чтобы поделиться рецептом", "Retsept ulashish uchun ro'yxatdan o'ting"],
+  ["Share a recipe", "Поделиться рецептом", "Retsept ulashish"],
+  ["For you", "Для вас", "Siz uchun"],
+  ["Newest", "Новые", "Eng yangi"],
+  ["Most discussed", "Обсуждаемые", "Ko'p muhokama qilingan"],
+  ["For you: well-liked recipes first, new recipes get a boost for about two weeks, and recipes you can already cook from your pantry move up", "Для вас: сначала рецепты, которые нравятся людям; новые рецепты поднимаются выше примерно две недели, а рецепты, которые вы уже можете приготовить из своих продуктов, — ещё выше", "Siz uchun: avval ko'pchilikka yoqqan retseptlar; yangi retseptlar taxminan ikki hafta yuqoriroq turadi, mahsulotlaringiz bilan hozir pishira oladigan retseptlar esa yanada yuqoriga chiqadi"],
+  ["Top rated: likes, dislikes and star reviews together, counted so that 40 likes out of 45 beats 1 like out of 1", "Лучшие: лайки, дизлайки и оценки вместе, посчитанные так, что 40 лайков из 45 выше, чем 1 лайк из 1", "Eng yuqori baholangan: layk, dizlayk va yulduzli baholar birga, 45 tadan 40 layk 1 tadan 1 laykdan yuqori turadigan qilib hisoblanadi"],
+  ["Newest: the most recently shared recipes first", "Новые: сначала недавно опубликованные рецепты", "Eng yangi: avval yaqinda ulashilgan retseptlar"],
+  ["Most discussed: recipes with the most comments first", "Обсуждаемые: сначала рецепты с наибольшим числом комментариев", "Ko'p muhokama qilingan: avval eng ko'p izohli retseptlar"],
+  ["No community recipes yet", "Рецептов сообщества пока нет", "Hozircha hamjamiyat retseptlari yo'q"],
+  ["Be the first to share one! Your recipe appears here for everyone", "Станьте первым! Ваш рецепт появится здесь для всех", "Birinchi bo'lib ulashing! Retseptingiz bu yerda hamma uchun paydo bo'ladi"],
+  ["Order", "Порядок", "Tartib"],
+  ["Search community recipes", "Поиск по рецептам сообщества", "Hamjamiyat retseptlarini qidirish"],
+  ["Likes and comments", "Лайки и комментарии", "Layklar va izohlar"],
+  ["Log in to like, review and comment", "войдите, чтобы ставить лайки, оценки и комментарии", "layk bosish, baholash va izoh yozish uchun kiring"],
+  ["No comments yet. Be the first", "Комментариев пока нет. Будьте первым", "Hozircha izoh yo'q. Birinchi bo'ling"],
+  ["Like", "Нравится", "Yoqdi"],
+  ["Dislike", "Не нравится", "Yoqmadi"],
+  ["Likes", "Лайки", "Layklar"],
+  ["Comments", "Комментарии", "Izohlar"],
+  ["This is your recipe", "Это ваш рецепт", "Bu sizning retseptingiz"],
+  ["Write a comment or review", "Напишите комментарий или отзыв", "Izoh yoki fikr yozing"],
+  ["How did it turn out? Any tips", "Как получилось? Есть советы", "Qanday chiqdi? Maslahatlaringiz bormi"],
+  ["just now", "только что", "hozirgina"],
+  ["{0} min ago", "{0} мин назад", "{0} daqiqa oldin"],
+  ["{0} h ago", "{0} ч назад", "{0} soat oldin"],
+  ["{0} d ago", "{0} дн. назад", "{0} kun oldin"],
+  ["Stars (optional)", "Звёзды (необязательно)", "Yulduzlar (ixtiyoriy)"],
+  ["Post", "Отправить", "Yuborish"],
+  ["Thanks for your comment", "Спасибо за комментарий", "Izohingiz uchun rahmat"],
+  ["Delete this comment", "Удалить этот комментарий", "Bu izohni o'chirasizmi"],
+  ["Delete comment", "Удалить комментарий", "Izohni o'chirish"],
+  ["Please write a comment first", "Сначала напишите комментарий", "Avval izoh yozing"],
+  ["Comment deleted", "Комментарий удалён", "Izoh o'chirildi"],
+  ["Please wait a few seconds before writing again", "Подождите несколько секунд, прежде чем писать снова", "Qayta yozishdan oldin bir necha soniya kuting"],
+  ["You cannot vote for your own recipe", "Нельзя голосовать за свой рецепт", "O'z retseptingizga ovoz bera olmaysiz"],
+  ["You cannot review your own recipe", "Нельзя оценивать свой рецепт", "O'z retseptingizni baholay olmaysiz"],
+  ["1 star", "1 звезда", "1 yulduz"],
+  ["{0} stars", "{0} звезды", "{0} yulduz"],
+  ["Add to favorites", "Добавить в избранное", "Sevimlilarga qo'shish"],
+  ["Remove from favorites", "Убрать из избранного", "Sevimlilardan olib tashlash"],
+  // ---- Google
+  ["Continue with Google", "Продолжить с Google", "Google orqali davom etish"],
+  ["Google sign-in did not work", "Вход через Google не удался", "Google orqali kirish amalga oshmadi"],
+  ["Please try again, or log in with your username and password", "Попробуйте ещё раз или войдите по имени пользователя и паролю", "Qaytadan urinib ko'ring yoki foydalanuvchi nomi va parol bilan kiring"],
+  // ---- numbers inside texts
+  ["You have {0} of {1} ingredients", "У вас есть {0} из {1} продуктов", "Sizda {1} ta mahsulotdan {0} tasi bor"],
+  ["{0} missing", "не хватает: {0}", "{0} ta yetishmaydi"],
+  ["Add {0} missing item(s)", "Добавить недостающее ({0})", "Yetishmayotganlarni qo'shish ({0})"],
+  ["Start {0} timer", "Таймер на {0}", "{0} taymerni boshlash"],
+  ["Timer started: {0}", "Таймер запущен: {0}", "Taymer ishga tushdi: {0}"],
+  ["Step {0} of {1}", "Шаг {0} из {1}", "{1} qadamdan {0}-qadam"],
+  ["s", "с", "s"],
+  ["meals cooked ({0} this week)", "блюд приготовлено ({0} на этой неделе)", "taom pishirildi (bu hafta {0} ta)"],
+  ["so'm saved vs. delivery (est.)", "сум сэкономлено по сравнению с доставкой (оценка)", "so'm yetkazib berishga nisbatan tejaldi (taxminan)"],
+  ["{0} different recipes tried. Savings assume about {1} so'm difference between a delivery meal and a home-cooked portion", "Попробовано разных рецептов: {0}. Экономия считается из разницы около {1} сум между доставкой и домашней порцией", "{0} xil retsept sinab ko'rildi. Tejash yetkazib beriladigan taom va uy taomi orasidagi taxminan {1} so'm farq bilan hisoblanadi"],
+  // ---- recipe meta
+  ["stove", "плита", "plita"],
+  ["oven", "духовка", "duxovka"],
+  ["microwave", "микроволновка", "mikroto'lqinli pech"],
+  ["kettle", "чайник", "choynak"],
+  ["International", "Интернациональная", "Xalqaro"],
+  ["Uzbek", "Узбекская", "O'zbek"],
+  ["Asian", "Азиатская", "Osiyo"],
+  ["Italian", "Итальянская", "Italyan"],
+  ["American", "Американская", "Amerika"],
+  ["Indian", "Индийская", "Hind"],
+  ["Mexican", "Мексиканская", "Meksika"],
+  ["Russian", "Русская", "Rus"],
+  ["Turkish", "Турецкая", "Turk"],
+  ["Mediterranean", "Средиземноморская", "O'rta yer dengizi"],
+  ["Middle Eastern", "Ближневосточная", "Yaqin Sharq"],
+  ["Belarusian", "Белорусская", "Belarus"],
+  ["Homemade", "Домашняя", "Uy taomi"],
+  // ---- favorites, account, new recipe
+  ["Recipes you saved. They stay here between sessions (saved in", "Сохранённые рецепты. Они остаются здесь между входами (хранятся в", "Saqlangan retseptlar. Ular kirishlar orasida shu yerda qoladi (saqlanadigan joy:"],
+  ["We sent a link to this address. Open it to confirm the address (check the spam folder too)", "Мы отправили ссылку на этот адрес. Откройте её, чтобы подтвердить адрес (проверьте и папку «Спам»)", "Bu manzilga havola yubordik. Manzilni tasdiqlash uchun uni oching (spam papkasini ham tekshiring)"],
+  ["Your recipe is checked by the C++ program and shared with everyone. It then appears in matching like every other recipe", "Ваш рецепт проверяет программа на C++, и он становится доступен всем. Затем он участвует в подборе, как и любой другой рецепт", "Retseptingizni C++ dasturi tekshiradi va hamma bilan ulashadi. Keyin u boshqa retseptlar kabi tanlovda qatnashadi"],
+  ["Use names from the ingredient list (autocomplete helps). Tick “optional” for nice-to-have items", "Используйте названия из списка продуктов (помогут подсказки). Отметьте «необязательно» для продуктов, без которых можно обойтись", "Mahsulotlar ro'yxatidagi nomlardan foydalaning (avtoto'ldirish yordam beradi). Bo'lmasa ham bo'ladigan mahsulotlarga «ixtiyoriy» belgisini qo'ying"],
+  ["Keep each step short. Add a timer for steps that need waiting: 5 = 5 minutes, 45s = 45 seconds, 1:30 = 1 min 30 s. The timer must match the step text", "Пишите шаги коротко. Добавьте таймер для шагов с ожиданием: 5 = 5 минут, 45s = 45 секунд, 1:30 = 1 мин 30 с. Таймер должен совпадать с текстом шага", "Har bir qadamni qisqa yozing. Kutish kerak bo'lgan qadamlarga taymer qo'shing: 5 = 5 daqiqa, 45s = 45 soniya, 1:30 = 1 daqiqa 30 soniya. Taymer qadam matniga mos bo'lishi kerak"],
+  ["Save recipe", "Сохранить рецепт", "Retseptni saqlash"],
+  ["e.g. Grandma's Potato Soup", "например, Бабушкин картофельный суп", "masalan, Buvijonning kartoshka sho'rvasi"],
+  ["Uzbek, Italian, Homemade", "Узбекская, Итальянская, Домашняя", "O'zbek, Italyan, Uy taomi"],
+  ["breakfast, quick, cheap", "завтрак, быстро, дёшево", "nonushta, tez, arzon"],
+  // ---- about page
+  ["A Computer Programming (4-CPR-10-386) group project by Team Byte Bites, Central Asian University, Fall 2026", "Групповой проект по курсу Computer Programming (4-CPR-10-386) команды Byte Bites, Central Asian University, осень 2026", "Byte Bites jamoasining Computer Programming (4-CPR-10-386) fanidan guruh loyihasi, Central Asian University, 2026-yil kuzi"],
+  ["Recipes start from a dish, but students start from a half-empty fridge. Ingredients go unused, money goes to delivery, and first-time cooks get lost in long blog posts. PantryPal starts from what you", "Рецепты начинаются с блюда, а студенты — с полупустого холодильника. Продукты пропадают, деньги уходят на доставку, а новички теряются в длинных блогах. PantryPal начинает с того, что у вас", "Retseptlar taomdan boshlanadi, talabalar esa yarim bo'sh muzlatgichdan. Mahsulotlar ishlatilmay qoladi, pul yetkazib berishga ketadi, yangi oshpazlar esa uzun bloglarda adashib qoladi. PantryPal sizda"],
+  ["have", "есть", "bor narsadan boshlanadi"],
+  ["Lead Programmer", "Ведущий программист", "Bosh dasturchi"],
+  ["Smart Matcher, main menu, C++ core and web server", "Умный подбор, главное меню, ядро на C++ и веб-сервер", "Aqlli tanlov, bosh menyu, C++ yadrosi va veb-server"],
+  ["Data and Testing", "Данные и тестирование", "Ma'lumotlar va testlash"],
+  ["Recipe and ingredient files, save/load, automated tests", "Файлы рецептов и продуктов, сохранение/загрузка, автотесты", "Retsept va mahsulot fayllari, saqlash/yuklash, avtomatik testlar"],
+  ["Interface and Documentation", "Интерфейс и документация", "Interfeys va hujjatlar"],
+  ["Web interface, README and report", "Веб-интерфейс, README и отчёт", "Veb-interfeys, README va hisobot"],
+  ["Browser interface", "Интерфейс в браузере", "Brauzer interfeysi"],
+  ["HTML, CSS and JavaScript in", "HTML, CSS и JavaScript в папке", "HTML, CSS va JavaScript papkada:"],
+  ["It only displays data and sends what you click", "Он только показывает данные и отправляет ваши нажатия", "U faqat ma'lumotlarni ko'rsatadi va bosganlaringizni yuboradi"],
+  ["C++17 program", "Программа на C++17", "C++17 dasturi"],
+  ["Our own HTTP server", "Наш собственный HTTP-сервер", "O'zimizning HTTP serverimiz"],
+  ["calls the C++ core", "вызывает ядро на C++", "C++ yadrosini chaqiradi"],
+  ["matcher, typo fixer, filters, shopping list, history. A console version uses the same core", "подбор, исправление опечаток, фильтры, список покупок, история. Консольная версия использует то же ядро", "tanlov, xatolarni tuzatish, filtrlar, xarid ro'yxati, tarix. Konsol versiyasi ham shu yadrodan foydalanadi"],
+  ["Text files", "Текстовые файлы", "Matn fayllari"],
+  ["holds 78 recipes, 83 ingredients and your pantry, favorites, shopping list, history and settings", "хранит 78 рецептов, 83 продукта и ваши продукты, избранное, список покупок, историю и настройки", "78 ta retsept, 83 ta mahsulot hamda mahsulotlaringiz, sevimlilar, xarid ro'yxati, tarix va sozlamalarni saqlaydi"],
+  ["Main menu and validation", "Главное меню и проверка ввода", "Bosh menyu va kiritishni tekshirish"],
+  ["Loops, switch, functions, input checks (re-ask until valid)", "Циклы, switch, функции, проверка ввода (переспрашиваем, пока не будет верно)", "Sikllar, switch, funksiyalar, kiritishni tekshirish (to'g'ri bo'lguncha qayta so'raladi)"],
+  ["Ingredient Picker", "Выбор продуктов", "Mahsulot tanlagich"],
+  ["Strings, vectors, loops, edit distance (2-D dynamic programming) for typos", "Строки, векторы, циклы, расстояние редактирования (двумерное динамическое программирование) для опечаток", "Satrlar, vektorlar, sikllar, xatolar uchun tahrir masofasi (2 o'lchovli dinamik dasturlash)"],
+  ["Smart Matcher", "Умный подбор", "Aqlli tanlov"],
+  ["Structures, nested loops, sorting with a comparison function", "Структуры, вложенные циклы, сортировка с функцией сравнения", "Strukturalar, ichma-ich sikllar, taqqoslash funksiyasi bilan saralash"],
+  ["Step-by-step cooking", "Пошаговое приготовление", "Bosqichma-bosqich pishirish"],
+  ["Arrays (vectors) of structures, strings", "Массивы (векторы) структур, строки", "Strukturalar massivlari (vektorlar), satrlar"],
+  ["Save and load data", "Сохранение и загрузка данных", "Ma'lumotlarni saqlash va yuklash"],
+  ["File handling with", "Работа с файлами через", "Fayllar bilan ishlash:"],
+  ["parsing, error reporting", "разбор, сообщения об ошибках", "tahlil qilish, xatolar haqida xabar berish"],
+  ["Conditionals, vectors, functions, enums", "Условия, векторы, функции, перечисления", "Shartlar, vektorlar, funksiyalar, enumlar"],
+  ["Website", "Веб-сайт", "Veb-sayt"],
+  ["Classes, sockets, threads with a mutex, maps, JSON output", "Классы, сокеты, потоки с мьютексом, словари (map), вывод JSON", "Klasslar, soketlar, mutexli oqimlar, map lar, JSON chiqishi"],
+  ["Step videos", "Видео шагов", "Qadam videolari"],
+  ["Structures, vectors, string searching, sorting (picks the clip for each step from its words)", "Структуры, векторы, поиск в строках, сортировка (выбирает клип для каждого шага по его словам)", "Strukturalar, vektorlar, satrda qidirish, saralash (har bir qadam uchun klipni so'zlariga qarab tanlaydi)"],
+  ["Accounts and security", "Аккаунты и безопасность", "Hisoblar va xavfsizlik"],
+  ["Password hashing (salted PBKDF2-SHA256, written from scratch), HMAC-signed email links, sessions", "Хеширование паролей (PBKDF2-SHA256 с солью, написано с нуля), ссылки в письмах с подписью HMAC, сессии", "Parollarni xeshlash (tuzli PBKDF2-SHA256, noldan yozilgan), HMAC imzoli email havolalari, sessiyalar"],
+  ["Emails and Google sign-in", "Письма и вход через Google", "Emaillar va Google orqali kirish"],
+  ["Running another program (curl), temporary files, a queue with a background thread", "Запуск другой программы (curl), временные файлы, очередь с фоновым потоком", "Boshqa dasturni ishga tushirish (curl), vaqtinchalik fayllar, fon oqimli navbat"],
+  ["Community and ranking", "Сообщество и рейтинг", "Hamjamiyat va reyting"],
+  ["Structures, maps, sorting with a comparison function, math (Wilson score, exponential decay)", "Структуры, словари (map), сортировка с функцией сравнения, математика (оценка Уилсона, экспоненциальное затухание)", "Strukturalar, map lar, taqqoslash funksiyasi bilan saralash, matematika (Wilson bahosi, eksponensial so'nish)"],
+  ["Three languages", "Три языка", "Uch til"],
+  ["Text files read into maps, word-by-word replacement", "Текстовые файлы читаются в словари (map), замена по словам", "Matn fayllari map larga o'qiladi, so'zma-so'z almashtirish"],
+  ["Testing", "Тестирование", "Testlash"],
+  ["Macros, functions, assertions ({0} automatic checks)", "Макросы, функции, проверки ({0} автоматических проверок)", "Makroslar, funksiyalar, tekshiruvlar ({0} ta avtomatik tekshiruv)"],
+  ["Cooking videos", "Видео приготовления", "Pishirish videolari"],
+  ["real stock footage from", "настоящие стоковые видео с", "haqiqiy stok videolar:"],
+  ["(Mixkit Stock Video licenses, educational use) and", "(лицензии Mixkit Stock Video, учебное использование) и", "(Mixkit Stock Video litsenziyalari, o'quv maqsadida) va"],
+  ["Pexels License). The C++ program only shows a clip when its equipment matches the recipe, so a microwave recipe never shows a frying pan", "лицензия Pexels). Программа на C++ показывает клип, только если посуда совпадает с рецептом, поэтому в рецепте для микроволновки никогда не будет сковороды", "Pexels litsenziyasi). C++ dasturi klipni faqat jihozi retseptga mos kelganda ko'rsatadi, shuning uchun mikroto'lqinli pech retseptida hech qachon tova ko'rinmaydi"],
+  ["Dish photos", "Фото блюд", "Taom suratlari"],
+  ["from", "с", "manba:"],
+  ["under the licenses below. Photos show a typical version of each dish", "по лицензиям ниже. На фото — типичный вариант каждого блюда", "quyidagi litsenziyalar asosida. Suratlarda har bir taomning odatiy ko'rinishi"],
+  // ---- owner panel
+  ["Owner panel", "Панель владельца", "Egasi paneli"],
+  ["Cloud backup is OFF. On free hosting every account and pantry is lost when the server restarts. Set PANTRYPAL_SYNC_REPO (see README)", "Облачная копия ВЫКЛЮЧЕНА. На бесплатном хостинге все аккаунты и продукты теряются при перезапуске сервера. Задайте PANTRYPAL_SYNC_REPO (см. README)", "Bulutli zaxira O'CHIQ. Bepul hostingda server qayta ishga tushganda barcha hisoblar va mahsulotlar yo'qoladi. PANTRYPAL_SYNC_REPO ni sozlang (README ga qarang)"],
+  ["Email is not set up (BREVO_API_KEY and MAIL_FROM are empty): emails are only written to outbox.txt", "Почта не настроена (BREVO_API_KEY и MAIL_FROM пусты): письма только записываются в outbox.txt", "Email sozlanmagan (BREVO_API_KEY va MAIL_FROM bo'sh): xatlar faqat outbox.txt ga yoziladi"],
+  ["accounts · {0} new this week", "аккаунтов · {0} новых за неделю", "hisob · bu hafta {0} ta yangi"],
+  ["recipes · {0} from users, {1} edited", "рецептов · {0} от пользователей, {1} изменено", "retsept · {0} tasi foydalanuvchilardan, {1} tasi tahrirlangan"],
+  ["meals cooked · {0} ratings", "блюд приготовлено · {0} оценок", "taom pishirildi · {0} ta baho"],
+  ["{0} moderator(s) · {1} blocked account(s) · {2} active login(s)", "модераторов: {0} · заблокировано: {1} · активных входов: {2}", "moderatorlar: {0} · bloklangan: {1} · faol kirishlar: {2}"],
+  ["{0} account. Click a name to see that person's pantry, favorites and history", "Аккаунтов: {0}. Нажмите на имя, чтобы увидеть продукты, избранное и историю человека", "Hisoblar: {0}. Odamning mahsulotlari, sevimlilari va tarixini ko'rish uchun ismini bosing"],
+  ["{0} accounts. Click a name to see that person's pantry, favorites and history", "Аккаунтов: {0}. Нажмите на имя, чтобы увидеть продукты, избранное и историю человека", "Hisoblar: {0}. Odamning mahsulotlari, sevimlilari va tarixini ko'rish uchun ismini bosing"],
+  ["edit recipes", "изменять рецепты", "retseptlarni tahrirlash"],
+  ["edit media", "изменять медиа", "mediani tahrirlash"],
+  ["moderate recipes", "модерировать рецепты", "retseptlarni moderatsiya qilish"],
+  ["view users", "видеть пользователей", "foydalanuvchilarni ko'rish"],
+  ["ban users", "блокировать пользователей", "foydalanuvchilarni bloklash"],
+  ["announce", "объявления", "e'lonlar"],
+  ["send email", "рассылка писем", "email yuborish"],
+  ["no ratings", "нет оценок", "baho yo'q"],
+  ["Edit a recipe to change its text, steps, timers and YouTube link, or to upload a dish photo and step videos", "Откройте рецепт, чтобы изменить текст, шаги, таймеры и ссылку на YouTube или загрузить фото блюда и видео шагов", "Matn, qadamlar, taymerlar va YouTube havolasini o'zgartirish yoki taom surati va qadam videolarini yuklash uchun retseptni tahrirlang"],
+  ["Tick the rights every moderator gets. Only you can change roles, reset passwords, delete accounts and see the activity log", "Отметьте права, которые получает каждый модератор. Только вы можете менять роли, сбрасывать пароли, удалять аккаунты и видеть журнал действий", "Har bir moderator oladigan huquqlarni belgilang. Faqat siz rollarni o'zgartirish, parollarni tiklash, hisoblarni o'chirish va faoliyat jurnalini ko'rishingiz mumkin"],
+  ["Edit recipes (text, steps, timers, YouTube links)", "Изменять рецепты (текст, шаги, таймеры, ссылки YouTube)", "Retseptlarni tahrirlash (matn, qadamlar, taymerlar, YouTube havolalari)"],
+  ["Upload and remove photos and step videos", "Загружать и удалять фото и видео шагов", "Suratlar va qadam videolarini yuklash va o'chirish"],
+  ["Delete recipes added by users", "Удалять рецепты пользователей", "Foydalanuvchilar qo'shgan retseptlarni o'chirish"],
+  ["See the user list and activity", "Видеть список пользователей и действия", "Foydalanuvchilar ro'yxati va faoliyatini ko'rish"],
+  ["Block and unblock normal users", "Блокировать и разблокировать обычных пользователей", "Oddiy foydalanuvchilarni bloklash va blokdan chiqarish"],
+  ["Change the announcement banner", "Менять баннер с объявлением", "E'lon bannerini o'zgartirish"],
+  ["Send update emails to all users", "Отправлять письма с новостями всем пользователям", "Barcha foydalanuvchilarga yangiliklar emailini yuborish"],
+  ["To make someone a moderator, open", "Чтобы сделать кого-то модератором, откройте", "Kimnidir moderator qilish uchun oching:"],
+  ["and change their role", "и измените роль", "va rolini o'zgartiring"],
+  ["Shown at the top of every page for all logged-in users. Leave empty to hide it", "Показывается вверху каждой страницы всем вошедшим пользователям. Оставьте пустым, чтобы скрыть", "Tizimga kirgan barcha foydalanuvchilarga har sahifa tepasida ko'rsatiladi. Yashirish uchun bo'sh qoldiring"],
+  ["Turn this off to keep the site closed to new accounts. Existing users can still log in", "Выключите, чтобы закрыть сайт для новых аккаунтов. Существующие пользователи по-прежнему смогут войти", "Saytni yangi hisoblar uchun yopish uchun o'chiring. Mavjud foydalanuvchilar baribir kira oladi"],
+  ["e.g. New: plov recipe with step videos", "например, Новое: рецепт плова с видео шагов", "masalan, Yangi: qadam videolari bilan osh retsepti"],
+  ["Sign-ups, role changes, blocks, password resets, recipe edits and uploads are recorded here (newest first)", "Здесь записываются регистрации, смены ролей, блокировки, сбросы паролей, правки рецептов и загрузки (сначала новые)", "Ro'yxatdan o'tishlar, rol o'zgarishlari, bloklar, parol tiklashlar, retsept tahrirlari va yuklashlar shu yerda yoziladi (avval yangilari)"],
+  // ---- step animation captions (titles in data/techniques.txt)
+  ["Baking in the oven", "Выпекание в духовке", "Duxovkada pishirish"],
+  ["Beating eggs", "Взбиваем яйца", "Tuxumni ko'pirtirish"],
+  ["Blending a smoothie", "Взбиваем смузи", "Smuzi tayyorlash"],
+  ["Blending a soup smooth", "Пюрируем суп", "Sho'rvani blenderdan o'tkazish"],
+  ["Boiling dumplings", "Варим пельмени", "Chuchvara qaynatish"],
+  ["Boiling in a pot", "Варим в кастрюле", "Qozonda qaynatish"],
+  ["Boiling pasta", "Варим макароны", "Makaron qaynatish"],
+  ["Boiling water in a kettle", "Кипятим воду в чайнике", "Choynakda suv qaynatish"],
+  ["Building a sandwich", "Собираем сэндвич", "Sendvich yig'ish"],
+  ["Chopping an onion", "Режем лук", "Piyoz to'g'rash"],
+  ["Chopping carrots", "Режем морковь", "Sabzi to'g'rash"],
+  ["Chopping fresh herbs", "Режем свежую зелень", "Ko'kat to'g'rash"],
+  ["Chopping garlic", "Режем чеснок", "Sarimsoq to'g'rash"],
+  ["Chopping vegetables", "Режем овощи", "Sabzavot to'g'rash"],
+  ["Cooking an omelette", "Готовим омлет", "Omlet pishirish"],
+  ["Cooking noodles", "Варим лапшу", "Lapsha pishirish"],
+  ["Cracking eggs", "Разбиваем яйца", "Tuxum chaqish"],
+  ["Cutting eggplant", "Режем баклажан", "Baqlajon kesish"],
+  ["Cutting fruit", "Режем фрукты", "Meva kesish"],
+  ["Cutting meat", "Режем мясо", "Go'sht kesish"],
+  ["Cutting potatoes", "Режем картофель", "Kartoshka kesish"],
+  ["Cutting pumpkin", "Режем тыкву", "Oshqovoq kesish"],
+  ["Deep-frying in hot oil", "Жарим во фритюре", "Qaynoq yog'da qovurish"],
+  ["Filling and folding dough", "Начиняем и защипываем тесто", "Xamirga qiyma solib buklash"],
+  ["Flipping a pancake", "Переворачиваем блин", "Quymoqni ag'darish"],
+  ["Frying a burger patty", "Жарим котлету для бургера", "Burger kotletini qovurish"],
+  ["Frying an egg", "Жарим яйцо", "Tuxum qovurish"],
+  ["Frying bread in a pan", "Обжариваем хлеб на сковороде", "Tovada non qizartirish"],
+  ["Frying meat", "Жарим мясо", "Go'sht qovurish"],
+  ["Frying onion", "Жарим лук", "Piyoz qovurish"],
+  ["Frying potatoes", "Жарим картофель", "Kartoshka qovurish"],
+  ["Frying vegetables", "Жарим овощи", "Sabzavot qovurish"],
+  ["Grating", "Натираем на тёрке", "Qirg'ichdan o'tkazish"],
+  ["Grilling skewers in the oven", "Жарим шампуры в духовке", "Duxovkada sixlarni pishirish"],
+  ["Heating food in the microwave", "Греем в микроволновке", "Mikroto'lqinli pechda isitish"],
+  ["Heating oil in a pan", "Разогреваем масло на сковороде", "Tovada yog' qizdirish"],
+  ["Kneading dough", "Месим тесто", "Xamir qorish"],
+  ["Layering food in a pot", "Выкладываем слоями в казан", "Qozonga qavat-qavat terish"],
+  ["Making a yogurt bowl", "Готовим йогурт с добавками", "Qatiqli kosa tayyorlash"],
+  ["Mashing a banana with a fork", "Разминаем банан вилкой", "Bananni vilka bilan ezish"],
+  ["Mashing potatoes", "Делаем пюре", "Kartoshkani ezish"],
+  ["Mixing a salad", "Перемешиваем салат", "Salat aralashtirish"],
+  ["Mixing flour and egg", "Смешиваем муку и яйцо", "Un va tuxumni aralashtirish"],
+  ["Mixing meat with a marinade", "Смешиваем мясо с маринадом", "Go'shtni marinad bilan aralashtirish"],
+  ["Peeling with a knife", "Чистим ножом", "Pichoq bilan arching"],
+  ["Pouring batter into the pan", "Выливаем тесто на сковороду", "Xamirni tovaga quyish"],
+  ["Pouring hot water over noodles", "Заливаем лапшу кипятком", "Lapsha ustiga qaynoq suv quyish"],
+  ["Pouring tea into a cup", "Наливаем чай в пиалу", "Piyolaga choy quyish"],
+  ["Rinsing grains in water", "Промываем крупу", "Yormani suvda yuvish"],
+  ["Rolling out dough", "Раскатываем тесто", "Xamir yoyish"],
+  ["Seasoning", "Приправляем", "Ziravor sepish"],
+  ["Serving soup", "Подаём суп", "Sho'rva suzish"],
+  ["Simmering meatballs in sauce", "Тушим фрикадельки в соусе", "Teftelilarni sousda dimlash"],
+  ["Simmering on the stove", "Тушим на плите", "Plitada sekin qaynatish"],
+  ["Slicing a banana", "Режем банан", "Banan to'g'rash"],
+  ["Slicing a bell pepper", "Режем болгарский перец", "Bulg'or qalampirini to'g'rash"],
+  ["Slicing a tomato", "Режем помидор", "Pomidor to'g'rash"],
+  ["Slicing cabbage", "Шинкуем капусту", "Karam to'g'rash"],
+  ["Slicing mushrooms", "Режем грибы", "Qo'ziqorin to'g'rash"],
+  ["Slicing sausage", "Режем колбасу", "Kolbasa to'g'rash"],
+  ["Soaking in water", "Замачиваем в воде", "Suvda ivitish"],
+  ["Spreading butter on toast", "Намазываем масло на тост", "Tostga sariyog' surtish"],
+  ["Spreading on bread", "Намазываем на хлеб", "Nonga surtish"],
+  ["Sprinkling herbs on top", "Посыпаем зеленью", "Ustiga ko'kat sepish"],
+  ["Steaming in a steamer", "Готовим на пару", "Bug'da pishirish"],
+  ["Stir-frying on high heat", "Жарим на сильном огне, помешивая", "Baland olovda aralashtirib qovurish"],
+  ["Stirring a soup", "Помешиваем суп", "Sho'rvani aralashtirish"],
+  ["Stuffing peppers", "Фаршируем перцы", "Qalampirni to'ldirish"],
+  ["Threading meat on skewers", "Нанизываем мясо на шампуры", "Go'shtni sixga terish"],
 ];
 
 // Builds the look-up tables once: exact texts, and patterns for texts with {0}, {1}...
@@ -557,28 +800,35 @@ const I18N = (() => {
 })();
 
 // Splits "🧺 Pick ingredients." into ["🧺 ", "Pick ingredients", "."] so emoji and end punctuation are kept.
-function splitCore(text) {
-  const m = /^([^\p{L}]*)([\s\S]*?)([^\p{L}]*)$/u.exec(text);
+function splitCore(text, keepNumbers = false) {
+  const m = keepNumbers ? /^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u.exec(text) : /^([^\p{L}]*)([\s\S]*?)([^\p{L}]*)$/u.exec(text);
   return m ? [m[1], m[2], m[3]] : ["", text, ""];
 }
 
 // Returns the translation of one piece of interface text, or null if we do not know it.
 function translateText(text) {
   if (LANG === "en" || !text || !/\p{L}/u.test(text)) return null;
-  const [before, core, after] = splitCore(text);
-  const key = core.replace(/\s+/g, " ");
-  let result = I18N.exact.get(key);
-  if (result === undefined && /\d/.test(key)) {
-    for (const p of I18N.patterns) {
-      const m = p.re.exec(key);
-      if (!m) continue;
-      const values = {};
-      p.order.forEach((index, i) => { values[index] = m[i + 1]; });
-      result = p.out.replace(/\{(\d)\}/g, (_, i) => values[i] ?? "");
-      break;
+  const whole = I18N.exact.get(text.trim().replace(/\s+/g, " "));
+  if (whole !== undefined) return text.replace(text.trim(), whole);
+  // First split off everything that is not a letter ("⏱ 5 min" -> "min"), then, if that is not known,
+  // keep numbers at the start and end ("2 stars", "... Fall 2026.") so patterns with {0} can match.
+  const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0];
+  for (const [before, core, after] of [splitCore(text), splitCore(text, true), [lead, text.trim(), trail]]) {
+    const key = core.replace(/\s+/g, " ");
+    let result = I18N.exact.get(key);
+    if (result === undefined && /\d/.test(key)) {
+      for (const p of I18N.patterns) {
+        const m = p.re.exec(key);
+        if (!m) continue;
+        const values = {};
+        p.order.forEach((index, i) => { values[index] = m[i + 1]; });
+        result = p.out.replace(/\{(\d)\}/g, (_, i) => values[i] ?? "");
+        break;
+      }
     }
+    if (result !== undefined) return before + result + after;
   }
-  return result === undefined ? null : before + result + after;
+  return null;
 }
 
 // t("Showing {0} of {1} recipes", 5, 78): used in app.js where a text is built with numbers in it.

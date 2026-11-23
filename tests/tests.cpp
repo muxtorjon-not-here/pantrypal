@@ -2,6 +2,7 @@
 // Build with build.bat / build.sh and run build/pantrypal_tests.
 // Every CHECK prints a line only when it fails; a summary is printed at the end.
 #include "../src/core/Accounts.h"
+#include "../src/core/Community.h"
 #include "../src/core/Ingredient.h"
 #include "../src/core/Matcher.h"
 #include "../src/core/PantryPal.h"
@@ -9,6 +10,7 @@
 #include "../src/core/Security.h"
 #include "../src/core/StringUtils.h"
 #include "../src/core/Techniques.h"
+#include "../src/core/Translations.h"
 #include "../src/core/UserData.h"
 #include "../src/web/Api.h"
 #include "../src/web/DataSync.h"
@@ -1178,7 +1180,7 @@ static void testEmailAndGoogle() {
     CHECK_EQ(api.handle(req("POST", "/api/admin/email/send", {{"subject", "Again"}, {"message", "Hi"}}, boss)).status, 400); // nobody left
 
     test("website API: Google sign-in");
-    GoogleIdentity fake{"g-1", "lola@gmail.com", "Lola"};
+    GoogleIdentity fake{"g-1", "lola@gmail.com", "Lola", ""};
     std::string fakeError;
     api.setGoogleVerifierForTesting([&](const std::string&, GoogleIdentity& out) {
         out = fake;
@@ -1227,6 +1229,250 @@ static void testEmailAndGoogle() {
     std::filesystem::remove_all(dir);
 }
 
+static void testCommunityAndTranslations() {
+    test("community: likes, comments, files");
+    CommunityBook book;
+    CHECK(book.vote("soup", "ali", 1));
+    CHECK(book.vote("soup", "bob", -1));
+    CHECK(!book.vote("soup", "zara", 2));           // only -1, 0, +1
+    CHECK(book.vote("soup", "zara", 1));
+    CHECK_EQ(book.likes("soup"), 2);
+    CHECK_EQ(book.dislikes("soup"), 1);
+    CHECK(book.vote("soup", "zara", 0));             // taking the vote back
+    CHECK_EQ(book.likes("soup"), 1);
+    CHECK_EQ(book.voteOf("soup", "bob"), -1);
+    Comment added;
+    CHECK(!book.addComment("soup", "ali", "   ", 0, 100, added).empty());               // empty
+    CHECK(!book.addComment("soup", "ali", std::string(601, 'a'), 0, 100, added).empty()); // too long
+    CHECK(!book.addComment("soup", "ali", "bad \x07 bell", 0, 100, added).empty());       // control character
+    CHECK(!book.addComment("soup", "ali", "ok", 6, 100, added).empty());                  // stars 0..5
+    // 600 Russian letters are 1200 bytes but still allowed: letters are counted, not bytes.
+    std::string russian;
+    for (int i = 0; i < 600; i++) russian += "\xD0\xB0";
+    CHECK(book.addComment("soup", "ali", russian, 0, 100, added).empty());
+    CHECK(book.addComment("soup", "bob", "Great | soup\nwith \\ garlic", 5, 200, added).empty());
+    CHECK_EQ(added.id, 2);
+    CHECK_EQ(book.commentCount("soup"), 2);
+    CHECK_EQ(book.commentsFor("soup")[0].author, std::string("bob")); // newest first
+    std::filesystem::path dir = std::filesystem::temp_directory_path() / "pantrypal_test_community";
+    std::filesystem::create_directories(dir);
+    CHECK(book.save((dir / "v.txt").string(), (dir / "c.txt").string()));
+    CommunityBook loaded;
+    loaded.load((dir / "v.txt").string(), (dir / "c.txt").string());
+    CHECK_EQ(loaded.likes("soup"), 1);
+    CHECK_EQ(loaded.commentCount("soup"), 2);
+    CHECK_EQ(loaded.commentsFor("soup")[0].text, std::string("Great | soup\nwith \\ garlic")); // '|', new line, '\' survive
+    CHECK_EQ(loaded.commentsFor("soup")[0].stars, 5);
+    CHECK(loaded.addComment("soup", "ali", "next", 0, 300, added).empty());
+    CHECK_EQ(added.id, 3); // ids keep growing after loading
+    CHECK(loaded.removeComment(1));
+    CHECK(!loaded.removeComment(1));
+    loaded.removeUser("bob");
+    CHECK_EQ(loaded.commentCount("soup"), 1);
+    CHECK_EQ(loaded.dislikes("soup"), 0);
+    loaded.removeRecipe("soup");
+    CHECK_EQ(loaded.likes("soup"), 0);
+    std::filesystem::remove_all(dir);
+
+    test("community: ranking");
+    CHECK(wilsonLowerBound(0, 0) == 0);
+    CHECK(wilsonLowerBound(90, 100) > wilsonLowerBound(1, 1));   // many votes beat one lucky vote
+    CHECK(wilsonLowerBound(40, 45) > wilsonLowerBound(4, 5));
+    CommunitySignals loved, unknown, hated;
+    loved.likes = 40; loved.dislikes = 5; loved.ageDays = 60;
+    unknown.ageDays = 60;
+    hated.likes = 1; hated.dislikes = 9; hated.ageDays = 0;
+    CHECK(qualityScore(loved) > qualityScore(unknown));
+    CommunitySignals stars5 = unknown, stars1 = unknown;
+    stars5.ratingCount = 10; stars5.ratingAverage = 5;
+    stars1.ratingCount = 10; stars1.ratingAverage = 1;
+    CHECK(qualityScore(stars5) > qualityScore(stars1));
+    CommunitySignals fresh = unknown;
+    fresh.ageDays = 0;
+    CHECK(forYouScore(fresh) > forYouScore(unknown));           // new recipes get a chance
+    CHECK(forYouScore(loved) > forYouScore(fresh));             // but a loved recipe still wins
+    CHECK(forYouScore(hated) < forYouScore(fresh));             // a disliked new recipe sinks
+    CommunitySignals cookable = unknown;
+    cookable.pantryPercent = 100;
+    CHECK(forYouScore(cookable) > forYouScore(unknown));        // "you can cook it now" moves it up
+
+    test("translations");
+    std::filesystem::path tdir = std::filesystem::temp_directory_path() / "pantrypal_test_tr";
+    std::filesystem::create_directories(tdir);
+    {
+        std::ofstream f(tdir / "tr.txt");
+        f << "# test\n[ingredients]\negg = яйцо\n[words]\npcs = шт.\na pinch = щепотка\na = один\n"
+             "[recipe te]\nname = Яйца с помидором\nstep = Готовьте.\n[recipe two]\nstep = Один.\n[oops]\n";
+    }
+    Translations tr;
+    std::vector<std::string> problems;
+    CHECK(tr.loadFromFile("ru", (tdir / "tr.txt").string(), problems));
+    CHECK_EQ(problems.size(), static_cast<size_t>(1)); // the unknown [oops] section is reported
+    CHECK_EQ(tr.pick("RU"), std::string("ru"));
+    CHECK_EQ(tr.pick("de"), std::string("en"));
+    CHECK_EQ(tr.ingredient("ru", "egg"), std::string("яйцо"));
+    CHECK_EQ(tr.ingredient("ru", "tomato"), std::string("tomato")); // no translation: English stays
+    CHECK_EQ(tr.ingredient("en", "egg"), std::string("egg"));
+    CHECK_EQ(tr.amount("ru", "2 pcs"), std::string("2 шт."));
+    CHECK_EQ(tr.amount("ru", "a pinch"), std::string("щепотка"));     // the longest phrase wins
+    CHECK_EQ(tr.amount("ru", "spicy apcs"), std::string("spicy apcs")); // only whole words
+    CHECK_EQ(tr.recipeName("ru", "te", "Tomato Eggs"), std::string("Яйца с помидором"));
+    CHECK_EQ(tr.recipeDescription("ru", "te", "Short."), std::string("Short."));
+    CHECK_EQ(tr.steps("ru", "te", {"Cook."})[0], std::string("Готовьте."));
+    // The owner added a step: a shifted translation would be wrong, so English is shown.
+    CHECK_EQ(tr.steps("ru", "te", {"Cook.", "Eat."})[0], std::string("Cook."));
+    std::filesystem::remove_all(tdir);
+
+    // The shipped translation files cover every recipe with the right number of steps.
+    PantryPalApp real("data", "data");
+    std::vector<std::string> realMessages;
+    if (real.load(realMessages)) {
+        for (const std::string& language : {std::string("ru"), std::string("uz")}) {
+            CHECK_EQ(real.translations.recipeCount(language), static_cast<int>(real.recipes.all().size()) -
+                                                                   static_cast<int>(std::count_if(real.recipes.all().begin(), real.recipes.all().end(),
+                                                                                                  [](const Recipe& r) { return r.userCreated; })));
+            for (const Recipe& r : real.recipes.all()) {
+                if (r.userCreated) continue;
+                std::vector<std::string> english;
+                for (const Step& s : r.steps) english.push_back(s.text);
+                if (real.translations.steps(language, r.id, english) == english) {
+                    std::cout << "  no " << language << " steps for " << r.id << "\n";
+                    failed++;
+                }
+            }
+            for (const Ingredient& i : real.catalog.all()) CHECK(real.translations.ingredient(language, i.name) != i.name || i.name == "lavash" ||
+                                                                 i.name == "paprika" || i.name == "cumin" || i.name == "oregano" || i.name == "ketchup");
+        }
+        for (const std::string& m : realMessages) CHECK(m.find("[translations]") == std::string::npos);
+    }
+
+    test("website API: community, languages, Google redirect");
+    std::filesystem::path site = makeSiteFolder("pantrypal_test_community_api");
+    {
+        std::ofstream f(site / "translations_ru.txt");
+        f << "[ingredients]\negg = яйцо\n[recipe te]\nname = Яйца с помидором\nstep = Готовьте.\n";
+    }
+    PantryPalApp app(site.string(), (site / "state").string());
+    std::vector<std::string> messages;
+    CHECK(app.load(messages));
+    Api api(app, site.string());
+    api.setHashRoundsForTesting(2);
+    api.loadAccounts(messages);
+    api.ensureOwner("boss", "Secret123");
+    auto signup = [&](const std::string& name) {
+        return tokenFrom(api.handle(req("POST", "/api/auth/signup", {{"username", name}, {"email", name + "@mail.uz"},
+                                                                     {"password", "tomato2026"}, {"password2", "tomato2026"}})));
+    };
+    std::string chef = signup("chef"), fan = signup("fan"), troll = signup("troll");
+    std::string boss = tokenFrom(api.handle(req("POST", "/api/auth/login", {{"username", "boss"}, {"password", "Secret123"}})));
+
+    // Language: header or ?lang=, recipe name, steps and ingredient labels come back translated.
+    HttpRequest ru = req("GET", "/api/recipe");
+    ru.query["id"] = "te";
+    ru.headers["x-lang"] = "ru";
+    HttpResponse detail = api.handle(ru);
+    CHECK(has(detail, "\"name\":\"Яйца с помидором\""));
+    CHECK(has(detail, "\"text\":\"Готовьте.\""));
+    CHECK(has(detail, "\"english\":\"Cook.\""));
+    CHECK(has(detail, "\"label\":\"яйцо\""));
+    CHECK(has(detail, "\"name\":\"egg\"")); // the English key stays for every action
+    ru.query["lang"] = "en";                  // the editor asks for the English master text
+    CHECK(has(api.handle(ru), "\"name\":\"Tomato Eggs\""));
+    HttpRequest search = req("GET", "/api/recipes");
+    search.query["search"] = "помидор";
+    search.query["browse"] = "1";
+    search.headers["x-lang"] = "ru";
+    CHECK(has(api.handle(search), "\"id\":\"te\"")); // found by its Russian name
+
+    // Sharing a recipe puts it on the community page with today's date.
+    HttpResponse made = api.handle(req("POST", "/api/recipes/create", {{"name", "Chef Eggs"}, {"minutes", "5"},
+                                                                      {"ingredients", "egg | 2"}, {"steps", "Fry. | 2"}}, chef));
+    CHECK_EQ(made.status, 201);
+    HttpResponse list = api.handle(req("GET", "/api/community"));         // guests may look
+    CHECK_EQ(list.status, 200);
+    CHECK(has(list, "\"id\":\"chef-eggs\""));
+    CHECK(!has(list, "\"id\":\"te\""));                                    // built-in recipes are not "community"
+    CHECK(has(list, "\"created\":\"" + app.today() + "\""));
+    HttpRequest badSort = req("GET", "/api/community");
+    badSort.query["sort"] = "random";
+    CHECK_EQ(api.handle(badSort).status, 400);
+
+    // Votes: one per person, not for your own recipe, guests cannot vote.
+    CHECK_EQ(api.handle(req("POST", "/api/community/vote", {{"id", "chef-eggs"}, {"value", "1"}})).status, 401);
+    CHECK_EQ(api.handle(req("POST", "/api/community/vote", {{"id", "chef-eggs"}, {"value", "1"}}, chef)).status, 403);
+    CHECK_EQ(api.handle(req("POST", "/api/community/vote", {{"id", "chef-eggs"}, {"value", "5"}}, fan)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/community/vote", {{"id", "nope"}, {"value", "1"}}, fan)).status, 404);
+    CHECK(has(api.handle(req("POST", "/api/community/vote", {{"id", "chef-eggs"}, {"value", "1"}}, fan)), "\"likes\":1"));
+    CHECK(has(api.handle(req("POST", "/api/community/vote", {{"id", "chef-eggs"}, {"value", "1"}}, fan)), "\"likes\":1")); // twice = still one
+    CHECK(has(api.handle(req("POST", "/api/community/vote", {{"id", "chef-eggs"}, {"value", "-1"}}, troll)), "\"dislikes\":1"));
+
+    // Comments and reviews.
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment", {{"id", "chef-eggs"}, {"text", "Mine!"}, {"stars", "5"}}, chef)).status, 403);
+    HttpResponse review = api.handle(req("POST", "/api/community/comment", {{"id", "chef-eggs"}, {"text", "<b>Tasty</b>"}, {"stars", "4"}}, fan));
+    CHECK_EQ(review.status, 201);
+    CHECK(has(review, "\"myRating\":4"));                                   // a review is also a star rating
+    CHECK(has(review, "\\u003cb>") || has(review, "<b>Tasty</b>"));        // stored as typed, the page escapes it
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment", {{"id", "chef-eggs"}, {"text", "again"}}, fan)).status, 429); // too fast
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment", {{"id", "chef-eggs"}, {"text", ""}}, troll)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment", {{"id", "chef-eggs"}, {"text", "Bad recipe"}}, troll)).status, 201);
+    HttpRequest comments = req("GET", "/api/community/comments");
+    comments.query["id"] = "chef-eggs";
+    HttpResponse thread = api.handle(comments);
+    CHECK(has(thread, "\"authorName\":\"troll\""));
+    CHECK(has(thread, "\"canVote\":false"));                                 // guest
+    HttpRequest top = req("GET", "/api/community", {}, fan);
+    top.query["sort"] = "top";
+    CHECK(has(api.handle(top), "chef-eggs"));
+
+    // Deleting: authors delete their own comments, moderators everybody's, others nobody's.
+    int trollComment = app.community.commentsFor("chef-eggs")[0].id;
+    std::string idText = std::to_string(trollComment);
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment/delete", {{"commentId", idText}}, fan)).status, 403);
+    CHECK_EQ(api.handle(req("POST", "/api/auth/mode", {{"staff", "1"}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment/delete", {{"commentId", idText}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("POST", "/api/community/comment/delete", {{"commentId", idText}}, boss)).status, 404);
+    CHECK_EQ(app.community.commentCount("chef-eggs"), 1);
+    // Everything is saved in the state folder and survives a restart.
+    CommunityBook again;
+    again.load((site / "state" / "community_votes.txt").string(), (site / "state" / "community_comments.txt").string());
+    CHECK_EQ(again.likes("chef-eggs"), 1);
+    CHECK_EQ(again.commentCount("chef-eggs"), 1);
+    // Deleting the recipe removes its votes and comments too.
+    CHECK_EQ(api.handle(req("POST", "/api/recipes/delete", {{"id", "chef-eggs"}}, chef)).status, 200);
+    CHECK_EQ(app.community.commentCount("chef-eggs"), 0);
+
+    // Google redirect sign-in: /start sends the browser to Google with a signed state, /callback checks it.
+    api.setGoogleClientId("my-id.apps.googleusercontent.com");
+    HttpResponse start = api.handle(req("GET", "/api/auth/google/start"));
+    CHECK_EQ(start.status, 302);
+    std::string location = start.headers["Location"];
+    CHECK(startsWith(location, "https://accounts.google.com/o/oauth2/v2/auth?client_id=my-id.apps.googleusercontent.com"));
+    CHECK(location.find("redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fapi%2Fauth%2Fgoogle%2Fcallback") != std::string::npos);
+    std::string state = location.substr(location.find("&state=") + 7);
+    state = state.substr(0, state.find('&'));
+    GoogleIdentity fakeGoogle{"g-77", "nodir@gmail.com", "Nodir", state};
+    api.setGoogleVerifierForTesting([&](const std::string&, GoogleIdentity& out) {
+        out = fakeGoogle;
+        return std::string();
+    });
+    HttpRequest back = req("POST", "/api/auth/google/callback", {{"id_token", "x.y.z"}, {"state", state}});
+    back.headers["origin"] = "https://accounts.google.com"; // Google's form is allowed to post here
+    HttpResponse cb = api.handle(back);
+    CHECK_EQ(cb.status, 302);
+    CHECK_EQ(cb.headers["Location"], std::string("/#/"));
+    CHECK(!tokenFrom(cb).empty());
+    CHECK(app.recipes.find("te") != nullptr);
+    HttpRequest forged = back;
+    forged.form["state"] = "9999999999.abc";                    // not signed by us
+    CHECK_EQ(api.handle(forged).headers["Location"], std::string("/#/notice/google-failed"));
+    fakeGoogle.nonce = "other";                                  // ticket made for another sign-in
+    CHECK_EQ(api.handle(back).headers["Location"], std::string("/#/notice/google-failed"));
+    HttpRequest otherSite = req("POST", "/api/auth/google/callback", {{"id_token", "x"}, {"state", state}});
+    otherSite.headers["origin"] = "https://evil.example";
+    CHECK_EQ(api.handle(otherSite).status, 403);                  // only Google may post here
+    std::filesystem::remove_all(site);
+}
+
 int main() {
     std::cout << "Running PantryPal tests...\n";
     testStringUtils();
@@ -1250,6 +1496,7 @@ int main() {
     testMultiUserApp();
     testWebsiteApi();
     testEmailAndGoogle();
+    testCommunityAndTranslations();
     std::cout << "\n" << passed << " checks passed, " << failed << " failed.\n";
     return failed == 0 ? 0 : 1;
 }

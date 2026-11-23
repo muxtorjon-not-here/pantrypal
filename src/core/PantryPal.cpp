@@ -66,6 +66,14 @@ bool PantryPalApp::load(std::vector<std::string>& messages) {
         for (const std::string& e : edits.errors()) messages.push_back("[recipe edits] " + e);
     }
     ratings.load(statePath("ratings.txt"));
+    community.load(statePath("community_votes.txt"), statePath("community_comments.txt"));
+
+    // Translations are optional: without the files everything is shown in English.
+    for (const std::string& language : {std::string("ru"), std::string("uz")}) {
+        std::vector<std::string> problems;
+        translations.loadFromFile(language, path("translations_" + language + ".txt"), problems);
+        for (const std::string& e : problems) messages.push_back("[translations] " + e);
+    }
 
     // Step videos are optional: without the file, recipes simply show text and photos.
     techniques.loadFromFile(path("techniques.txt"));
@@ -98,6 +106,9 @@ bool PantryPalApp::saveHistory() const { return history.save(userPath("history.t
 bool PantryPalApp::saveSettings() const { return settings.save(userPath("settings.txt")); }
 bool PantryPalApp::saveUserRecipes() const { return recipes.saveUserRecipes(statePath("user_recipes.txt")); }
 bool PantryPalApp::saveRatings() const { return ratings.save(statePath("ratings.txt")); }
+bool PantryPalApp::saveCommunity() const {
+    return community.save(statePath("community_votes.txt"), statePath("community_comments.txt"));
+}
 
 bool PantryPalApp::saveRecipeEdits() const {
     std::ofstream file(statePath("recipe_edits.txt"));
@@ -130,9 +141,11 @@ std::vector<std::string> PantryPalApp::updateRecipe(const Recipe& recipe) {
 bool PantryPalApp::deleteUserRecipe(const std::string& id) {
     if (!recipes.removeUserRecipe(id)) return false;
     ratings.removeRecipe(id);
+    community.removeRecipe(id);
     favorites.remove(id);
     saveUserRecipes();
     saveRatings();
+    saveCommunity();
     saveFavorites();
     return true;
 }
@@ -145,6 +158,7 @@ bool PantryPalApp::saveAll() const {
     ok = saveSettings() && ok;
     ok = saveUserRecipes() && ok;
     ok = saveRatings() && ok;
+    ok = saveCommunity() && ok;
     return ok;
 }
 

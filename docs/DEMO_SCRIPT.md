@@ -24,10 +24,15 @@ run `run.bat` before you begin.
    Then open Gumma → step 2 has no clip and step 4 shows the drawn animation instead: the C++ server only sends a video link if the file exists.
 4. Show **My Kitchen**: meals cooked, items rescued, money saved.
 5. Close the server window, run it again, reload: everything is still there. Open `data/pantry.txt` in Notepad to show the file.
-6. Run `build\pantrypal_tests.exe`: *437 checks passed, 0 failed.*
+6. Run `build\pantrypal_tests.exe`: *708 checks passed, 0 failed.*
 7. Accounts: log out, sign up a new user (show the weak-password error first), show their empty pantry. Log in as the owner,
    flip the **User / Owner** switch, open **Admin → Users** (everyone's pantry and history), make the new user a moderator,
    then **Recipes & media → Edit** a recipe's timer and open the **Activity log**.
+8. Community: as the new user, **＋ Add a recipe** → it appears on **Community**. Log in as another user, press 👍 and post a
+   4-star review. Switch the order between *For you*, *Top rated* and *Newest* and explain the Wilson score + freshness +
+   pantry bonus (`src/core/Community.cpp`). Try to like your own recipe → refused by the C++ server.
+9. Languages: switch the header picker to **RU** and **UZ** → recipe names, steps and ingredients change (served by C++ from
+   `data/translations_*.txt`); type `помидор` in the recipe search.
 
 ## Husayn: wrap-up (≈30 s)
 1. Optionally show the console version (`build\pantrypal_console.exe`): same core, same menu as our flowchart.

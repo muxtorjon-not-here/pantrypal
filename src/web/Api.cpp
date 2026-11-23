@@ -110,7 +110,9 @@ HttpResponse Api::handle(const HttpRequest& original) {
         GoogleIdentity who;
         std::string googleError;
         bool google = request.method == "POST" && request.path == "/api/auth/google";
+        bool googleBack = request.method == "POST" && request.path == "/api/auth/google/callback";
         if (google) googleError = googleVerifier_(request.param("credential"), who);
+        if (googleBack && request.param("id_token").size() > 0) googleError = googleVerifier_(request.param("id_token"), who);
 
         std::lock_guard<std::mutex> lock(mutex_);
         googleWho_ = who;
@@ -154,8 +156,13 @@ HttpResponse Api::dispatch(const HttpRequest& r) {
 
     // A form on another website must not be able to act for a logged-in user (CSRF).
     // Browsers send "Origin" with every POST; it must be our own address.
+    // The one exception is Google sending the visitor back after "Continue with Google" (it is checked
+    // with a signed 'state' value instead, see authGoogleCallback).
     std::string origin = header(r, "origin");
-    if (post && !origin.empty()) {
+    bool fromGoogle = p == "/api/auth/google/callback" && origin == "https://accounts.google.com";
+    // ?lang=en wins over the header: the recipe editor always edits the English master text.
+    lang_ = app_.translations.pick(r.param("lang").empty() ? header(r, "x-lang") : r.param("lang"));
+    if (post && !origin.empty() && !fromGoogle) {
         size_t scheme = origin.find("://");
         std::string originHost = scheme == std::string::npos ? origin : origin.substr(scheme + 3);
         if (toLower(originHost) != toLower(host)) return errorResponse("Request from another website was blocked.", 403);
@@ -182,6 +189,8 @@ HttpResponse Api::dispatch(const HttpRequest& r) {
     if (post && p == "/api/auth/login") return authLogin(r);
     if (post && p == "/api/auth/logout") return authLogout();
     if (post && p == "/api/auth/google") return authGoogle();
+    if (get && p == "/api/auth/google/start") return authGoogleStart();
+    if (post && p == "/api/auth/google/callback") return authGoogleCallback(r);
     if (get && p == "/api/auth/verify") return authVerify(r);
     if (get && p == "/api/auth/unsubscribe") return authUnsubscribe(r);
     if (post && p == "/api/auth/forgot") return authForgot(r);
@@ -190,7 +199,8 @@ HttpResponse Api::dispatch(const HttpRequest& r) {
     // Visitors without an account may look at the recipes (read only), so they can see what PantryPal does
     // before signing up. They get an empty "guest" pantry; nothing they do is saved.
     if (currentUser_.empty() && get &&
-        (p == "/api/bootstrap" || p == "/api/recipes" || p == "/api/recipe" || p == "/api/random")) {
+        (p == "/api/bootstrap" || p == "/api/recipes" || p == "/api/recipe" || p == "/api/random" ||
+         p == "/api/community" || p == "/api/community/comments")) {
         app_.useUserFolder("guest");
         return route(r);
     }
@@ -252,6 +262,12 @@ HttpResponse Api::route(const HttpRequest& r) {
     if (get && p == "/api/history") return historyList();
     if (post && p == "/api/settings") return settingsUpdate(r);
 
+    if (get && p == "/api/community") return communityList(r);
+    if (get && p == "/api/community/comments") return communityComments(r);
+    if (post && p == "/api/community/vote") return communityVote(r);
+    if (post && p == "/api/community/comment") return communityComment(r);
+    if (post && p == "/api/community/comment/delete") return communityDeleteComment(r);
+
     return errorResponse("Unknown API endpoint: " + r.method + " " + p, 404);
 }
 
@@ -301,11 +317,11 @@ void Api::writeRecipeSummary(JsonWriter& j, const MatchResult& m) {
     const Recipe& r = *m.recipe;
     j.beginObject();
     j.key("id").value(r.id);
-    j.key("name").value(r.name);
+    j.key("name").value(app_.translations.recipeName(lang_, r.id, r.name));
     j.key("icon").value(r.icon);
     j.key("photo").value(photoUrl(r.id));
     j.key("cuisine").value(r.cuisine);
-    j.key("description").value(r.description);
+    j.key("description").value(app_.translations.recipeDescription(lang_, r.id, r.description));
     j.key("video").value(r.videoUrl); // YouTube link, "" if none
     j.key("minutes").value(r.minutes);
     j.key("servings").value(r.servings);
@@ -322,7 +338,15 @@ void Api::writeRecipeSummary(JsonWriter& j, const MatchResult& m) {
     j.key("ratingCount").value(app_.ratings.count(r.id));
     j.key("myRating").value(app_.ratings.ratingOf(r.id, currentUser_));
     j.key("favorite").value(app_.favorites.contains(r.id));
+    j.key("likes").value(app_.community.likes(r.id));
+    j.key("dislikes").value(app_.community.dislikes(r.id));
+    j.key("myVote").value(app_.community.voteOf(r.id, currentUser_));
+    j.key("comments").value(app_.community.commentCount(r.id));
+    j.key("created").value(r.created);
     j.key("missing").stringArray(m.missing);
+    std::vector<std::string> missingLabels;
+    for (const std::string& name : m.missing) missingLabels.push_back(label(name));
+    j.key("missingLabels").stringArray(missingLabels);
     j.key("missingCost").value(m.missingCost);
     j.key("requiredCount").value(m.requiredCount);
     j.key("haveCount").value(m.haveCount);
@@ -339,6 +363,7 @@ void Api::writePantry(JsonWriter& j) {
         const Ingredient* info = app_.catalog.find(item.name);
         j.beginObject();
         j.key("name").value(item.name);
+        j.key("label").value(label(item.name));
         j.key("category").value(info ? info->category : "other");
         j.key("expiry").value(item.expiry);
         j.key("added").value(item.added);
@@ -369,6 +394,7 @@ void Api::writeShopping(JsonWriter& j) {
         const Ingredient* info = app_.catalog.find(item.name);
         j.beginObject();
         j.key("name").value(item.name);
+        j.key("label").value(label(item.name));
         j.key("forRecipe").value(item.forRecipe);
         j.key("checked").value(item.checked);
         j.key("known").value(info != nullptr);
@@ -393,7 +419,7 @@ void Api::writeStats(JsonWriter& j) {
     j.key("rescuedItems").value(s.rescuedItems);
     j.key("estimatedSavings").value(s.estimatedSavings);
     j.key("streakDays").value(s.streakDays);
-    j.key("topRecipe").value(top ? top->name : "");
+    j.key("topRecipe").value(top ? app_.translations.recipeName(lang_, top->id, top->name) : "");
     j.key("topRecipeCount").value(s.favoriteRecipeCount);
     j.key("last7Days").beginArray();
     for (int i = 0; i < 7; i++) {
@@ -418,6 +444,7 @@ HttpResponse Api::bootstrap() {
     for (const Ingredient& ingredient : app_.catalog.all()) {
         j.beginObject();
         j.key("name").value(ingredient.name);
+        j.key("label").value(label(ingredient.name));
         j.key("category").value(ingredient.category);
         j.key("staple").value(ingredient.staple);
         j.key("price").value(ingredient.priceUzs);
@@ -453,6 +480,7 @@ HttpResponse Api::summary() {
     for (const PantryItem& item : app_.pantry.expiringWithin(EXPIRING_SOON_DAYS, app_.today())) {
         j.beginObject();
         j.key("name").value(item.name);
+        j.key("label").value(label(item.name));
         j.key("expiry").value(item.expiry);
         j.key("daysLeft").value(daysBetween(app_.today(), item.expiry));
         j.endObject();
@@ -559,6 +587,19 @@ HttpResponse Api::recipeList(const HttpRequest& request) {
     query.search = request.param("search");
     query.browseAll = request.param("browse") == "1";
     std::vector<MatchResult> matches = app_.findRecipes(query);
+    // In Russian or Uzbek people search with Russian or Uzbek names, which the matcher (English data)
+    // does not know. Those recipes are added from a second search without the search word.
+    if (lang_ != "en" && !trim(query.search).empty()) {
+        std::string wanted = normalizeName(query.search);
+        MatchQuery everything = query;
+        everything.search.clear();
+        for (const MatchResult& m : app_.findRecipes(everything)) {
+            std::string name = normalizeName(app_.translations.recipeName(lang_, m.recipe->id, m.recipe->name));
+            bool already = false;
+            for (const MatchResult& have : matches) already = already || have.recipe == m.recipe;
+            if (!already && name.find(wanted) != std::string::npos) matches.push_back(m);
+        }
+    }
 
     JsonWriter j;
     j.beginObject();
@@ -584,7 +625,8 @@ HttpResponse Api::recipeDetail(const HttpRequest& request) {
     for (const IngredientCheck& check : m.checks) {
         j.beginObject();
         j.key("name").value(check.name);
-        j.key("amount").value(check.amount);
+        j.key("label").value(label(check.name));
+        j.key("amount").value(app_.translations.amount(lang_, check.amount));
         j.key("state").value(itemStateName(check.state));
         j.key("expiringSoon").value(check.expiringSoon);
         j.key("price").value(check.price);
@@ -594,10 +636,14 @@ HttpResponse Api::recipeDetail(const HttpRequest& request) {
     }
     j.endArray();
     j.key("steps").beginArray();
+    std::vector<std::string> englishSteps;
+    for (const Step& step : recipe->steps) englishSteps.push_back(step.text);
+    std::vector<std::string> stepTexts = app_.translations.steps(lang_, recipe->id, englishSteps);
     int stepNumber = 0;
     for (const Step& step : recipe->steps) {
         stepNumber++;
-        j.beginObject().key("text").value(step.text).key("timerSeconds").value(step.timerSeconds);
+        j.beginObject().key("text").value(stepTexts[static_cast<size_t>(stepNumber - 1)]).key("timerSeconds").value(step.timerSeconds);
+        j.key("english").value(step.text); // the recipe editor always edits the English text
         j.key("video").value(stepVideoUrl(recipe->id, stepNumber)); // "" = no clip, use the animation
         j.key("videoUploaded").value(isUploaded("videos/" + recipe->id + "/step-" + std::to_string(stepNumber) + ".mp4"));
         // Step animations chosen by the C++ technique matcher (only files that really exist on disk).
@@ -713,6 +759,7 @@ HttpResponse Api::recipeCreate(const HttpRequest& request) {
     std::vector<std::string> problems;
     recipe.userCreated = true;
     recipe.author = currentUser_;
+    recipe.created = app_.today(); // new community recipes get a "fresh" bonus in the ranking
     readRecipeForm(request, recipe, problems);
 
     // A unique id: my-soup, my-soup-2, ...

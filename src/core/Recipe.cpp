@@ -169,6 +169,7 @@ void RecipeBook::loadFromStream(std::istream& in, const std::string& sourceName,
         else if (key == "description") current.description = value;
         else if (key == "video") current.videoUrl = value;
         else if (key == "author") current.author = toLower(value);
+        else if (key == "created") current.created = isValidDate(value) ? value : "";
         else if (key == "difficulty") current.difficulty = value;
         else if (key == "minutes" || key == "servings") {
             int number = 0;
@@ -274,6 +275,7 @@ void writeRecipe(std::ostream& out, const Recipe& recipe) {
     out << "servings = " << recipe.servings << "\n";
     out << "difficulty = " << recipe.difficulty << "\n";
     if (!recipe.author.empty()) out << "author = " << recipe.author << "\n";
+    if (!recipe.created.empty()) out << "created = " << recipe.created << "\n";
     if (!recipe.equipment.empty()) out << "equipment = " << join(recipe.equipment, ", ") << "\n";
     if (!recipe.tags.empty()) out << "tags = " << oneLine(join(recipe.tags, ", ")) << "\n";
     if (!recipe.description.empty()) out << "description = " << oneLine(recipe.description) << "\n";

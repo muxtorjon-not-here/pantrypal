@@ -154,7 +154,7 @@ p { margin: 0 0 .75rem; }
 .btn-lg { min-height: 52px; padding: 0 24px; font-size: 1.05rem; border-radius: 14px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
 
-input[type="text"], input[type="search"], input[type="number"], input[type="date"], select, textarea {
+input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="email"], select, textarea {
   width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px;
   border: 1px solid var(--border); background: var(--surface); color: var(--ink);
   font: inherit; font-size: 16px;
@@ -617,7 +617,29 @@ input[type="password"], input[type="url"] {
 .user-menu .menu .mode-switch button { flex: 1; }
 .card.attention { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 15%, transparent); }
 .text-red { color: var(--red); }
-.google-btn { display: flex; justify-content: center; min-height: 44px; margin-bottom: 4px; }
+.google-btn { width: 100%; gap: 12px; background: var(--surface); border-color: var(--border); font-weight: 600; }
+.google-btn:hover { background: var(--surface-2); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.google-btn svg { width: 20px; height: 20px; flex: none; }
+
+/* community */
+.sort-tabs { margin: 0 0 18px; flex-wrap: wrap; }
+.community-hero { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.how-ranked { font-size: .85rem; color: var(--muted); max-width: 70ch; }
+.vote-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.vote-btn { min-width: 84px; }
+.vote-btn.on { border-color: var(--primary); background: var(--primary-soft); color: var(--ink); }
+.vote-btn.on.down { border-color: var(--red); background: color-mix(in srgb, var(--red) 15%, transparent); }
+.comment-form textarea { min-height: 84px; }
+.comment-form .row-end { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.star-pick { display: inline-flex; gap: 2px; }
+.star-pick button { background: none; border: 0; font-size: 1.35rem; color: var(--border); cursor: pointer; padding: 2px; line-height: 1; }
+.star-pick button.on { color: var(--amber, #f5b942); }
+.comment-list { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.comment { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.comment-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+.comment-head .stars-s { color: var(--amber, #f5b942); letter-spacing: 1px; }
+.comment-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment .del { margin-left: auto; }
 .or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; margin: 10px 0 14px; }
 .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 .sidebar-layout.no-sidebar { grid-template-columns: minmax(0, 1fr); }
@@ -628,4 +650,13 @@ input[type="password"], input[type="url"] {
 @keyframes wake { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 @media (max-width: 900px) {
   .toasts { right: 50%; transform: translateX(50%); align-items: center; }
+}
+
+/* Six links in the bottom bar on phones: every link gets an equal share and long words are cut with "…". */
+@media (max-width: 900px) {
+  .nav a { flex: 1 1 0; min-width: 0; padding: 6px 2px; text-align: center; }
+  .nav a > span:not(.nav-icon):not(.badge) { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .64rem; }
+}
+@media (max-width: 1060px) and (min-width: 901px) {
+  .nav a .nav-icon { display: none; }
 }

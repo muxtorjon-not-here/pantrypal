@@ -19,6 +19,8 @@ add_library(pantrypal_core STATIC
     src/core/Techniques.cpp
     src/core/Security.cpp
     src/core/Accounts.cpp
+    src/core/Community.cpp
+    src/core/Translations.cpp
 )
 
 # Web server (website)
@@ -30,6 +32,7 @@ add_executable(pantrypal_server
     src/web/AdminApi.cpp
     src/web/DataSync.cpp
     src/web/Outbound.cpp
+    src/web/CommunityApi.cpp
 )
 target_link_libraries(pantrypal_server pantrypal_core)
 
@@ -39,7 +42,7 @@ target_link_libraries(pantrypal_console pantrypal_core)
 
 # Unit tests
 add_executable(pantrypal_tests tests/tests.cpp src/web/Http.cpp src/web/Json.cpp
-    src/web/Api.cpp src/web/AdminApi.cpp src/web/DataSync.cpp src/web/Outbound.cpp)
+    src/web/Api.cpp src/web/AdminApi.cpp src/web/DataSync.cpp src/web/Outbound.cpp src/web/CommunityApi.cpp)
 target_link_libraries(pantrypal_tests pantrypal_core)
 
 find_package(Threads REQUIRED)

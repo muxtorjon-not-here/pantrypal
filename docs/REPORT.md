@@ -145,6 +145,14 @@ Classes: `IngredientCatalog`, `RecipeBook`, `Pantry`, `Favorites`, `ShoppingList
 - **Matching** in `Matcher.cpp`: nested loops over recipes and their ingredients; each pantry lookup is a linear
   search over a vector (fast enough for ~50 recipes and ~80 ingredients).
 - **Sorting** with `std::sort` and our own comparison function `betterMatch`.
+- **Community ranking** in `Community.cpp`: every like is a positive vote, every dislike a negative one and every star
+  rating a partly positive vote (5 stars = 1, 1 star = 0). The **Wilson score lower bound** (95 %) of these votes says
+  "at least this share of people like it" and punishes small samples, so 40 likes out of 45 rank above 1 like out of 1.
+  "For you" adds a discussion bonus (log of the comment count), a freshness bonus that decays exponentially
+  (`0.3 · e^(-days/7)`, so a new recipe is seen before it has votes) and a pantry bonus (share of the ingredients the viewer
+  already has). Recipes most people dislike get half the score. The list is sorted with `std::stable_sort`.
+- **Translations** in `Translations.cpp`: `std::map` look-ups by recipe id and ingredient name; amounts are translated word
+  by word, always taking the longest known phrase ("a pinch" before "a") and only whole words.
 - **Diet detection**: a recipe is "meat" if any required ingredient is in the meat/fish category, "vegetarian" if it
   has dairy, egg or honey, otherwise "vegan". Diets are therefore never typed by hand and cannot be wrong.
 
@@ -203,7 +211,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 ## 9. Testing
 
 ### 9.1 Automatic tests
-`tests/tests.cpp` contains **437 checks** in 21 groups, all passing:
+`tests/tests.cpp` contains **708 checks** in 22 groups, all passing:
 
 | Group | Examples of what is checked |
 |---|---|
@@ -226,6 +234,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | Ratings | 1-5 only, re-rating replaces, average, save/load, delete a user's ratings |
 | Several users | each user has their own pantry; edits to built-in recipes survive a restart and never change `recipes.txt` |
 | Website API | sign up / log in / 401 / 403 / staff mode / roles / blocked users / upload type check / CSRF / logout, through the real `Api` class |
+| Community and languages | votes (one per person, not on your own recipe), comments (length counted in letters, control characters, 15 s pause), `|` / new lines / `\` in comments survive the file, Wilson ranking order, moderators delete, recipe deletion removes its comments; every shipped recipe has Russian and Uzbek steps with the right count; `X-Lang` / `?lang=en`, search by Russian name; Google redirect sign-in with forged `state`, wrong nonce and other-site POSTs rejected |
 | Real data files | all 78 recipes and 83 ingredients load with zero errors; no alias belongs to two ingredients; every animation file exists; at least 80% of steps get one; no animation shows equipment its recipe doesn't use |
 
 ### 9.2 Manual test cases (website)
@@ -282,7 +291,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | 7 | Plan and data: recipe file format and structures | Done (`Recipe.h`, `data/*.txt`) |
 | 8-9 | Console core: menu, picker and matcher | Done (`main_console.cpp`, `Matcher.cpp`, `Ingredient.cpp`) |
 | 10-11 | Cook and save: steps, favorites, files, filters | Done (`UserData.cpp`, Student Mode) |
-| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 437 tests, online on Render) |
+| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 708 tests, online on Render) |
 | 14 | Final demo, report, presentation | This report and `docs/DEMO_SCRIPT.md` |
 
 | Member | Main responsibilities |

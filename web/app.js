@@ -42,14 +42,14 @@ const api = {
   async get(path, params) {
     const url = params ? `${path}?${new URLSearchParams(params)}` : path;
     const startedAt = renderNumber;
-    const res = await fetch(url);
+    const res = await fetch(url, { headers: { "X-Lang": LANG } });
     if (startedAt !== renderNumber) throw new StaleError("page changed");
     return api.handle(res);
   },
   async post(path, data = {}) {
     const res = await fetch(path, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Lang": LANG },
       body: new URLSearchParams(data),
     });
     return api.handle(res);
@@ -142,8 +142,8 @@ function beep() {
 // "45 s", "5 min", "1 min 30 s": the same wording everywhere a timer length is shown.
 function timerText(seconds) {
   const m = Math.floor(seconds / 60), s = Math.round(seconds % 60);
-  if (!m) return `${s} s`;
-  return s ? `${m} min ${s} s` : `${m} min`;
+  if (!m) return `${s} ${t("s")}`;
+  return s ? `${m} ${t("min")} ${s} ${t("s")}` : `${m} ${t("min")}`;
 }
 function startTimer(label, seconds) {
   timers.push({ id: Date.now() + Math.random(), label, end: Date.now() + seconds * 1000, done: false });
@@ -208,7 +208,8 @@ function catalogMatches(text, limit = 8) {
   const starts = [], contains = [];
   for (const item of state.catalog) {
     const aliasHit = item.aliases.find((a) => a.startsWith(q));
-    if (item.name.startsWith(q)) starts.push({ item, via: "" });
+    const label = (item.label || "").toLowerCase();
+    if (item.name.startsWith(q) || (label && label.startsWith(q))) starts.push({ item, via: "" });
     else if (aliasHit) starts.push({ item, via: aliasHit });
     else if (item.name.includes(q)) contains.push({ item, via: "" });
   }
@@ -235,7 +236,7 @@ function attachAutocomplete(input, onPick) {
     }
     list.innerHTML = items.map((m, i) => `
       <li role="option" data-name="${esc(m.item.name)}" class="${i === active ? "active" : ""}">
-        <span>${CATEGORY_ICONS[m.item.category] || ""} ${esc(m.item.name)}</span>
+        <span>${CATEGORY_ICONS[m.item.category] || ""} ${esc(m.item.label || m.item.name)}</span>
         <small>${m.via ? `“${esc(m.via)}”` : esc(m.item.category)}</small>
       </li>`).join("");
   };
@@ -257,7 +258,7 @@ function attachAutocomplete(input, onPick) {
 function recipeCard(r) {
   const status = !state.me ? "" : r.ready ? "ready" : "almost";
   const missing = !state.me ? `<p class="small muted card-desc">${esc(r.description)}</p>` : r.missing.length
-    ? `<div class="missing">${t("Missing")}: ${r.missing.map(esc).join(", ")} · ~${money(r.missingCost)}</div>`
+    ? `<div class="missing">${t("Missing")}: ${(r.missingLabels || r.missing).map(esc).join(", ")} · ~${money(r.missingCost)}</div>`
     : `<div><span class="pill green">✓ Ready to cook</span></div>`;
   return `
     <a class="recipe-card ${status}" href="#/recipe/${encodeURIComponent(r.id)}">
@@ -273,6 +274,7 @@ function recipeCard(r) {
         <div class="foot">
           ${r.expiringUsed ? `<span class="pill red">🕒 Uses ${plural(r.expiringUsed, "item")} expiring soon</span>` : ""}
           ${r.ratingCount ? `<span class="pill amber" title="${r.ratingCount} rating(s)">★ ${(r.ratingTenths / 10).toFixed(1)}</span>` : ""}
+          ${r.likes ? `<span class="pill" title="Likes">👍 ${r.likes}</span>` : ""}${r.comments ? `<span class="pill" title="Comments">💬 ${r.comments}</span>` : ""}
           ${r.mine ? `<span class="pill primary">My recipe</span>` : r.userCreated ? `<span class="pill">by ${esc(r.authorName || "a user")}</span>` : ""}
           ${r.equipment.filter((e) => e !== "stove" && e !== "none").map((e) => `<span class="pill">${esc(cap(e))}</span>`).join("")}
           ${r.equipment.includes("none") ? `<span class="pill">No cooking</span>` : ""}
@@ -374,7 +376,7 @@ async function pageHome() {
     <div class="alert">
       <span class="alert-icon">🕒</span>
       <div style="flex:1;min-width:200px"><strong>Use soon:</strong> ${s.expiring.slice(0, 3).map((e) =>
-        `${esc(e.name)} <span class="muted small">(${e.daysLeft < 0 ? t("expired") : e.daysLeft === 0 ? t("today") : `${e.daysLeft} ${t("d")}`})</span>`).join(", ")}${
+        `${esc(e.label || e.name)} <span class="muted small">(${e.daysLeft < 0 ? t("expired") : e.daysLeft === 0 ? t("today") : `${e.daysLeft} ${t("d")}`})</span>`).join(", ")}${
         s.expiring.length > 3 ? ` <span class="muted">+${s.expiring.length - 3} ${t("more")}</span>` : ""}.
         <span>Recipes that use these are shown first.</span></div>
       <a class="btn btn-sm" href="#/recipes">See recipes</a>
@@ -532,7 +534,7 @@ async function pagePantry() {
       }
       return `<li>
         <span aria-hidden="true">${CATEGORY_ICONS[p.category] || "🛍️"}</span>
-        <span class="name">${esc(p.name)}</span>
+        <span class="name">${esc(p.label || p.name)}</span>
         <span class="pantry-badge">${badge}</span>
         <input type="date" value="${esc(p.expiry)}" data-expiry="${esc(p.name)}" aria-label="Expiry date for ${esc(p.name)}" title="Expiry date">
         <button class="btn btn-sm btn-ghost" data-remove="${esc(p.name)}" aria-label="Remove ${esc(p.name)}">✕</button>
@@ -547,7 +549,7 @@ async function pagePantry() {
         (!f || i.name.includes(f) || i.aliases.some((a) => a.includes(f))));
       if (!items.length) return "";
       return `<div class="cat-block"><h4>${CATEGORY_ICONS[cat] || ""} ${esc(t("cat:" + cat))}</h4><div class="chips">${items.map((i) =>
-        `<button type="button" class="chip ${has(i.name) ? "on" : ""}" data-chip="${esc(i.name)}" aria-pressed="${has(i.name)}">${esc(i.name)}</button>`).join("")}</div></div>`;
+        `<button type="button" class="chip ${has(i.name) ? "on" : ""}" data-chip="${esc(i.name)}" aria-pressed="${has(i.name)}">${esc(i.label || i.name)}</button>`).join("")}</div></div>`;
     }).join("");
     $("#chips").innerHTML = html || `<p class="muted">No ingredient matches “${esc(filter)}”.</p>`;
   }
@@ -798,8 +800,8 @@ async function pageRecipe(id) {
           <span class="muted small logged-in-only" id="rate-text">${r.ratingCount ? `${(r.ratingTenths / 10).toFixed(1)} from ${plural(r.ratingCount, "rating")}` : "Be the first to rate"}${r.myRating ? ` · you gave ${r.myRating}` : ""}</span></div>
         <div class="meta">
           <span>⏱ ${r.minutes} min</span><span>🍽 ${plural(r.servings, "serving")}</span><span>📶 ${esc(r.difficulty)}</span>
-          <span>${DIET_LABEL[r.diet]}</span><span>🌍 ${esc(r.cuisine)}</span>
-          <span>🔧 ${r.equipment.map((e) => e === "none" ? "no cooking" : e).map(esc).join(", ")}</span>
+          <span>${DIET_LABEL[r.diet]}</span><span>🌍 ${esc(t(r.cuisine))}</span>
+          <span>🔧 ${r.equipment.map((e) => t(e === "none" ? "no cooking" : e)).map(esc).join(", ")}</span>
           ${data.timesCooked ? `<span>👩‍🍳 cooked ${plural(data.timesCooked, "time")}</span>` : ""}
         </div>
         <div class="btn-row no-print">
@@ -828,8 +830,8 @@ async function pageRecipe(id) {
             return `<li>
               <span class="ing-state ${cls}" title="${stateText[i.state]}">${mark}</span>
               <div style="flex:1">
-                <div><span class="ing-name">${esc(i.name)}</span>${optional ? ` <span class="pill">optional</span>` : ""}${i.expiringSoon ? ` <span class="pill red">use soon</span>` : ""}</div>
-                <div class="ing-amount">${esc(i.amount)}${i.state === "missing" && state.me ? ` · ~${money(i.price)}${i.onShoppingList ? " · on shopping list" : ""}` : ""}${i.state === "staple" ? " · basic" : ""}</div>
+                <div><span class="ing-name">${esc(i.label || i.name)}</span>${optional ? ` <span class="pill">optional</span>` : ""}${i.expiringSoon ? ` <span class="pill red">use soon</span>` : ""}</div>
+                <div class="ing-amount">${esc(i.amount)}${i.state === "missing" && state.me ? ` · ~${money(i.price)}${i.onShoppingList ? ` · ${t("on shopping list")}` : ""}` : ""}${i.state === "staple" ? ` · ${t("basic")}` : ""}</div>
               </div>
             </li>`;
           }).join("")}
@@ -846,7 +848,9 @@ async function pageRecipe(id) {
             ${stepMedia(s, "small no-print")}</li>`).join("")}
         </ol>
       </section>
-    </div>`;
+    </div>
+    <section class="card community-box no-print" id="community-box" aria-label="Likes and comments"><p class="muted">Loading comments…</p></section>`;
+  loadCommunityBox(r);
 
   $("#print-btn").addEventListener("click", () => window.print());
   if (!state.me) { startClips(main); bindTimers(r); return; }
@@ -958,7 +962,7 @@ async function pageCook(id) {
                 <button class="btn btn-ghost" id="c-bg" title="Keep this timer running in the corner while you continue">Run in background</button>
               </div>
             </div>` : ""}
-          ${index === 0 ? `<div class="cook-ings"><strong>You need:</strong> ${data.ingredients.filter((i) => !i.state.startsWith("optional")).map((i) => `${esc(i.name)} (${esc(i.amount)})`).join(", ")}</div>` : ""}
+          ${index === 0 ? `<div class="cook-ings"><strong>You need:</strong> ${data.ingredients.filter((i) => !i.state.startsWith("optional")).map((i) => `${esc(i.label || i.name)} (${esc(i.amount)})`).join(", ")}</div>` : ""}
         </div>
       </div>
       <div class="cook-nav">
@@ -1080,7 +1084,7 @@ async function pageShopping() {
           <input type="checkbox" data-toggle="${esc(i.name)}" ${i.checked ? "checked" : ""} aria-label="Bought ${esc(i.name)}">
           <span aria-hidden="true">${CATEGORY_ICONS[i.category] || "🛍️"}</span>
           <div class="grow">
-            <div class="name">${esc(i.name)}</div>
+            <div class="name">${esc(i.label || i.name)}</div>
             <div class="small muted">${i.known ? `${esc(i.buyUnit)} · ~${money(i.price)}` : "price unknown"}${i.forRecipe ? ` · for ${esc(i.forRecipe)}` : ""}</div>
           </div>
           <button class="btn btn-sm btn-ghost no-print" data-del="${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button>
@@ -1133,7 +1137,7 @@ async function pageShopping() {
   });
   $("#print-list").addEventListener("click", () => window.print());
   $("#copy").addEventListener("click", async () => {
-    const text = `PantryPal shopping list\n\n${list.items.map((i) => `${i.checked ? "[x]" : "[ ]"} ${i.name}`).join("\n")}\n\nEstimated total: ${money(list.total)}`;
+    const text = `PantryPal shopping list\n\n${list.items.map((i) => `${i.checked ? "[x]" : "[ ]"} ${i.label || i.name}`).join("\n")}\n\nEstimated total: ${money(list.total)}`;
     try { await navigator.clipboard.writeText(text); toast("Copied to clipboard", "success"); }
     catch { toast("Could not copy. Try Print instead.", "error"); }
   });
@@ -1158,7 +1162,7 @@ async function pageStats() {
   const data = await api.get("/api/history");
   const s = data.stats;
   const max = Math.max(1, ...s.last7Days.map((d) => d.count));
-  const dayName = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" });
+  const dayName = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(LANG === "en" ? "en-US" : LANG, { weekday: "short" });
 
   main.innerHTML = `
     <div class="page-head"><div><h1>My kitchen</h1><p>Your cooking history and what it adds up to.</p></div></div>
@@ -1198,7 +1202,7 @@ const ICON_CHOICES = ["🍽️", "🍳", "🥗", "🍲", "🍝", "🍜", "🍛",
 async function pageNewRecipe(editId) {
   let data = null;
   if (editId) {
-    data = await api.get("/api/recipe", { id: editId });
+    data = await api.get("/api/recipe", { id: editId, lang: "en" });
     if (!data.canEdit && !data.canEditMedia) {
       main.innerHTML = emptyState("🔒", "You cannot edit this recipe", "Only its author and the site staff can change it.", `<a class="btn" href="#/recipe/${encodeURIComponent(editId)}">Back to the recipe</a>`);
       return;
@@ -1482,7 +1486,7 @@ async function pageLogin(mode) {
         </div>
         <div id="auth-errors"></div>
         ${signup && state.site && !state.site.signupsOpen ? `<div class="errors">New sign-ups are closed at the moment.</div>` : ""}
-        ${state.site && state.site.googleClientId ? `<div id="google-btn" class="google-btn"></div><div class="or-line"><span>${t("or")}</span></div>` : ""}
+        ${state.site && state.site.googleClientId ? `<a class="btn btn-lg google-btn" href="/api/auth/google/start">${GOOGLE_LOGO}<span>${t("Continue with Google")}</span></a><div class="or-line"><span>${t("or")}</span></div>` : ""}
         <form id="auth-form" novalidate>
           ${signup ? `<label class="field"><span>Your name</span><input type="text" name="displayName" maxlength="40" autocomplete="name" placeholder="e.g. Ali Valiyev"></label>
             <label class="field"><span>Email</span><input type="email" name="email" maxlength="100" autocomplete="email" required autocapitalize="none" spellcheck="false" placeholder="name@gmail.com"></label>` : ""}
@@ -1502,7 +1506,6 @@ async function pageLogin(mode) {
   $$("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
   const form = $("#auth-form");
   form.username.focus();
-  showGoogleButton();
   const forgot = $("#forgot-link");
   if (forgot) forgot.addEventListener("click", (e) => { e.preventDefault(); openForgotModal(form.username.value.trim()); });
   form.addEventListener("submit", async (e) => {
@@ -1530,36 +1533,156 @@ async function pageLogin(mode) {
   });
 }
 
-// "Sign in with Google": Google's own script draws the button and gives us a signed ticket (credential).
-// The C++ server checks that ticket with Google before it logs anyone in.
-function loadGoogleScript() {
-  if (window.google && window.google.accounts) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const tag = document.createElement("script");
-    tag.src = "https://accounts.google.com/gsi/client";
-    tag.async = true;
-    tag.onload = resolve;
-    tag.onerror = () => reject(new Error(t("Could not load Google sign-in.")));
-    document.head.appendChild(tag);
+// "Continue with Google" is a normal link to /api/auth/google/start: the C++ server sends the browser to
+// Google and checks the signed ticket Google sends back, so the button can look like the rest of the site.
+const GOOGLE_LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+
+// ======================================================================
+// Page: Community recipes (ranked by the C++ server, see src/core/Community.cpp)
+// ======================================================================
+const COMMUNITY_SORTS = [
+  ["foryou", "For you", "For you: well-liked recipes first, new recipes get a boost for about two weeks, and recipes you can already cook from your pantry move up."],
+  ["top", "Top rated", "Top rated: likes, dislikes and star reviews together, counted so that 40 likes out of 45 beats 1 like out of 1."],
+  ["new", "Newest", "Newest: the most recently shared recipes first."],
+  ["discussed", "Most discussed", "Most discussed: recipes with the most comments first."],
+];
+
+async function pageCommunity(sortArg) {
+  const sortInfo = COMMUNITY_SORTS.find(([key]) => key === sortArg) || COMMUNITY_SORTS[0];
+  const sort = sortInfo[0];
+  const data = await api.get("/api/community", { sort });
+  main.innerHTML = `
+    <div class="page-head community-hero"><div><h1>Community recipes</h1>
+      <p>Recipes shared by PantryPal cooks. Like, review and comment to help the best ones rise.</p></div>
+      ${state.me ? `<a class="btn btn-primary" href="#/new">＋ Share a recipe</a>` : `<a class="btn btn-primary" href="#/login/signup">Sign up to share a recipe</a>`}</div>
+    <div class="segmented sort-tabs" role="tablist" aria-label="Order">
+      ${COMMUNITY_SORTS.map(([key, label]) => `<button type="button" role="tab" class="${key === sort ? "on" : ""}" aria-selected="${key === sort}" data-sort="${key}">${label}</button>`).join("")}
+    </div>
+    <div class="toolbar"><input type="search" id="community-search" maxlength="60" placeholder="Search community recipes" aria-label="Search community recipes"></div>
+    <p class="how-ranked">${sortInfo[2]}</p>
+    <div id="community-grid"></div>`;
+  const grid = $("#community-grid");
+  const draw = (list) => {
+    grid.innerHTML = list.recipes.length
+      ? `<div class="grid">${list.recipes.map(recipeCard).join("")}</div>`
+      : emptyState("👥", "No community recipes yet", "Be the first to share one! Your recipe appears here for everyone.",
+        state.me ? `<a class="btn btn-primary" href="#/new">＋ Share a recipe</a>` : "");
+  };
+  draw(data);
+  $$("[data-sort]").forEach((b) => b.addEventListener("click", () => { location.hash = `#/community/${b.dataset.sort}`; }));
+  let timer = null;
+  $("#community-search").addEventListener("input", (e) => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try { draw(await api.get("/api/community", { sort, search: e.target.value })); }
+      catch (err) { if (!(err instanceof StaleError)) showError(err); }
+    }, 250);
   });
 }
-async function showGoogleButton() {
-  const box = $("#google-btn");
+
+// "3 h ago" (the words come from i18n.js, so it works in all three languages).
+function timeAgo(seconds) {
+  const ago = Math.max(0, Math.round(Date.now() / 1000 - seconds));
+  if (ago < 60) return t("just now");
+  if (ago < 3600) return t("{0} min ago", Math.floor(ago / 60));
+  if (ago < 86400) return t("{0} h ago", Math.floor(ago / 3600));
+  if (ago < 30 * 86400) return t("{0} d ago", Math.floor(ago / 86400));
+  return new Date(seconds * 1000).toISOString().slice(0, 10);
+}
+
+function commentHtml(c) {
+  return `<li class="comment" data-comment="${c.id}">
+    <div class="comment-head">
+      <strong translate="no">${esc(c.authorName || c.author)}</strong>
+      ${c.stars ? `<span class="stars-s" aria-label="${c.stars} stars">${"★".repeat(c.stars)}${"☆".repeat(5 - c.stars)}</span>` : ""}
+      <span class="muted small">${esc(timeAgo(c.time))}</span>
+      ${c.canDelete ? `<button type="button" class="btn btn-sm btn-ghost btn-danger del" data-del-comment="${c.id}" aria-label="Delete comment">🗑</button>` : ""}
+    </div>
+    <div class="comment-text" translate="no">${esc(c.text)}</div>
+  </li>`;
+}
+
+// Likes, star reviews and comments under every recipe.
+async function loadCommunityBox(r) {
+  const box = $("#community-box");
   if (!box) return;
+  let data;
   try {
-    await loadGoogleScript();
-    window.google.accounts.id.initialize({
-      client_id: state.site.googleClientId,
-      callback: async (answer) => {
-        try {
-          const res = await api.post("/api/auth/google", { credential: answer.credential });
-          await afterLogin(res.me, res.message);
-        } catch (err) { authFormErrors($("#auth-errors"), err); }
-      },
+    data = await api.get("/api/community/comments", { id: r.id });
+  } catch (err) {
+    if (!(err instanceof StaleError)) box.innerHTML = `<p class="muted">${esc(err.message)}</p>`;
+    return;
+  }
+  let stars = 0;
+  const draw = () => {
+    box.innerHTML = `
+      <h3>Likes and comments</h3>
+      <div class="vote-row">
+        <button type="button" class="btn vote-btn ${data.myVote === 1 ? "on" : ""}" data-vote="1" aria-pressed="${data.myVote === 1}" ${data.canVote ? "" : "disabled"} title="Like">👍 ${data.likes}</button>
+        <button type="button" class="btn vote-btn down ${data.myVote === -1 ? "on" : ""}" data-vote="-1" aria-pressed="${data.myVote === -1}" ${data.canVote ? "" : "disabled"} title="Dislike">👎 ${data.dislikes}</button>
+        ${!state.me ? `<span class="muted small"><a href="#/login">${t("Log in")}</a> · ${t("Log in to like, review and comment")}</span>`
+          : !data.canVote ? `<span class="muted small">This is your recipe.</span>` : ""}
+      </div>
+      ${state.me ? `<form class="comment-form" id="comment-form" novalidate>
+        <label class="field" style="margin:0"><span>Write a comment or review</span>
+          <textarea name="text" maxlength="600" placeholder="How did it turn out? Any tips?"></textarea></label>
+        <div class="row-end">
+          ${data.canVote ? `<span class="star-pick" role="group" aria-label="Stars (optional)">${[1, 2, 3, 4, 5].map((n) =>
+            `<button type="button" data-pick="${n}" class="${n <= stars ? "on" : ""}" aria-label="${n} star${n > 1 ? "s" : ""}">★</button>`).join("")}
+            <span class="muted small" style="align-self:center;margin-left:6px">${stars ? "" : t("optional")}</span></span>` : "<span></span>"}
+          <button class="btn btn-primary" type="submit">Post</button>
+        </div>
+      </form>` : ""}
+      <ul class="comment-list">${data.comments.length ? data.comments.map(commentHtml).join("") : `<li class="muted">No comments yet. Be the first!</li>`}</ul>`;
+
+    $$("[data-vote]", box).forEach((b) => b.addEventListener("click", async () => {
+      const wanted = Number(b.dataset.vote);
+      try {
+        const res = await api.post("/api/community/vote", { id: r.id, value: data.myVote === wanted ? 0 : wanted });
+        Object.assign(data, res);
+        draw();
+      } catch (err) { showError(err); }
+    }));
+    $$("[data-pick]", box).forEach((b) => b.addEventListener("click", () => {
+      const n = Number(b.dataset.pick);
+      stars = stars === n ? 0 : n; // clicking the same star again removes the stars
+      const text = $("#comment-form textarea", box).value;
+      draw();
+      $("#comment-form textarea", box).value = text;
+    }));
+    const form = $("#comment-form", box);
+    if (form) form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = form.text.value.trim();
+      if (!text) return toast(t("Please write a comment first."));
+      const button = $("button[type=submit]", form);
+      button.disabled = true;
+      try {
+        const res = await api.post("/api/community/comment", { id: r.id, text, stars });
+        data.comments.unshift(res.comment);
+        if (stars) {
+          $$("#rate [data-stars]").forEach((x) => x.classList.toggle("on", Number(x.dataset.stars) <= res.myRating));
+          const rateText = $("#rate-text");
+          if (rateText) rateText.textContent = `${(res.ratingTenths / 10).toFixed(1)} from ${plural(res.ratingCount, "rating")} · you gave ${res.myRating}`;
+        }
+        stars = 0;
+        draw();
+        toast(t("Thanks for your comment!"), "success");
+      } catch (err) {
+        button.disabled = false;
+        showError(err);
+      }
     });
-    window.google.accounts.id.renderButton(box, { theme: "outline", size: "large", width: Math.min(box.clientWidth || 320, 400),
-      text: "continue_with", locale: LANG });
-  } catch (err) { box.innerHTML = `<p class="hint">${esc(err.message)}</p>`; }
+    $$("[data-del-comment]", box).forEach((b) => b.addEventListener("click", async () => {
+      if (!confirm(t("Delete this comment?"))) return;
+      try {
+        await api.post("/api/community/comment/delete", { commentId: b.dataset.delComment });
+        data.comments = data.comments.filter((c) => String(c.id) !== b.dataset.delComment);
+        draw();
+      } catch (err) { showError(err); }
+    }));
+  };
+  draw();
 }
 
 function openForgotModal(prefill) {
@@ -1612,6 +1735,7 @@ async function pageNotice(kind) {
     "verify-failed": ["⚠️", "This link does not work", "It may be older than 3 days, or you changed your email since. Open My account to get a new link."],
     "unsubscribed": ["📭", "You are unsubscribed", "You will not get update emails anymore. You can turn them on again on the account page."],
     "unsubscribe-failed": ["⚠️", "This link does not work", "Log in and turn update emails off on the account page."],
+    "google-failed": ["⚠️", "Google sign-in did not work", "Please try again, or log in with your username and password."],
   };
   const [icon, title, text] = notes[kind] || notes["verify-failed"];
   if (state.me && kind === "verified") { try { applyMe(await api.get("/api/auth/me")); } catch { /* ignore */ } }
@@ -2222,7 +2346,9 @@ async function pageAbout() {
           <tr><td>Step videos</td><td>Structures, vectors, string searching, sorting (picks the clip for each step from its words)</td><td><code>core/Techniques.cpp</code>, <code>data/techniques.txt</code></td></tr>
           <tr><td>Accounts and security</td><td>Password hashing (salted PBKDF2-SHA256, written from scratch), HMAC-signed email links, sessions</td><td><code>core/Security.cpp</code>, <code>core/Accounts.cpp</code></td></tr>
           <tr><td>Emails and Google sign-in</td><td>Running another program (curl), temporary files, a queue with a background thread</td><td><code>web/Outbound.cpp</code></td></tr>
-          <tr><td>Testing</td><td>Macros, functions, assertions (437 automatic checks)</td><td><code>tests/tests.cpp</code></td></tr>
+          <tr><td>Community and ranking</td><td>Structures, maps, sorting with a comparison function, math (Wilson score, exponential decay)</td><td><code>core/Community.cpp</code></td></tr>
+          <tr><td>Three languages</td><td>Text files read into maps, word-by-word replacement</td><td><code>core/Translations.cpp</code></td></tr>
+          <tr><td>Testing</td><td>Macros, functions, assertions (708 automatic checks)</td><td><code>tests/tests.cpp</code></td></tr>
         </tbody></table></div>
     </section>
 
@@ -2257,14 +2383,14 @@ const routes = {
   home: pageHome, pantry: pagePantry, recipes: pageRecipes, recipe: pageRecipe, cook: pageCook,
   shopping: pageShopping, favorites: pageFavorites, stats: pageStats, new: () => pageNewRecipe(null), about: pageAbout,
   edit: pageNewRecipe, login: pageLogin, password: pagePassword, account: pageAccount, admin: pageAdmin, adminuser: pageAdminUser,
-  reset: pageReset, notice: pageNotice,
+  reset: pageReset, notice: pageNotice, community: pageCommunity,
 };
 // Pages guests may open without an account (the C++ server also allows only these for guests).
-const PUBLIC_ROUTES = ["login", "about", "recipes", "recipe", "cook", "reset", "notice"];
+const PUBLIC_ROUTES = ["login", "about", "recipes", "recipe", "cook", "reset", "notice", "community"];
 const TITLES = { home: "PantryPal", pantry: "My pantry", recipes: "Recipes", recipe: "Recipe", cook: "Cooking",
   shopping: "Shopping list", favorites: "Favorites", stats: "My kitchen", new: "Add a recipe", about: "About",
   edit: "Edit recipe", login: "Log in", password: "New password", account: "My account", admin: "Admin", adminuser: "User",
-  reset: "New password", notice: "Email" };
+  reset: "New password", notice: "Email", community: "Community" };
 let currentRoute = { name: "home", arg: null };
 
 function parseHash() {

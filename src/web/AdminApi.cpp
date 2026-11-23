@@ -5,6 +5,7 @@
 #include "Api.h"
 
 #include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -294,6 +295,8 @@ void Api::removeUserData(const std::string& username) {
     sessions_.removeUser(username);
     app_.ratings.removeUser(username);
     app_.saveRatings();
+    app_.community.removeUser(username);
+    app_.saveCommunity();
     // If the deleted user's files are the ones currently loaded, switch away first.
     if (app_.userFolder() == "users/" + username) app_.useUserFolder("users/" + currentUser_);
     std::error_code ignored;
@@ -526,6 +529,62 @@ HttpResponse Api::authGoogle() {
     saveAccounts();
     return loggedIn(account->username, true, created ? 201 : 200,
                     (created ? "Welcome to PantryPal, " : "Welcome back, ") + account->displayName + "!");
+}
+
+// ---------------- "Continue with Google" with our own button ----------------
+
+// Percent-encoding for a value inside a URL ("https://a/b" -> "https%3A%2F%2Fa%2Fb").
+static std::string urlEncode(const std::string& text) {
+    static const char* hex = "0123456789ABCDEF";
+    std::string out;
+    for (unsigned char c : text) {
+        if (std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') {
+            out += static_cast<char>(c);
+        } else {
+            out += '%';
+            out += hex[c >> 4];
+            out += hex[c & 15];
+        }
+    }
+    return out;
+}
+
+const long long GOOGLE_STATE_SECONDS = 10 * 60;
+
+std::string Api::googleRedirectUri() const { return siteUrl() + "/api/auth/google/callback"; }
+
+HttpResponse Api::authGoogleStart() {
+    if (googleClientId_.empty()) return redirectTo("/#/notice/google-failed");
+    // state = "expiry.signature". Google gives it back unchanged and also puts it into the ticket as the
+    // nonce, so a ticket made for another site or an old sign-in cannot be replayed here.
+    std::string expires = std::to_string(nowSeconds() + GOOGLE_STATE_SECONDS);
+    std::string state = expires + "." + linkToken("google", expires);
+    std::string url = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + urlEncode(googleClientId_) +
+                      "&redirect_uri=" + urlEncode(googleRedirectUri()) +
+                      "&response_type=id_token&response_mode=form_post&scope=openid%20email%20profile" +
+                      "&prompt=select_account&state=" + state + "&nonce=" + state;
+    return redirectTo(url);
+}
+
+HttpResponse Api::authGoogleCallback(const HttpRequest& r) {
+    std::string state = r.param("state");
+    size_t dot = state.find('.');
+    long long expires = 0;
+    try {
+        expires = dot == std::string::npos ? 0 : std::stoll(state.substr(0, dot));
+    } catch (...) {
+        expires = 0;
+    }
+    bool stateOk = expires > nowSeconds() && expires <= nowSeconds() + GOOGLE_STATE_SECONDS &&
+                   constantTimeEquals(state.substr(dot + 1), linkToken("google", state.substr(0, dot)));
+    if (!stateOk || r.param("id_token").empty()) return redirectTo("/#/notice/google-failed");
+    if (googleError_.empty() && googleWho_.nonce != state) googleError_ = "Google sign-in failed.";
+    HttpResponse answer = authGoogle();
+    if (answer.status >= 400) return redirectTo("/#/notice/google-failed");
+    // Logged in: keep the session cookie, but send the browser back to the website instead of JSON.
+    HttpResponse back = redirectTo("/#/");
+    back.headers["Set-Cookie"] = answer.headers["Set-Cookie"];
+    return back;
 }
 
 // ---------------- reading another user's files ----------------

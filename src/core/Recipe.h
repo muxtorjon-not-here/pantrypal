@@ -36,6 +36,7 @@ struct Recipe {
     std::string videoUrl;               // optional YouTube link showing the whole dish being cooked
     bool userCreated = false;           // true for recipes added by the user
     std::string author;                 // username of the person who added it ("" for built-in recipes)
+    std::string created;                // "YYYY-MM-DD" when a user shared it (community ranking); "" for built-in
 };
 
 // "vegan", "vegetarian" or "meat", worked out from the ingredient categories.

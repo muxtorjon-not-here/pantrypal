@@ -23,6 +23,11 @@ data/hidden_media.txt
 data/owner_password.txt
 data/users/
 data/uploads/
+data/community_votes.txt
+data/community_comments.txt
+data/outbox.txt
+data/secret.txt
+data/guest/
 state/
 
 # raw source clips and zips, not used by any recipe (too big for git)

@@ -94,6 +94,7 @@ private:
     std::string currentUser_;   // "" = not logged in
     std::string currentToken_;
     std::string clientIp_;      // network address of the person asking (for the login lock)
+    std::string lang_ = "en";   // language of the texts we send: en, ru or uz (X-Lang header)
     bool secureRequest_ = false; // reached us over https (cookies then get the Secure flag)
 
     HttpResponse dispatch(const HttpRequest& request);
@@ -121,6 +122,12 @@ private:
     HttpResponse authMode(const HttpRequest& request);
     HttpResponse authDelete(const HttpRequest& request);
     HttpResponse authGoogle();
+    // Our own "Continue with Google" button: /start sends the browser to Google, Google sends it back to
+    // /callback with a signed ticket. The 'state' value (signed with secret_, valid 10 minutes) proves
+    // that the sign-in was started on our site.
+    HttpResponse authGoogleStart();
+    HttpResponse authGoogleCallback(const HttpRequest& request);
+    std::string googleRedirectUri() const;
     HttpResponse authEmail(const HttpRequest& request);       // set / change the email address
     HttpResponse authResendVerification();
     HttpResponse authVerify(const HttpRequest& request);      // the link in the verification email
@@ -177,6 +184,15 @@ private:
     HttpResponse historyList();
     HttpResponse settingsUpdate(const HttpRequest& request);
 
+    // ---- community (CommunityApi.cpp) ----
+    HttpResponse communityList(const HttpRequest& request);     // community recipes, ranked
+    HttpResponse communityComments(const HttpRequest& request); // comments of one recipe
+    HttpResponse communityVote(const HttpRequest& request);     // like / dislike / take back
+    HttpResponse communityComment(const HttpRequest& request);  // new comment or review
+    HttpResponse communityDeleteComment(const HttpRequest& request);
+    std::map<std::string, long long> lastComment_;              // username -> time (no comment flooding)
+    void writeComment(JsonWriter& j, const Comment& c);
+
     // Reads the recipe form fields (name, minutes, ingredients, steps...) into 'recipe'.
     void readRecipeForm(const HttpRequest& request, Recipe& recipe, std::vector<std::string>& problems);
     bool canEditRecipe(const Recipe& recipe);
@@ -198,6 +214,8 @@ private:
     void writeShopping(JsonWriter& j);
     void writeStats(JsonWriter& j);
     void writeMe(JsonWriter& j);
+    // Ingredient name in the visitor's language (the English name stays the key for every action).
+    std::string label(const std::string& ingredientName) const { return app_.translations.ingredient(lang_, ingredientName); }
 };
 
 #endif
