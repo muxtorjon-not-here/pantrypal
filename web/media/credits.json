@@ -2,10 +2,10 @@
  "dishes": [
   {
    "recipe": "tomato-omelette",
-   "file": "Liat Portal for Foodie Disorder - Herb Omelette with Israeli Salad and Orange Juice.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Herb_Omelette_with_Israeli_Salad_and_Orange_Juice.jpg",
-   "license": "CC BY-SA 4.0",
-   "author": "HaJunkiyada"
+   "file": "Unsplash photo C2HUZQPZazw",
+   "page": "https://unsplash.com/photos/a-bowl-of-soup-C2HUZQPZazw",
+   "license": "Unsplash License",
+   "author": "Caroline Vass"
   },
   {
    "recipe": "fried-eggs-toast",
@@ -184,10 +184,10 @@
   },
   {
    "recipe": "garlic-paprika-chicken",
-   "file": "Chiken Steaks in Pakistan.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Chiken_Steaks_in_Pakistan.jpg",
-   "license": "CC BY 3.0",
-   "author": "FarhanTahir90"
+   "file": "Unsplash photo nRzh8hx_C7Y",
+   "page": "https://unsplash.com/photos/grilled-meat-on-black-tray-nRzh8hx_C7Y",
+   "license": "Unsplash License",
+   "author": "Harry Grout"
   },
   {
    "recipe": "chicken-curry",
@@ -198,10 +198,10 @@
   },
   {
    "recipe": "chickpea-curry",
-   "file": "Chana Masala - Mohammed - Spice Of Life 2024-05-27.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg",
-   "license": "CC0",
-   "author": "Andy Li"
+   "file": "Unsplash photo e8xPIrLL56E",
+   "page": "https://unsplash.com/photos/orange-dish-on-plate-e8xPIrLL56E",
+   "license": "Unsplash License",
+   "author": "Hermes Rivera"
   },
   {
    "recipe": "beef-potato-stew",
@@ -212,10 +212,10 @@
   },
   {
    "recipe": "homemade-burger",
-   "file": "Double Cheese Cheeseburger.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Double_Cheese_Cheeseburger.jpg",
-   "license": "CC BY-SA 2.0",
-   "author": "Michael Dorausch from Venice"
+   "file": "Unsplash photo RZjC6H7to1M",
+   "page": "https://unsplash.com/photos/burger-patty-on-board-RZjC6H7to1M",
+   "license": "Unsplash License",
+   "author": "Camila Melim"
   },
   {
    "recipe": "meatballs-tomato",
@@ -268,10 +268,10 @@
   },
   {
    "recipe": "stir-fried-cabbage",
-   "file": "Ginisang Repolyo (Sauteed Cabbage).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Ginisang_Repolyo_(Sauteed_Cabbage).jpg",
-   "license": "CC BY-SA 4.0",
-   "author": "Ralff Nestor Nacor"
+   "file": "Unsplash photo Rc1iuBwnb0A",
+   "page": "https://unsplash.com/photos/a-wooden-spoon-in-a-pot-of-food-Rc1iuBwnb0A",
+   "license": "Unsplash License",
+   "author": "Victor Birai"
   },
   {
    "recipe": "garlic-eggplant",
@@ -282,45 +282,45 @@
   },
   {
    "recipe": "mushroom-potato-pan",
-   "file": "Fried potatoes and mushrooms in a large pan, Leipzig Christmas market 2025.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Fried_potatoes_and_mushrooms_in_a_large_pan,_Leipzig_Christmas_market_2025.jpg",
-   "license": "CC BY 4.0",
-   "author": "Asif Masimov"
+   "file": "Unsplash photo j-LWI4iuVXc",
+   "page": "https://unsplash.com/photos/brown-and-green-food-on-white-ceramic-bowl-j-LWI4iuVXc",
+   "license": "Unsplash License",
+   "author": "cleo stracuzza"
   },
   {
    "recipe": "shepherd-salad",
-   "file": "Amanida turca.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Amanida_turca.jpg",
-   "license": "CC BY-SA 4.0",
-   "author": "E4024"
+   "file": "Unsplash photo EQM7FUWjCfQ",
+   "page": "https://unsplash.com/photos/sliced-tomato-and-green-vegetable-on-white-ceramic-bowl-EQM7FUWjCfQ",
+   "license": "Unsplash License",
+   "author": "Shalev Cohen"
   },
   {
    "recipe": "yogurt-fruit-bowl",
-   "file": "Double choc yogurt.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Double_choc_yogurt.jpg",
-   "license": "CC BY-SA 4.0",
-   "author": "1997SPP"
+   "file": "Unsplash photo JZg_eKT54Xg",
+   "page": "https://unsplash.com/photos/fruits-and-cereal-bowl-JZg_eKT54Xg",
+   "license": "Unsplash License",
+   "author": "Sven King"
   },
   {
    "recipe": "banana-milkshake",
-   "file": "Banana Milkshake with hundreds and thousands.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Banana_Milkshake_with_hundreds_and_thousands.jpg",
-   "license": "CC BY 2.0",
-   "author": "MyLifeStory from Bangsar, Malaysia"
+   "file": "Unsplash photo 64yyZGScq7U",
+   "page": "https://unsplash.com/photos/a-glass-of-milk-with-a-spoon-next-to-it-64yyZGScq7U",
+   "license": "Unsplash License",
+   "author": "Elena Leya"
   },
   {
    "recipe": "fruit-salad",
-   "file": "A bowl of fruits salad with avocado.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:A_bowl_of_fruits_salad_with_avocado.jpg",
-   "license": "CC BY-SA 4.0",
-   "author": "Halima Waziri"
+   "file": "Unsplash photo TR8Jm2ktHZg",
+   "page": "https://unsplash.com/photos/a-bowl-of-fresh-fruit-salad-with-oranges-and-kiwi-TR8Jm2ktHZg",
+   "license": "Unsplash License",
+   "author": "Paolo Bici"
   },
   {
    "recipe": "mug-cake",
-   "file": "Tassenkuchen .jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Tassenkuchen_.jpg",
-   "license": "CC BY-SA 4.0",
-   "author": "Mimschka"
+   "file": "Unsplash photo 0nCXdttXbZA",
+   "page": "https://unsplash.com/photos/two-white-ceramic-mug-with-chocolate-truffles-0nCXdttXbZA",
+   "license": "Unsplash License",
+   "author": "Hannah Pemberton"
   },
   {
    "recipe": "microwave-scrambled-eggs",
@@ -359,24 +359,24 @@
   },
   {
    "recipe": "pumpkin-soup",
-   "file": "Autumn Soup (Unsplash) cropped.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Autumn_Soup_(Unsplash)_cropped.jpg",
-   "license": "CC0",
-   "author": "Cala cala_maffia"
+   "file": "Unsplash photo JELuDsF96tA",
+   "page": "https://unsplash.com/photos/creamy-pumpkin-soup-with-parsley-and-bread-JELuDsF96tA",
+   "license": "Unsplash License",
+   "author": "Elena Leya"
   },
   {
    "recipe": "peanut-butter-banana-toast",
-   "file": "Peanut butter and banana sandwich on homemade bread - Massachusetts.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Peanut_butter_and_banana_sandwich_on_homemade_bread_-_Massachusetts.jpg",
-   "license": "CC0",
-   "author": "Daderot"
+   "file": "Unsplash photo AC_KUSF6JXw",
+   "page": "https://unsplash.com/photos/a-piece-of-bread-with-bananas-and-nuts-on-it-AC_KUSF6JXw",
+   "license": "Unsplash License",
+   "author": "Kashish Lamba"
   },
   {
    "recipe": "spinach-omelette",
-   "file": "Spinach omelette (3278835124).jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Spinach_omelette_(3278835124).jpg",
-   "license": "CC BY 2.0",
-   "author": "David Pursehouse from Kawasaki, Japan"
+   "file": "Unsplash photo SCZP5rvZINk",
+   "page": "https://unsplash.com/photos/a-white-plate-topped-with-an-omelet-and-greens-SCZP5rvZINk",
+   "license": "Unsplash License",
+   "author": "Bakd&Raw by Karolin Baitinger"
   },
   {
    "recipe": "kettle-noodle-cup",
