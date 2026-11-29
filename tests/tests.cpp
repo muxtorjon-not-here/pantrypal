@@ -568,7 +568,20 @@ static void testHttpAndJson() {
     CHECK_EQ(serveStaticFile(webDir.string(), "/media/clip.mp4", "bytes=20-").status, 416);
     CHECK_EQ(serveStaticFile(webDir.string(), "/media/clip.mp4", "").body.size(), static_cast<size_t>(10));
     CHECK_EQ(mimeTypeFor("/x.mp4"), std::string("video/mp4"));
+    CHECK_EQ(mimeTypeFor("/x.webm"), std::string("video/webm"));
+    CHECK_EQ(mimeTypeFor("/x.MOV"), std::string("video/quicktime"));
     std::filesystem::remove_all(webDir);
+
+    // Uploaded media is recognised by its first bytes, not by its name
+    auto bytes = [](const std::string& head) { return head + std::string(64, '\0'); };
+    CHECK_EQ(detectMediaType(bytes(std::string("\0\0\0\x18" "ftypisom", 12))), std::string("mp4"));
+    CHECK_EQ(detectMediaType(bytes(std::string("\0\0\0\x14" "ftypqt  ", 12))), std::string("mov"));
+    CHECK_EQ(detectMediaType(bytes(std::string("\0\0\0\x08" "wide", 8))), std::string("mov"));
+    CHECK_EQ(detectMediaType(bytes("\x1A\x45\xDF\xA3\x9F\x42\x82\x84webm")), std::string("webm"));
+    CHECK_EQ(detectMediaType(bytes("\x1A\x45\xDF\xA3\x9F\x42\x82\x88matroska")), std::string("mkv"));
+    CHECK_EQ(detectMediaType(bytes("\x30\x26\xB2\x75\x8E\x66\xCF\x11")), std::string("wmv"));
+    CHECK_EQ(detectMediaType(bytes("MZ\x90")), std::string("")); // a renamed .exe
+    CHECK_EQ(detectMediaType("\x1A\x45"), std::string(""));      // too short to tell
 
     HttpResponse traversal = serveStaticFile("web", "/../data/pantry.txt");
     CHECK_EQ(traversal.status, 403);

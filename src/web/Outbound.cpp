@@ -8,6 +8,7 @@
 #include <chrono>
 #include <ctime>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -56,6 +57,24 @@ int curlRequest(const std::string& url, const std::vector<std::string>& headers,
     int status = 0;
     if (!parseInt(trim(printed), status)) status = 0;
     return status;
+}
+
+bool convertVideoToMp4(const std::string& input, const std::string& output) {
+    // Both paths are built by the server (recipe id + step number), never typed by the user, so quoting is enough.
+    // -an is not used: clips are played muted, but keeping the sound costs little.
+    // +faststart puts the index at the front, so the browser can start playing before the whole file arrived.
+    std::string command = "ffmpeg -y -loglevel error -i \"" + input +
+                          "\" -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -c:a aac -movflags +faststart \"" +
+                          output + "\"";
+#ifdef _WIN32
+    command += " >NUL 2>&1";
+#else
+    command += " >/dev/null 2>&1";
+#endif
+    std::error_code ec;
+    bool ok = std::system(command.c_str()) == 0 && fs::file_size(output, ec) > 0 && !ec;
+    if (!ok) fs::remove(output, ec);
+    return ok;
 }
 
 // Appends one UTF-8 character for a \uXXXX escape (enough for names like "Алишер").

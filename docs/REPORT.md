@@ -211,7 +211,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 ## 9. Testing
 
 ### 9.1 Automatic tests
-`tests/tests.cpp` contains **708 checks** in 22 groups, all passing:
+`tests/tests.cpp` contains **718 checks** in 22 groups, all passing:
 
 | Group | Examples of what is checked |
 |---|---|
@@ -264,7 +264,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | 22 | Owner switches to Owner mode | Admin tab appears; Edit button on recipes | Pass |
 | 23 | Owner makes a user a moderator | Role saved, shown in the activity log | Pass |
 | 24 | Edit Tomato Omelette (12 min), upload a photo, then remove it | Change saved in `recipe_edits.txt`; original photo returns | Pass |
-| 25 | Upload a JPEG as a step video | "Step videos must be MP4 files." | Pass |
+| 25 | Upload a JPEG as a step video | "Step videos must be MP4, WebM, MOV, MKV or WMV files." | Pass |
 | 26 | Owner switches back to User mode | Admin tab and Edit buttons gone; admin API answers 403 | Pass |
 
 ## 10. Results and benefits
@@ -291,7 +291,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | 7 | Plan and data: recipe file format and structures | Done (`Recipe.h`, `data/*.txt`) |
 | 8-9 | Console core: menu, picker and matcher | Done (`main_console.cpp`, `Matcher.cpp`, `Ingredient.cpp`) |
 | 10-11 | Cook and save: steps, favorites, files, filters | Done (`UserData.cpp`, Student Mode) |
-| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 708 tests, online on Render) |
+| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 718 tests, online on Render) |
 | 14 | Final demo, report, presentation | This report and `docs/DEMO_SCRIPT.md` |
 
 | Member | Main responsibilities |

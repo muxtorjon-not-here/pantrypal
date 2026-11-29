@@ -2249,7 +2249,7 @@ function mediaManager(data) {
           <div class="media-step-text">${esc(s.text)}</div>
           <div class="btn-row">
             ${s.video ? `<a class="btn btn-sm btn-ghost" href="${esc(s.video)}" target="_blank" rel="noopener">▶ View</a>` : `<span class="pill">${s.animations.length ? "animation" : "no clip"}</span>`}
-            <label class="btn btn-sm file-btn">⬆ ${s.video ? "Replace" : "Upload"}<input type="file" accept="video/mp4" data-upload="video" data-step="${i + 1}" hidden></label>
+            <label class="btn btn-sm file-btn">⬆ ${s.video ? "Replace" : "Upload"}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/x-ms-wmv,.mp4,.webm,.mov,.mkv,.wmv" data-upload="video" data-step="${i + 1}" hidden></label>
             ${s.video ? `<button type="button" class="btn btn-sm btn-ghost btn-danger" data-remove="video" data-step="${i + 1}">Remove</button>` : ""}
             <span class="upload-progress small muted" data-progress="video-${i + 1}"></span>
           </div></li>`).join("")}</ol>
@@ -2267,8 +2267,10 @@ function attachMediaManager(root, recipeId, reload) {
     const limit = kind === "photo" ? 8 : 40;
     if (file.size > limit * 1024 * 1024) { showError(new Error(`That file is ${(file.size / 1048576).toFixed(1)} MB; the limit is ${limit} MB.`)); return; }
     try {
-      await uploadFile({ id: recipeId, kind, step }, file, (p) => { progress.textContent = `${p}%`; });
+      const result = await uploadFile({ id: recipeId, kind, step }, file, (p) => { progress.textContent = `${p}%`; });
       toast(kind === "photo" ? "Photo uploaded" : `Video for step ${step} uploaded`, "success");
+      // The C++ server says when it converted the clip to MP4 (or could not); show that too.
+      if (result && result.message && result.message !== "Uploaded.") toast(result.message);
       reload();
     } catch (err) { progress.textContent = ""; showError(err); }
   });

@@ -971,18 +971,35 @@ HttpResponse Api::adminRecipes() {
 // ---------------- photos and step videos ----------------
 
 // Checks the first bytes of a file, so a renamed .exe cannot be uploaded as a "photo".
-static std::string detectMediaType(const std::string& body) {
-    if (body.size() > 3 && static_cast<unsigned char>(body[0]) == 0xFF && static_cast<unsigned char>(body[1]) == 0xD8 &&
-        static_cast<unsigned char>(body[2]) == 0xFF)
-        return "jpg";
+// Every format starts with its own fixed "magic" bytes, so the file name is never trusted.
+std::string detectMediaType(const std::string& body) {
+    auto byteAt = [&](size_t i) { return static_cast<unsigned char>(body[i]); };
+    if (body.size() > 3 && byteAt(0) == 0xFF && byteAt(1) == 0xD8 && byteAt(2) == 0xFF) return "jpg";
     if (body.size() > 8 && body.compare(0, 8, "\x89PNG\r\n\x1a\n") == 0) return "png";
-    if (body.size() > 12 && body.compare(4, 4, "ftyp") == 0) return "mp4";
+    // MP4 and MOV are both "ISO media" files: bytes 4-7 say "ftyp", bytes 8-11 name the brand ("qt  " = QuickTime).
+    if (body.size() > 12 && body.compare(4, 4, "ftyp") == 0) return body.compare(8, 4, "qt  ") == 0 ? "mov" : "mp4";
+    // Old QuickTime files have no "ftyp" and start straight with a "moov"/"mdat"/"wide"/"free" box.
+    if (body.size() > 12) {
+        std::string box = body.substr(4, 4);
+        if (box == "moov" || box == "mdat" || box == "wide" || box == "free") return "mov";
+    }
+    // WebM and MKV are both Matroska (EBML header 1A 45 DF A3); the header names the "DocType" a bit later.
+    if (body.size() > 4 && byteAt(0) == 0x1A && byteAt(1) == 0x45 && byteAt(2) == 0xDF && byteAt(3) == 0xA3) {
+        std::string header = body.substr(0, std::min<size_t>(body.size(), 64));
+        return header.find("webm") != std::string::npos ? "webm" : "mkv";
+    }
+    // WMV is an ASF file, which starts with a fixed 16-byte id (we check the first 8).
+    if (body.size() > 16 && body.compare(0, 8, "\x30\x26\xB2\x75\x8E\x66\xCF\x11") == 0) return "wmv";
     return "";
+}
+
+static bool isVideoType(const std::string& type) {
+    return std::find(STEP_VIDEO_EXTENSIONS.begin(), STEP_VIDEO_EXTENSIONS.end(), type) != STEP_VIDEO_EXTENSIONS.end();
 }
 
 static const size_t MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
-// Works out which file a photo / step video request is about: "dishes/<id>.jpg" or "videos/<id>/step-N.mp4".
+// Works out which file a photo / step video request is about: "dishes/<id>.jpg" or "videos/<id>/step-N.<ext>".
 static std::string mediaPath(const Recipe& recipe, const std::string& kind, const std::string& stepText,
                              const std::string& extension, std::string& problem) {
     if (kind == "photo") return "dishes/" + recipe.id + "." + extension;
@@ -992,7 +1009,7 @@ static std::string mediaPath(const Recipe& recipe, const std::string& kind, cons
             problem = "Step number must be between 1 and " + std::to_string(recipe.steps.size()) + ".";
             return "";
         }
-        return "videos/" + recipe.id + "/step-" + std::to_string(step) + ".mp4";
+        return "videos/" + recipe.id + "/step-" + std::to_string(step) + "." + extension;
     }
     problem = "Unknown media kind (use photo or video).";
     return "";
@@ -1005,7 +1022,8 @@ HttpResponse Api::adminUpload(const HttpRequest& r) {
     std::string kind = r.param("kind");
     std::string type = detectMediaType(r.body);
     if (kind == "photo" && type != "jpg" && type != "png") return errorResponse("Photos must be JPEG or PNG files.");
-    if (kind == "video" && type != "mp4") return errorResponse("Step videos must be MP4 files.");
+    if (kind == "video" && !isVideoType(type))
+        return errorResponse("Step videos must be MP4, WebM, MOV, MKV or WMV files.");
     if (kind == "photo" && r.body.size() > MAX_PHOTO_BYTES) return errorResponse("Photos can be at most 8 MB.", 413);
 
     std::string problem;
@@ -1021,6 +1039,38 @@ HttpResponse Api::adminUpload(const HttpRequest& r) {
     if (!file.is_open()) return errorResponse("Could not save the file on the server.", 500);
     file.write(r.body.data(), static_cast<std::streamsize>(r.body.size()));
     file.close();
+
+    std::string note = "Uploaded.";
+    if (kind == "video" && (type == "mov" || type == "mkv" || type == "wmv")) {
+        // Browsers cannot play WMV, and many MOV/MKV files use codecs they do not know, so we turn them
+        // into MP4 with ffmpeg when the server has it. WebM already plays everywhere and is kept as it is.
+        std::string mp4Relative = relative.substr(0, relative.size() - type.size()) + "mp4";
+        std::string mp4Full = app_.stateDirectory() + "/uploads/" + mp4Relative;
+        std::string temporary = mp4Full + ".converting.mp4"; // never seen by the browser while ffmpeg works
+        if (convertVideoToMp4(full, temporary)) {
+            fs::remove(full, ec);
+            fs::rename(temporary, mp4Full, ec);
+            if (ec) return errorResponse("Could not save the converted video on the server.", 500);
+            rememberUpload(relative); // forgets the original, it is gone
+            relative = mp4Relative;
+            note = "Uploaded and converted to MP4.";
+        } else if (type == "wmv") {
+            fs::remove(full, ec);
+            return errorResponse("Browsers cannot play WMV and this server has no ffmpeg to convert it. "
+                                 "Please convert the video to MP4 or WebM first.");
+        } else {
+            note = "Uploaded (not converted: the server has no ffmpeg, so some browsers may not play this " + type +
+                   " file; MP4 or WebM is safest).";
+        }
+    }
+    if (kind == "video") { // only one clip per step: remove the same step in the other formats
+        std::string stem = relative.substr(0, relative.rfind('.') + 1);
+        for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+            if (stem + ext == relative) continue;
+            fs::remove(app_.stateDirectory() + "/uploads/" + stem + ext, ec);
+            rememberUpload(stem + ext);
+        }
+    }
     rememberUpload(relative);
     if (kind == "photo") rememberUpload("dishes/" + recipe->id + (type == "jpg" ? ".png" : ".jpg"));
     hiddenMedia_.erase(relative);
@@ -1028,7 +1078,7 @@ HttpResponse Api::adminUpload(const HttpRequest& r) {
     audit_.add(currentUser_, "upload-" + kind, relative + " (" + std::to_string(r.body.size() / 1024) + " KB)");
 
     JsonWriter j;
-    j.beginObject().key("ok").value(true).key("url").value(mediaUrl(relative)).key("message").value("Uploaded.").endObject();
+    j.beginObject().key("ok").value(true).key("url").value(mediaUrl(relative)).key("message").value(note).endObject();
     return jsonResponse(j);
 }
 
@@ -1042,9 +1092,11 @@ HttpResponse Api::adminRemoveMedia(const HttpRequest& r) {
     if (kind == "photo") {
         candidates = {"dishes/" + recipe->id + ".jpg", "dishes/" + recipe->id + ".png"};
     } else {
-        std::string relative = mediaPath(*recipe, kind, r.param("step"), "mp4", problem);
-        if (relative.empty()) return errorResponse(problem);
-        candidates = {relative};
+        for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+            std::string relative = mediaPath(*recipe, kind, r.param("step"), ext, problem);
+            if (relative.empty()) return errorResponse(problem);
+            candidates.push_back(relative);
+        }
     }
     bool removedUpload = false, hidShipped = false;
     std::error_code ec;

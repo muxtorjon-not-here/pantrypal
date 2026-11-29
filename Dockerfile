@@ -13,8 +13,8 @@ RUN sh build.sh && ./build/pantrypal_tests
 
 FROM debian:bookworm-slim
 # git is used by the cloud backup (PANTRYPAL_SYNC_REPO); curl sends emails / checks Google sign-in;
-# ca-certificates for https.
-RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates \
+# ca-certificates for https; ffmpeg turns uploaded MOV/MKV/WMV step videos into MP4 that browsers can play.
+RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates ffmpeg \
     && rm -rf /var/lib/apt/lists/* && useradd --create-home pantrypal
 WORKDIR /app
 COPY --from=build /src/build/pantrypal_server ./pantrypal_server

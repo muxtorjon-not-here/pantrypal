@@ -37,7 +37,7 @@ Set the run configuration's **working directory to the project folder** so the p
 | Command | What it does |
 |---|---|
 | `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
-| `build\pantrypal_tests.exe` | Runs the 708 automatic checks |
+| `build\pantrypal_tests.exe` | Runs the 718 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
 
@@ -105,7 +105,7 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 - Every rule is enforced in C++ (`src/web/AdminApi.cpp`); the browser only hides buttons.
 
 ### Extra features we added
-- **Real cooking videos for steps**: 341 of the 385 steps have a short looping overhead clip (`web/media/videos/<recipe-id>/step-<N>.mp4`). The C++ server checks which clip files exist and sends the link with each step; the page plays a clip only while it is on screen.
+- **Real cooking videos for steps**: 341 of the 385 steps have a short looping overhead clip (`web/media/videos/<recipe-id>/step-<N>.mp4`). The C++ server checks which clip files exist and sends the link with each step; the page plays a clip only while it is on screen. Admins can upload step videos as MP4, WebM, MOV, MKV or WMV; the server recognises the format by its first bytes and converts MOV/MKV/WMV to MP4 with ffmpeg when it is installed (it is in the Docker image).
 - **Animated pictures for the other steps**: 69 shaded SVG animations (about 1 MB in total, with gradients, soft shadows and wood grain) drawn from reusable parts (board and knife, pan, pot, bowl, oven, steamer). The C++ program reads each step and picks the matching animation(s). "Peel the potatoes and cut them into sticks" plays a peeling clip, then a potato-cutting clip. A clip is only shown if it fits the recipe's equipment, so a microwave recipe shows a microwave, never a frying pan. Steps with no fitting clip show the dish photo instead of a wrong video.
 - **Real photos of every dish** (free-licensed, from Wikimedia Commons), credited on the About page.
 - **Expiry dates and "Use soon"**: give pantry items an expiry date. Recipes that use food about to go off are ranked higher and marked 🕒, and the home page warns you. This targets the *less food waste* outcome directly.
@@ -163,7 +163,7 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
 | `src/console/main_console.cpp` | Console menu version |
-| `tests/tests.cpp` | 708 automatic checks (own mini test framework) |
+| `tests/tests.cpp` | 718 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
 | `web/` | HTML, CSS, JavaScript (`app.js` pages, `i18n.js` English/Russian/Uzbek texts) and the illustration from our slides |
 | `web/media/dishes/` | One real photo per recipe (`<recipe-id>.jpg`) |
@@ -224,7 +224,7 @@ Delete them to start fresh.
 * Files: bad lines in data files are reported and skipped; bad values in `settings.txt` fall back to safe defaults.
 
 ## Tests
-`build\pantrypal_tests.exe` runs 708 checks covering string helpers, dates (leap years), typo correction,
+`build\pantrypal_tests.exe` runs 718 checks covering string helpers, dates (leap years), typo correction,
 recipe parsing (including broken files), recipe save/load round-trip, the matcher and every Student Mode filter,
 save/load of all user files, the full cook → shopping → pantry workflow, HTTP parsing, JSON output, path-traversal
 protection, step timers in seconds, YouTube link checks, HTTP range requests, the step-animation matcher (including "no frying pan in a microwave recipe"),

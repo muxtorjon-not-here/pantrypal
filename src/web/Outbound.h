@@ -21,6 +21,10 @@
 int curlRequest(const std::string& url, const std::vector<std::string>& headers, const std::string& body,
                 std::string& response);
 
+// Runs ffmpeg to turn a video (MKV, MOV, WMV...) into an MP4 (H.264 + AAC) that every browser can play.
+// Returns false when ffmpeg is not installed or the conversion failed (then 'output' does not exist).
+bool convertVideoToMp4(const std::string& input, const std::string& output);
+
 // Reads "key": "value" (or "key": 123 / true) from a flat JSON object. Returns "" if missing.
 // Enough for the short answers of Google and Brevo; it is not a full JSON parser.
 std::string jsonField(const std::string& json, const std::string& key);

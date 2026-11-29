@@ -24,6 +24,12 @@ HttpResponse jsonResponse(const JsonWriter& j, int status = 200);
 HttpResponse errorResponse(const std::string& message, int status = 400);
 HttpResponse okResponse(const std::string& message);
 
+// Looks at the first bytes of an uploaded file: "jpg", "png", "mp4", "mov", "webm", "mkv", "wmv" or "" (unknown).
+std::string detectMediaType(const std::string& body);
+
+// File endings a step video may have, in the order stepVideoUrl looks for them (mp4 plays everywhere).
+const std::vector<std::string> STEP_VIDEO_EXTENSIONS = {"mp4", "webm", "mov", "mkv", "wmv"};
+
 const std::string SESSION_COOKIE = "pp_session";
 
 class Api {
@@ -203,6 +209,7 @@ private:
     std::string photoUrl(const std::string& recipeId) const; // "" if there is no photo
     std::string stepVideoUrl(const std::string& recipeId, int stepNumber) const; // "" if no clip
     bool isUploaded(const std::string& relative) const;
+    bool stepVideoUploaded(const std::string& recipeId, int stepNumber) const; // any of STEP_VIDEO_EXTENSIONS
     bool mediaExists(const std::string& relativePath) const;
     void saveHiddenMedia() const;
 

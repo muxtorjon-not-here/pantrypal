@@ -295,9 +295,26 @@ std::string Api::photoUrl(const std::string& recipeId) const {
 }
 
 // Real cooking clip for one step: media/videos/<recipe-id>/step-<N>.mp4 (N starts at 1).
+// Uploaded clips may also be .webm/.mov/.mkv/.wmv (when the server had no ffmpeg to convert them).
 // Only some steps have a clip, so we check the disk; the page falls back to the SVG animation.
 std::string Api::stepVideoUrl(const std::string& recipeId, int stepNumber) const {
-    return mediaUrl("videos/" + recipeId + "/step-" + std::to_string(stepNumber) + ".mp4");
+    std::string stem = "videos/" + recipeId + "/step-" + std::to_string(stepNumber) + ".";
+    // An upload wins over a shipped clip, even when the shipped one is .mp4 and the upload is .webm.
+    for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+        if (isUploaded(stem + ext)) return mediaUrl(stem + ext);
+    }
+    for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+        std::string url = mediaUrl(stem + ext);
+        if (!url.empty()) return url;
+    }
+    return "";
+}
+
+bool Api::stepVideoUploaded(const std::string& recipeId, int stepNumber) const {
+    for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+        if (isUploaded("videos/" + recipeId + "/step-" + std::to_string(stepNumber) + "." + ext)) return true;
+    }
+    return false;
 }
 
 void Api::saveHiddenMedia() const {
@@ -645,7 +662,7 @@ HttpResponse Api::recipeDetail(const HttpRequest& request) {
         j.beginObject().key("text").value(stepTexts[static_cast<size_t>(stepNumber - 1)]).key("timerSeconds").value(step.timerSeconds);
         j.key("english").value(step.text); // the recipe editor always edits the English text
         j.key("video").value(stepVideoUrl(recipe->id, stepNumber)); // "" = no clip, use the animation
-        j.key("videoUploaded").value(isUploaded("videos/" + recipe->id + "/step-" + std::to_string(stepNumber) + ".mp4"));
+        j.key("videoUploaded").value(stepVideoUploaded(recipe->id, stepNumber));
         // Step animations chosen by the C++ technique matcher (only files that really exist on disk).
         j.key("animations").beginArray();
         for (const Technique* t : app_.techniques.forStep(step.text, recipe->equipment)) {

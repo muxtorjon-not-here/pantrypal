@@ -152,6 +152,11 @@ std::string mimeTypeFor(const std::string& path) {
     if (endsWith(".json")) return "application/json; charset=utf-8";
     if (endsWith(".png")) return "image/png";
     if (endsWith(".mp4")) return "video/mp4";
+    if (endsWith(".webm")) return "video/webm";
+    // Chrome and Firefox play most .mkv files when they are announced as WebM (both are Matroska).
+    if (endsWith(".mkv")) return "video/webm";
+    if (endsWith(".mov")) return "video/quicktime";
+    if (endsWith(".wmv")) return "video/x-ms-wmv";
     if (endsWith(".jpg") || endsWith(".jpeg")) return "image/jpeg";
     if (endsWith(".svg")) return "image/svg+xml";
     if (endsWith(".ico")) return "image/x-icon";
