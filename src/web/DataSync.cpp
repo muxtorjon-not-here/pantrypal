@@ -126,6 +126,25 @@ bool DataSync::pushNow(Api& api) {
     if (!committed && !unpushed_) return true; // nothing new
     // A commit whose upload failed earlier is uploaded now, even if nothing changed since.
     unpushed_ = !run("push -q origin HEAD:main");
+    if (unpushed_) {
+        // Usually "rejected": the backup has commits we don't have. That happens at every deploy, because
+        // Render starts the new server (which downloads the backup) before the old one uploads its last
+        // changes. Without this step every later upload would be rejected and the next restart would lose
+        // everything since the deploy. So we merge their commits in: files that only one side changed are
+        // simply combined (e.g. a photo uploaded on the old server); if both changed the same lines, our
+        // newer version wins (-X ours). The merged files on disk are read again at the next restart.
+        api.runLocked([&] {
+            if (run("fetch -q origin main") &&
+                run("-c user.name=PantryPal -c user.email=pantrypal@users.noreply.github.com merge -q --no-edit "
+                    "--allow-unrelated-histories -X ours FETCH_HEAD")) {
+                unpushed_ = !run("push -q origin HEAD:main");
+            } else {
+                std::string reason = lastError_;
+                run("merge --abort"); // never leave a half-finished merge behind
+                lastError_ = reason;  // report why the merge failed, not the abort
+            }
+        });
+    }
     lastUploadFailed_ = unpushed_;
     if (!unpushed_) lastUpload_ = static_cast<long long>(std::time(nullptr));
     return !unpushed_;

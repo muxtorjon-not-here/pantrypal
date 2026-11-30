@@ -27,6 +27,10 @@ public:
     void markChanged() { changed_ = true; }
     // One line for the owner's admin page. Starts with "OK" when the last upload worked.
     std::string status() const;
+    // Commits the state folder and uploads it now. If the backup moved on meanwhile (during a deploy the old
+    // server uploads its last changes AFTER the new one downloaded), both versions are merged first.
+    // Public so the tests can call it.
+    bool pushNow(Api& api);
 
 private:
     std::string stateDir_;
@@ -39,7 +43,6 @@ private:
     mutable std::string lastError_;   // git's message for the last failed command (token hidden)
     std::string reportedError_;       // last error printed, so the log is not flooded
     bool run(const std::string& gitArguments) const; // runs "git -C <state> ...", remembers the error
-    bool pushNow(Api& api);
     std::string pullFromRepository();
 };
 

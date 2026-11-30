@@ -965,6 +965,14 @@ static void testMultiUserApp() {
     std::filesystem::remove_all(dir);
 }
 
+// Deletes a folder even when git made some files read-only (Windows refuses to delete those).
+static void removeFolder(const std::filesystem::path& dir) {
+    std::error_code ignored;
+    for (auto it = std::filesystem::recursive_directory_iterator(dir, ignored); it != std::filesystem::recursive_directory_iterator(); it.increment(ignored))
+        std::filesystem::permissions(it->path(), std::filesystem::perms::owner_all, std::filesystem::perm_options::add, ignored);
+    std::filesystem::remove_all(dir, ignored);
+}
+
 // ---- end-to-end: the same requests the browser sends ----
 static HttpRequest req(const std::string& method, const std::string& path,
                        const std::map<std::string, std::string>& form = {}, const std::string& cookie = "") {
@@ -1019,6 +1027,35 @@ static void testWebsiteApi() {
     std::string safe = redactSecrets("fatal: unable to access '" + url + "': 403\nremote: Permission denied\n", url);
     CHECK(safe.find("SECRET123") == std::string::npos);
     CHECK(safe.find("Permission denied") != std::string::npos);
+    {   // A deploy: the new server downloads the backup, THEN the old one uploads its last photo.
+        // The new server's next upload must merge that in instead of being rejected forever.
+        std::filesystem::path base = std::filesystem::temp_directory_path() / "pantrypal_test_sync";
+        removeFolder(base);
+        std::filesystem::create_directories(base);
+        std::string remote = (base / "remote.git").generic_string();
+        CHECK_EQ(std::system(("git init -q --bare \"" + remote + "\"").c_str()), 0);
+        std::string url = "file:///" + remote;
+        auto write = [](const std::filesystem::path& file, const std::string& text) {
+            std::filesystem::create_directories(file.parent_path());
+            std::ofstream(file) << text;
+        };
+        DataSync oldServer((base / "old").string(), url);
+        oldServer.pullAtStartup();
+        write(base / "old" / "accounts.txt", "ali\n");
+        CHECK(oldServer.pushNow(api));
+        DataSync newServer((base / "new").string(), url);
+        CHECK(newServer.pullAtStartup().find("downloaded") != std::string::npos);
+        write(base / "old" / "uploads" / "dishes" / "plov.jpg", "photo");  // uploaded just before the switch
+        CHECK(oldServer.pushNow(api));
+        write(base / "new" / "users" / "ali" / "pantry.txt", "egg\n");
+        CHECK(newServer.pushNow(api));                                    // merged, not rejected
+        DataSync restarted((base / "after").string(), url);
+        restarted.pullAtStartup();
+        CHECK(std::filesystem::exists(base / "after" / "uploads" / "dishes" / "plov.jpg"));
+        CHECK(std::filesystem::exists(base / "after" / "users" / "ali" / "pantry.txt"));
+        CHECK(std::filesystem::exists(base / "after" / "accounts.txt"));
+        removeFolder(base);
+    }
 
     CHECK_EQ(api.handle(req("GET", "/api/pantry")).status, 401);  // must log in
     CHECK_EQ(api.handle(req("GET", "/api/recipes")).status, 200); // guests may look at recipes
