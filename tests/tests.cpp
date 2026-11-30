@@ -1034,7 +1034,8 @@ static void testWebsiteApi() {
         std::filesystem::create_directories(base);
         std::string remote = (base / "remote.git").generic_string();
         CHECK_EQ(std::system(("git init -q --bare \"" + remote + "\"").c_str()), 0);
-        std::string url = "file:///" + remote;
+        // Linux paths already start with '/' (file:///tmp/...), Windows ones with a drive (file:///C:/...).
+        std::string url = (remote[0] == '/' ? "file://" : "file:///") + remote;
         auto write = [](const std::filesystem::path& file, const std::string& text) {
             std::filesystem::create_directories(file.parent_path());
             std::ofstream(file) << text;
