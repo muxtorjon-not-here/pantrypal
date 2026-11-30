@@ -72,7 +72,7 @@ On Render, DataSync pulls and pushes this folder to a private git repo (`PANTRYP
 ## Live site and access (never print secrets; never put them in the repo)
 **Live site and deploys**
 - Live: https://pantrypal-9650.onrender.com. It is Render service `srv-dbvumhvlk1mc73bttll0` (owner id `tea-dbm5b6g8v5cc73dkfd40`), on the free plan, built from the Dockerfile.
-- Pushing to `main` of `muxtorjon-not-here/pantrypal` auto-deploys in about 3 minutes. Pushing is shipping: do it only when the user asks.
+- Pushing to `main` of `muxtorjon-not-here/pantrypal` auto-deploys in about 3 minutes. Pushing is shipping.
 - To check that a deploy is live, grep the served `/app.js` for the new code.
 
 **Secrets**
@@ -112,7 +112,7 @@ On Render, DataSync pulls and pushes this folder to a private git repo (`PANTRYP
 - Recipe `video =` must be a clear YouTube link (https://www.youtube.com/watch?v=...)
 - Photos: free-licensed only (Wikimedia/Pexels), never Google Images
 - After changing features, update README/REPORT/DEMO_SCRIPT test counts if they change
-- Don't commit unless asked
+- Ship every finished change without asking (user's standing instruction, 2026-11-30). Build warning-free, get `0 failed`, check the UI in the browser if it changed, then commit and push to `main`. Then confirm the deploy is live and tell the user what shipped. Never ship failing tests. Never ship while the live backup is broken: a deploy wipes the live state. Don't commit untracked folders you didn't create (e.g. `docs/review/`, `docs/video-prompts/`)
 
 ## Working style (save tokens)
 - Be brief. Do the task, verify (build + tests, browser only if UI changed), report in a few lines.
