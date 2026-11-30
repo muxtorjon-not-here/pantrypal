@@ -952,6 +952,16 @@ static void testMultiUserApp() {
     std::string shippedText((std::istreambuf_iterator<char>(shipped)), std::istreambuf_iterator<char>());
     CHECK(shippedText.find("id = te") != std::string::npos);
     shipped.close();
+    // ...and can bring it back from recipes.txt; that also survives a restart.
+    CHECK_EQ(third.shippedRecipeName("te"), std::string("Tomato Eggs"));
+    CHECK_EQ(third.restoreRecipe("te"), std::string(""));
+    CHECK(third.recipes.find("te") != nullptr);
+    CHECK(third.deletedRecipeIds().empty());
+    CHECK(!third.restoreRecipe("te").empty()); // not deleted any more
+    PantryPalApp fourth(dir.string(), (dir / "state").string());
+    std::vector<std::string> m4;
+    CHECK(fourth.load(m4));
+    CHECK(fourth.recipes.find("te") != nullptr);
     std::filesystem::remove_all(dir);
 }
 
@@ -1497,6 +1507,12 @@ static void testCommunityAndTranslations() {
     CHECK_EQ(api.handle(req("POST", "/api/recipes/delete", {{"id", "te"}}, boss)).status, 200);
     CHECK(app.recipes.find("te") == nullptr);
     CHECK_EQ(api.handle(req("POST", "/api/recipes/delete", {{"id", "te"}}, boss)).status, 404);
+    // The owner panel lists it as deleted and can restore it; normal users cannot.
+    CHECK(has(api.handle(req("GET", "/api/admin/recipes", {}, boss)), "\"deleted\":[{\"id\":\"te\""));
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/restore", {{"id", "te"}}, fan)).status, 403);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/restore", {{"id", "te"}}, boss)).status, 200);
+    CHECK(app.recipes.find("te") != nullptr);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/restore", {{"id", "te"}}, boss)).status, 400);
     HttpRequest forged = back;
     forged.form["state"] = "9999999999.abc";                    // not signed by us
     CHECK_EQ(api.handle(forged).headers["Location"], std::string("/#/notice/google-failed"));

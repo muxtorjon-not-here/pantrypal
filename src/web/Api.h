@@ -158,6 +158,7 @@ private:
     HttpResponse adminResetPassword(const HttpRequest& request);
     HttpResponse adminDeleteUser(const HttpRequest& request);
     HttpResponse adminRecipes();
+    HttpResponse adminRestoreRecipe(const HttpRequest& request);
     HttpResponse adminUpload(const HttpRequest& request);
     HttpResponse adminRemoveMedia(const HttpRequest& request);
     HttpResponse adminSite(const HttpRequest& request);

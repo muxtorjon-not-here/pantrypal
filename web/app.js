@@ -2064,13 +2064,25 @@ async function adminRecipes(body) {
     <div class="card table-wrap" style="padding:6px 8px"><table class="table">
       <thead><tr><th></th><th>Recipe</th><th>Source</th><th>Video</th><th>Step clips</th><th>Rating</th><th></th></tr></thead>
       <tbody id="recipe-rows"></tbody></table></div>
-    <p class="hint">Edit a recipe to change its text, steps, timers and YouTube link${data.canMedia ? ", or to upload a dish photo and step videos" : ""}.</p>`;
+    <p class="hint">Edit a recipe to change its text, steps, timers and YouTube link${data.canMedia ? ", or to upload a dish photo and step videos" : ""}.</p>
+    ${data.deleted.length ? `<section class="card" style="margin-top:16px"><h2>${t("Deleted built-in recipes")}</h2>
+      <p class="muted small">${t("Restoring brings the shipped recipe back with its photos and videos. Its old ratings and comments are gone")}.</p>
+      <ul class="plain">${data.deleted.map((d) => `<li style="display:flex;gap:10px;align-items:center;margin:6px 0">
+        <span style="flex:1"><strong>${esc(d.name || d.id)}</strong> <span class="muted small">${esc(d.id)}</span></span>
+        <button class="btn btn-sm" data-restore="${esc(d.id)}">↩ ${t("Restore")}</button></li>`).join("")}</ul></section>` : ""}`;
   draw();
   $("#recipe-search").addEventListener("input", (e) => { filter = e.target.value.trim(); draw(); });
   $("#recipe-filter").addEventListener("change", (e) => { only = e.target.value; draw(); });
   body.addEventListener("click", (e) => {
     const b = e.target.closest("[data-del]");
     if (b) confirmDeleteRecipe(b.dataset.del, b.dataset.name, () => render());
+    const restore = e.target.closest("[data-restore]");
+    if (restore) {
+      restore.disabled = true;
+      api.post("/api/admin/recipes/restore", { id: restore.dataset.restore })
+        .then(() => { toast(t("Recipe restored")); render(); })
+        .catch((err) => { restore.disabled = false; showError(err); });
+    }
   });
 }
 

@@ -630,6 +630,7 @@ HttpResponse Api::adminRoute(const HttpRequest& r) {
     if (post && p == "/api/admin/resetPassword") return adminResetPassword(r);
     if (post && p == "/api/admin/deleteUser") return adminDeleteUser(r);
     if (get && p == "/api/admin/recipes") return adminRecipes();
+    if (post && p == "/api/admin/recipes/restore") return adminRestoreRecipe(r);
     if (post && p == "/api/admin/upload") return adminUpload(r);
     if (post && p == "/api/admin/media/remove") return adminRemoveMedia(r);
     if (p == "/api/admin/site" && (get || post)) return adminSite(r);
@@ -964,8 +965,25 @@ HttpResponse Api::adminRecipes() {
     j.key("canEdit").value(can(Perm::EditRecipes));
     j.key("canMedia").value(can(Perm::EditMedia));
     j.key("canDelete").value(can(Perm::ModerateRecipes));
+    // Deleted built-in recipes, so they can be restored (only for people who may delete).
+    j.key("deleted").beginArray();
+    if (can(Perm::ModerateRecipes)) {
+        for (const std::string& id : app_.deletedRecipeIds()) {
+            j.beginObject().key("id").value(id).key("name").value(app_.shippedRecipeName(id)).endObject();
+        }
+    }
+    j.endArray();
     j.endObject();
     return jsonResponse(j);
+}
+
+HttpResponse Api::adminRestoreRecipe(const HttpRequest& r) {
+    if (!can(Perm::ModerateRecipes)) return errorResponse("You may not restore recipes.", 403);
+    std::string id = r.param("id");
+    std::string problem = app_.restoreRecipe(id);
+    if (!problem.empty()) return errorResponse(problem, 400);
+    audit_.add(currentUser_, "restore-recipe", id);
+    return okResponse("Recipe restored.");
 }
 
 // ---------------- photos and step videos ----------------

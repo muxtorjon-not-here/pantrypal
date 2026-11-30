@@ -190,6 +190,29 @@ bool PantryPalApp::deleteRecipe(const std::string& id) {
     return true;
 }
 
+std::string PantryPalApp::shippedRecipeName(const std::string& id) const {
+    RecipeBook shipped;
+    shipped.loadFromFile(path("recipes.txt"), catalog, false);
+    const Recipe* recipe = shipped.find(id);
+    return recipe == nullptr ? "" : recipe->name;
+}
+
+std::string PantryPalApp::restoreRecipe(const std::string& id) {
+    auto it = std::find(deletedIds_.begin(), deletedIds_.end(), id);
+    if (it == deletedIds_.end()) return "This recipe is not deleted.";
+    if (recipes.find(id) != nullptr) return "A recipe with this id already exists.";
+    // Read the shipped version again: the deleted one is no longer in memory.
+    RecipeBook shipped;
+    if (!shipped.loadFromFile(path("recipes.txt"), catalog, false)) return "Cannot open recipes.txt.";
+    const Recipe* original = shipped.find(id);
+    if (original == nullptr) return "This recipe is no longer in recipes.txt.";
+    std::vector<std::string> problems = recipes.add(*original, catalog);
+    if (!problems.empty()) return problems[0];
+    deletedIds_.erase(it);
+    saveDeletedRecipes();
+    return "";
+}
+
 bool PantryPalApp::saveAll() const {
     bool ok = savePantry();
     ok = saveFavorites() && ok;

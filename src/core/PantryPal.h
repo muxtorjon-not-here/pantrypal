@@ -70,6 +70,12 @@ public:
     // so recipes.txt stays as shipped and the recipe stays gone after a restart. False if not found.
     bool deleteRecipe(const std::string& id);
     bool saveDeletedRecipes() const;
+    // Brings a deleted built-in recipe back from recipes.txt (as shipped: edits, ratings and comments
+    // were removed when it was deleted). Returns "" on success, otherwise the problem.
+    std::string restoreRecipe(const std::string& id);
+    const std::vector<std::string>& deletedRecipeIds() const { return deletedIds_; }
+    // Name of a deleted built-in recipe, read from recipes.txt ("" if unknown).
+    std::string shippedRecipeName(const std::string& id) const;
     bool isEdited(const std::string& id) const;
 
     // ---- high-level actions ----

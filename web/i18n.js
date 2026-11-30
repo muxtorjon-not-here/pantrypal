@@ -305,6 +305,10 @@ const PHRASES = [
   ["Please fix the following", "Исправьте, пожалуйста", "Iltimos, quyidagilarni tuzating"],
   ["You cannot edit this recipe", "Вы не можете изменить этот рецепт", "Siz bu retseptni tahrirlay olmaysiz"],
   ["Recipe deleted", "Рецепт удалён", "Retsept o'chirildi"],
+  ["Recipe restored", "Рецепт восстановлен", "Retsept tiklandi"],
+  ["Restore", "Восстановить", "Tiklash"],
+  ["Deleted built-in recipes", "Удалённые встроенные рецепты", "O'chirilgan o'rnatilgan retseptlar"],
+  ["Restoring brings the shipped recipe back with its photos and videos. Its old ratings and comments are gone", "Восстановление возвращает исходный рецепт с фото и видео. Старые оценки и комментарии не вернутся", "Tiklash asl retseptni rasm va videolari bilan qaytaradi. Eski baholar va izohlar qaytmaydi"],
   ["Photo", "Фото", "Rasm"],
   ["Video", "Видео", "Video"],
 
