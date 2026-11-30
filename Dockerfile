@@ -1,7 +1,8 @@
 # PantryPal web server as a container (used by Render.com, works on any Docker host).
 # Stage 1 compiles the C++ code and runs the tests; stage 2 only contains the program and the website files.
 FROM debian:bookworm-slim AS build
-RUN apt-get update && apt-get install -y --no-install-recommends g++ && rm -rf /var/lib/apt/lists/*
+# git: the tests check the cloud backup (DataSync) against a local git repository.
+RUN apt-get update && apt-get install -y --no-install-recommends g++ git && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY src ./src
 COPY tests ./tests
