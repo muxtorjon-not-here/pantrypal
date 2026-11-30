@@ -247,6 +247,16 @@ bool RecipeBook::removeUserRecipe(const std::string& id) {
     return false;
 }
 
+bool RecipeBook::removeRecipe(const std::string& id) {
+    for (size_t i = 0; i < recipes_.size(); i++) {
+        if (recipes_[i].id == id) {
+            recipes_.erase(recipes_.begin() + static_cast<long>(i));
+            return true;
+        }
+    }
+    return false;
+}
+
 const Recipe* RecipeBook::find(const std::string& id) const {
     for (const Recipe& recipe : recipes_) {
         if (recipe.id == id) return &recipe;

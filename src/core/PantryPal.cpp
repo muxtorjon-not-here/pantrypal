@@ -65,6 +65,17 @@ bool PantryPalApp::load(std::vector<std::string>& messages) {
         }
         for (const std::string& e : edits.errors()) messages.push_back("[recipe edits] " + e);
     }
+    // Built-in recipes deleted on the website: one id per line, '#' starts a comment.
+    std::ifstream deleted(statePath("deleted_recipes.txt"));
+    std::string line;
+    while (std::getline(deleted, line)) {
+        std::string id = trim(line);
+        if (id.empty() || id[0] == '#') continue;
+        const Recipe* recipe = recipes.find(id);
+        if (recipe == nullptr || recipe->userCreated) continue; // already gone, or a user recipe with that id
+        recipes.removeRecipe(id);
+        deletedIds_.push_back(id);
+    }
     ratings.load(statePath("ratings.txt"));
     community.load(statePath("community_votes.txt"), statePath("community_comments.txt"));
 
@@ -144,6 +155,35 @@ bool PantryPalApp::deleteUserRecipe(const std::string& id) {
     community.removeRecipe(id);
     favorites.remove(id);
     saveUserRecipes();
+    saveRatings();
+    saveCommunity();
+    saveFavorites();
+    return true;
+}
+
+bool PantryPalApp::saveDeletedRecipes() const {
+    std::ofstream file(statePath("deleted_recipes.txt"));
+    if (!file.is_open()) return false;
+    file << "# Built-in recipes deleted on the website (one id per line). Remove a line to bring a recipe back.\n";
+    for (const std::string& id : deletedIds_) file << id << "\n";
+    return true;
+}
+
+bool PantryPalApp::deleteRecipe(const std::string& id) {
+    const Recipe* recipe = recipes.find(id);
+    if (recipe == nullptr) return false;
+    if (recipe->userCreated) return deleteUserRecipe(id);
+    recipes.removeRecipe(id);
+    deletedIds_.push_back(id);
+    saveDeletedRecipes();
+    // An edited version must not come back either, so drop it from recipe_edits.txt.
+    if (isEdited(id)) {
+        editedIds_.erase(std::find(editedIds_.begin(), editedIds_.end(), id));
+        saveRecipeEdits();
+    }
+    ratings.removeRecipe(id);
+    community.removeRecipe(id);
+    favorites.remove(id);
     saveRatings();
     saveCommunity();
     saveFavorites();

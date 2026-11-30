@@ -698,7 +698,7 @@ const PHRASES = [
   ["Tick the rights every moderator gets. Only you can change roles, reset passwords, delete accounts and see the activity log", "Отметьте права, которые получает каждый модератор. Только вы можете менять роли, сбрасывать пароли, удалять аккаунты и видеть журнал действий", "Har bir moderator oladigan huquqlarni belgilang. Faqat siz rollarni o'zgartirish, parollarni tiklash, hisoblarni o'chirish va faoliyat jurnalini ko'rishingiz mumkin"],
   ["Edit recipes (text, steps, timers, YouTube links)", "Изменять рецепты (текст, шаги, таймеры, ссылки YouTube)", "Retseptlarni tahrirlash (matn, qadamlar, taymerlar, YouTube havolalari)"],
   ["Upload and remove photos and step videos", "Загружать и удалять фото и видео шагов", "Suratlar va qadam videolarini yuklash va o'chirish"],
-  ["Delete recipes added by users", "Удалять рецепты пользователей", "Foydalanuvchilar qo'shgan retseptlarni o'chirish"],
+  ["Delete recipes (built-in and added by users)", "Удалять рецепты (встроенные и пользовательские)", "Retseptlarni o'chirish (o'rnatilgan va foydalanuvchilarniki)"],
   ["See the user list and activity", "Видеть список пользователей и действия", "Foydalanuvchilar ro'yxati va faoliyatini ko'rish"],
   ["Block and unblock normal users", "Блокировать и разблокировать обычных пользователей", "Oddiy foydalanuvchilarni bloklash va blokdan chiqarish"],
   ["Change the announcement banner", "Менять баннер с объявлением", "E'lon bannerini o'zgartirish"],

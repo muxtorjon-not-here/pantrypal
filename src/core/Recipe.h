@@ -76,6 +76,8 @@ public:
 
     // Removes a user-created recipe. Built-in recipes cannot be removed.
     bool removeUserRecipe(const std::string& id);
+    // Removes any recipe, built-in ones too (the owner deleting a shipped recipe). False if not found.
+    bool removeRecipe(const std::string& id);
 
     // Replaces the recipe with the same id (an edit). The "user created" flag and author stay as they were.
     // Returns the problems (empty = replaced).

@@ -2051,7 +2051,7 @@ async function adminRecipes(body) {
         <td>${r.stepVideos}/${r.steps}</td>
         <td>${stars(r.ratingTenths, r.ratingCount)}</td>
         <td class="nowrap">${data.canEdit || data.canMedia ? `<a class="btn btn-sm" href="#/edit/${encodeURIComponent(r.id)}">✏️ Edit</a>` : ""}
-          ${data.canDelete && r.userCreated ? `<button class="btn btn-sm btn-danger" data-del="${esc(r.id)}" data-name="${esc(r.name)}">🗑</button>` : ""}</td>
+          ${data.canDelete ? `<button class="btn btn-sm btn-danger" data-del="${esc(r.id)}" data-name="${esc(r.name)}">🗑</button>` : ""}</td>
       </tr>`).join("") || `<tr><td colspan="7" class="muted">No recipes match.</td></tr>`;
   }
   body.innerHTML = `

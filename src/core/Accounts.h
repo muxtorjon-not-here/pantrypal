@@ -22,7 +22,7 @@ bool parseRole(const std::string& text, Role& role);      // false for unknown n
 namespace Perm {
 const std::string EditRecipes = "edit_recipes";         // change any recipe's text, steps, timers, YouTube link
 const std::string EditMedia = "edit_media";             // upload / remove dish photos and step videos
-const std::string ModerateRecipes = "moderate_recipes"; // delete recipes that users added
+const std::string ModerateRecipes = "moderate_recipes"; // delete any recipe (built-in ones too)
 const std::string ViewUsers = "view_users";             // see the list of users and their activity
 const std::string BanUsers = "ban_users";               // block / unblock normal users
 const std::string Announce = "announce";                // change the banner shown to everyone

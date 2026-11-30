@@ -37,7 +37,7 @@ const std::vector<std::string>& allPermissions() {
 std::string permissionLabel(const std::string& p) {
     if (p == Perm::EditRecipes) return "Edit recipes (text, steps, timers, YouTube links)";
     if (p == Perm::EditMedia) return "Upload and remove photos and step videos";
-    if (p == Perm::ModerateRecipes) return "Delete recipes added by users";
+    if (p == Perm::ModerateRecipes) return "Delete recipes (built-in and added by users)";
     if (p == Perm::ViewUsers) return "See the user list and activity";
     if (p == Perm::BanUsers) return "Block and unblock normal users";
     if (p == Perm::Announce) return "Change the announcement banner";

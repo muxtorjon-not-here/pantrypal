@@ -933,8 +933,25 @@ static void testMultiUserApp() {
     std::ifstream original(dir / "recipes.txt");
     std::string text((std::istreambuf_iterator<char>(original)), std::istreambuf_iterator<char>());
     CHECK(text.find("Fry the tomato") == std::string::npos);
-    CHECK(!again.deleteUserRecipe("te")); // built-in recipes are never deleted
+    CHECK(!again.deleteUserRecipe("te")); // deleteUserRecipe never touches built-in recipes
     original.close();
+
+    // The owner can delete a built-in recipe: hidden via deleted_recipes.txt, recipes.txt stays as shipped.
+    again.favorites.toggle("te");
+    CHECK(again.deleteRecipe("te"));
+    CHECK(again.recipes.find("te") == nullptr);
+    CHECK(!again.isEdited("te"));          // the edited copy is gone too
+    CHECK(!again.favorites.contains("te"));
+    CHECK(!again.deleteRecipe("te"));       // already deleted
+    CHECK(!again.deleteRecipe("no-such-recipe"));
+    PantryPalApp third(dir.string(), (dir / "state").string());
+    std::vector<std::string> m3;
+    CHECK(third.load(m3));
+    CHECK(third.recipes.find("te") == nullptr); // still gone after a restart
+    std::ifstream shipped(dir / "recipes.txt");
+    std::string shippedText((std::istreambuf_iterator<char>(shipped)), std::istreambuf_iterator<char>());
+    CHECK(shippedText.find("id = te") != std::string::npos);
+    shipped.close();
     std::filesystem::remove_all(dir);
 }
 
@@ -1475,6 +1492,11 @@ static void testCommunityAndTranslations() {
     CHECK_EQ(cb.headers["Location"], std::string("/#/"));
     CHECK(!tokenFrom(cb).empty());
     CHECK(app.recipes.find("te") != nullptr);
+    // Built-in recipes: normal users may not delete them, the owner (in owner mode) may.
+    CHECK_EQ(api.handle(req("POST", "/api/recipes/delete", {{"id", "te"}}, fan)).status, 403);
+    CHECK_EQ(api.handle(req("POST", "/api/recipes/delete", {{"id", "te"}}, boss)).status, 200);
+    CHECK(app.recipes.find("te") == nullptr);
+    CHECK_EQ(api.handle(req("POST", "/api/recipes/delete", {{"id", "te"}}, boss)).status, 404);
     HttpRequest forged = back;
     forged.form["state"] = "9999999999.abc";                    // not signed by us
     CHECK_EQ(api.handle(forged).headers["Location"], std::string("/#/notice/google-failed"));

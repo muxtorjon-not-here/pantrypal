@@ -694,9 +694,10 @@ bool Api::canEditRecipe(const Recipe& recipe) {
     return can(Perm::EditRecipes);
 }
 
+// Authors may delete their own recipes; the owner and moderators with "delete recipes" may delete
+// every recipe, built-in ones included.
 bool Api::canDeleteRecipe(const Recipe& recipe) {
-    if (!recipe.userCreated) return false; // built-in recipes are never deleted, only edited
-    if (!recipe.author.empty() && recipe.author == currentUser_) return true;
+    if (recipe.userCreated && !recipe.author.empty() && recipe.author == currentUser_) return true;
     return can(Perm::ModerateRecipes);
 }
 
@@ -830,8 +831,9 @@ HttpResponse Api::recipeDelete(const HttpRequest& request) {
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     if (!canDeleteRecipe(*recipe)) return errorResponse("Only your own recipes can be deleted.", 403);
     std::string name = recipe->name;
-    app_.deleteUserRecipe(id);
-    audit_.add(currentUser_, "delete-recipe", name + " (" + id + ")");
+    bool builtIn = !recipe->userCreated;
+    if (!app_.deleteRecipe(id)) return errorResponse("Recipe could not be deleted.", 500);
+    audit_.add(currentUser_, "delete-recipe", name + " (" + id + ")" + (builtIn ? " [built-in]" : ""));
     return okResponse("Recipe deleted.");
 }
 

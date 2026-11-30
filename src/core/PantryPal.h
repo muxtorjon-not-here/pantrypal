@@ -66,6 +66,10 @@ public:
     std::vector<std::string> updateRecipe(const Recipe& recipe);
     // Deletes a recipe that a user added, and its ratings. False for built-in recipes.
     bool deleteUserRecipe(const std::string& id);
+    // Deletes any recipe. A built-in one is only hidden: its id goes to deleted_recipes.txt,
+    // so recipes.txt stays as shipped and the recipe stays gone after a restart. False if not found.
+    bool deleteRecipe(const std::string& id);
+    bool saveDeletedRecipes() const;
     bool isEdited(const std::string& id) const;
 
     // ---- high-level actions ----
@@ -101,6 +105,7 @@ private:
     std::string userFolder_;
     std::string todayOverride_;
     std::vector<std::string> editedIds_; // built-in recipes that have been changed
+    std::vector<std::string> deletedIds_; // built-in recipes that the owner / moderators deleted
     std::string path(const std::string& fileName) const;      // shipped file
     std::string statePath(const std::string& fileName) const; // shared changing file
     std::string userPath(const std::string& fileName) const;  // file of the current user
