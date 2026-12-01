@@ -663,14 +663,31 @@ HttpResponse Api::recipeDetail(const HttpRequest& request) {
         j.key("english").value(step.text); // the recipe editor always edits the English text
         j.key("video").value(stepVideoUrl(recipe->id, stepNumber)); // "" = no clip, use the animation
         j.key("videoUploaded").value(stepVideoUploaded(recipe->id, stepNumber));
+        // A clip removed from the shipped files can be brought back on the edit page.
+        bool videoHidden = false;
+        for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+            if (hiddenMedia_.count("videos/" + recipe->id + "/step-" + std::to_string(stepNumber) + "." + ext))
+                videoHidden = true;
+        }
+        j.key("videoHidden").value(videoHidden);
+        // Staff can turn the drawn animations of a step off (a wrong picture is worse than none).
+        bool animationOff = hiddenMedia_.count(stepAnimationMarker(recipe->id, stepNumber)) > 0;
+        j.key("animationOff").value(animationOff);
         // Step animations chosen by the C++ technique matcher (only files that really exist on disk).
         j.key("animations").beginArray();
         for (const Technique* t : app_.techniques.forStep(step.text, recipe->equipment)) {
+            if (animationOff) break;
             std::string file = "media/steps/" + t->animationFile;
             if (!mediaExists(file)) continue;
             j.beginObject().key("id").value(t->id).key("title").value(t->title).key("src").value("/" + file).endObject();
         }
         j.endArray();
+        // How many animations the matcher would pick, so the editor knows if "turn on" changes anything.
+        int possible = 0;
+        for (const Technique* t : app_.techniques.forStep(step.text, recipe->equipment)) {
+            if (mediaExists("media/steps/" + t->animationFile)) possible++;
+        }
+        j.key("animationsAvailable").value(possible);
         j.endObject();
     }
     j.endArray();

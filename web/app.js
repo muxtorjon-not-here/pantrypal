@@ -2255,14 +2255,17 @@ function mediaManager(data) {
         </div>
       </div>
       <h4 style="margin:18px 0 8px">Step videos</h4>
-      <p class="hint" style="margin-top:0">Short MP4 clips (max 40 MB) that play in the step instead of the drawn animation. Each clip must show exactly what its step says.</p>
+      <p class="hint" style="margin-top:0">Short MP4 clips (max 40 MB) that play in the step instead of the drawn animation. Each clip must show exactly what its step says. A bad clip or animation can be removed, so the step shows no picture at all.</p>
       <ol class="media-steps">${data.steps.map((s, i) => `
         <li><span class="step-num">${i + 1}</span>
           <div class="media-step-text">${esc(s.text)}</div>
           <div class="btn-row">
-            ${s.video ? `<a class="btn btn-sm btn-ghost" href="${esc(s.video)}" target="_blank" rel="noopener">▶ View</a>` : `<span class="pill">${s.animations.length ? "animation" : "no clip"}</span>`}
+            ${s.video ? `<a class="btn btn-sm btn-ghost" href="${esc(s.video)}" target="_blank" rel="noopener">▶ View</a>` : `<span class="pill">${s.animations.length ? "animation" : "no picture"}</span>`}
             <label class="btn btn-sm file-btn">⬆ ${s.video ? "Replace" : "Upload"}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/x-ms-wmv,.mp4,.webm,.mov,.mkv,.wmv" data-upload="video" data-step="${i + 1}" hidden></label>
-            ${s.video ? `<button type="button" class="btn btn-sm btn-ghost btn-danger" data-remove="video" data-step="${i + 1}">Remove</button>` : ""}
+            ${s.video ? `<button type="button" class="btn btn-sm btn-ghost btn-danger" data-remove="video" data-step="${i + 1}">Remove video</button>` : ""}
+            ${!s.video && s.videoHidden ? `<button type="button" class="btn btn-sm btn-ghost" data-restore="video" data-step="${i + 1}">↺ Bring back video</button>` : ""}
+            ${s.animations.length ? `<button type="button" class="btn btn-sm btn-ghost btn-danger" data-remove="animation" data-step="${i + 1}">Remove animation</button>` : ""}
+            ${s.animationOff && s.animationsAvailable ? `<button type="button" class="btn btn-sm btn-ghost" data-restore="animation" data-step="${i + 1}">↺ Bring back animation</button>` : ""}
             <span class="upload-progress small muted" data-progress="video-${i + 1}"></span>
           </div></li>`).join("")}</ol>
       <p class="hint">Step videos belong to the step <em>number</em>: if you add or remove steps above, save first and check the clips again.</p>
@@ -2286,12 +2289,22 @@ function attachMediaManager(root, recipeId, reload) {
       reload();
     } catch (err) { progress.textContent = ""; showError(err); }
   });
-  root.addEventListener("click", (e) => {
+  root.addEventListener("click", async (e) => {
+    const back = e.target.closest("[data-restore]");
+    if (back) {
+      try { toast((await api.post("/api/admin/media/restore", { id: recipeId, kind: back.dataset.restore, step: back.dataset.step || "" })).message, "success"); reload(); }
+      catch (err) { showError(err); }
+      return;
+    }
     const b = e.target.closest("[data-remove]");
     if (!b) return;
     const kind = b.dataset.remove, step = b.dataset.step || "";
-    openModal(`<h2>Remove this ${kind === "photo" ? "photo" : `step ${step} video`}?</h2>
-      <p class="muted">${kind === "photo" ? "The recipe will show its emoji instead." : "The step will show its drawn animation (if it has one)."} An uploaded file is deleted; a built-in file is only hidden.</p>
+    const title = kind === "photo" ? "this photo" : kind === "animation" ? `the step ${step} animation` : `this step ${step} video`;
+    const effect = kind === "photo" ? "The recipe will show its emoji instead. An uploaded file is deleted; a built-in file is only hidden."
+      : kind === "animation" ? "The step will show no drawn animation. You can bring it back later."
+      : "The step will show its drawn animation (if it has one; remove that too for no picture). An uploaded file is deleted; a built-in file is only hidden and can be brought back.";
+    openModal(`<h2>Remove ${title}?</h2>
+      <p class="muted">${effect}</p>
       <div class="btn-row" style="justify-content:flex-end"><button class="btn" id="m-cancel">Cancel</button><button class="btn btn-primary" id="m-ok">Remove</button></div>`, (m) => {
       $("#m-cancel", m).onclick = closeModal;
       $("#m-ok", m).onclick = async () => {

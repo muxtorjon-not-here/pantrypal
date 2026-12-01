@@ -633,6 +633,7 @@ HttpResponse Api::adminRoute(const HttpRequest& r) {
     if (post && p == "/api/admin/recipes/restore") return adminRestoreRecipe(r);
     if (post && p == "/api/admin/upload") return adminUpload(r);
     if (post && p == "/api/admin/media/remove") return adminRemoveMedia(r);
+    if (post && p == "/api/admin/media/restore") return adminRestoreMedia(r);
     if (p == "/api/admin/site" && (get || post)) return adminSite(r);
     if (get && p == "/api/admin/audit") return adminAudit();
     if (get && p == "/api/admin/email") return adminEmail();
@@ -1021,15 +1022,18 @@ static const size_t MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 static std::string mediaPath(const Recipe& recipe, const std::string& kind, const std::string& stepText,
                              const std::string& extension, std::string& problem) {
     if (kind == "photo") return "dishes/" + recipe.id + "." + extension;
-    if (kind == "video") {
+    if (kind == "video" || kind == "animation") {
         int step = 0;
         if (!parseInt(stepText, step) || step < 1 || step > static_cast<int>(recipe.steps.size())) {
             problem = "Step number must be between 1 and " + std::to_string(recipe.steps.size()) + ".";
             return "";
         }
+        // "animation" is not a file: it is a marker in hidden_media.txt that turns the drawn
+        // SVG animations of this step off, so the step can have no picture at all.
+        if (kind == "animation") return stepAnimationMarker(recipe.id, step);
         return "videos/" + recipe.id + "/step-" + std::to_string(step) + "." + extension;
     }
-    problem = "Unknown media kind (use photo or video).";
+    problem = "Unknown media kind (use photo, video or animation).";
     return "";
 }
 
@@ -1107,6 +1111,15 @@ HttpResponse Api::adminRemoveMedia(const HttpRequest& r) {
     std::string kind = r.param("kind");
     std::vector<std::string> candidates;
     std::string problem;
+    if (kind == "animation") {
+        std::string marker = mediaPath(*recipe, kind, r.param("step"), "", problem);
+        if (marker.empty()) return errorResponse(problem);
+        if (hiddenMedia_.count(marker)) return errorResponse("This step's animation is already turned off.");
+        hiddenMedia_.insert(marker);
+        saveHiddenMedia();
+        audit_.add(currentUser_, "remove-animation", recipe->id + " step " + r.param("step"));
+        return okResponse("Animation turned off for this step.");
+    }
     if (kind == "photo") {
         candidates = {"dishes/" + recipe->id + ".jpg", "dishes/" + recipe->id + ".png"};
     } else {
@@ -1133,6 +1146,38 @@ HttpResponse Api::adminRemoveMedia(const HttpRequest& r) {
     saveHiddenMedia();
     audit_.add(currentUser_, "remove-" + kind, recipe->id + (kind == "video" ? " step " + r.param("step") : ""));
     return okResponse(removedUpload ? "Upload removed." : "Removed.");
+}
+
+// Undoes a removal of a built-in file: shows a hidden shipped photo/clip again, or turns a step's
+// drawn animation back on. (Deleted uploads are gone for good; they can only be uploaded again.)
+HttpResponse Api::adminRestoreMedia(const HttpRequest& r) {
+    if (!can(Perm::EditMedia)) return errorResponse("You may not change photos or videos.", 403);
+    const Recipe* recipe = app_.recipes.find(r.param("id"));
+    if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
+    std::string kind = r.param("kind");
+    std::vector<std::string> candidates;
+    std::string problem;
+    if (kind == "photo") {
+        candidates = {"dishes/" + recipe->id + ".jpg", "dishes/" + recipe->id + ".png"};
+    } else if (kind == "animation") {
+        std::string marker = mediaPath(*recipe, kind, r.param("step"), "", problem);
+        if (marker.empty()) return errorResponse(problem);
+        candidates.push_back(marker);
+    } else {
+        for (const std::string& ext : STEP_VIDEO_EXTENSIONS) {
+            std::string relative = mediaPath(*recipe, kind, r.param("step"), ext, problem);
+            if (relative.empty()) return errorResponse(problem);
+            candidates.push_back(relative);
+        }
+    }
+    bool restored = false;
+    for (const std::string& relative : candidates) {
+        if (hiddenMedia_.erase(relative) > 0) restored = true;
+    }
+    if (!restored) return errorResponse("There is nothing to bring back.");
+    saveHiddenMedia();
+    audit_.add(currentUser_, "restore-" + kind, recipe->id + (kind == "photo" ? "" : " step " + r.param("step")));
+    return okResponse("Restored.");
 }
 
 // ---------------- site settings and activity log ----------------

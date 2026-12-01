@@ -24,7 +24,7 @@ run `run.bat` before you begin.
    Then open Gumma → step 2 has no clip and step 4 shows the drawn animation instead: the C++ server only sends a video link if the file exists.
 4. Show **My Kitchen**: meals cooked, items rescued, money saved.
 5. Close the server window, run it again, reload: everything is still there. Open `data/pantry.txt` in Notepad to show the file.
-6. Run `build\pantrypal_tests.exe`: *751 checks passed, 0 failed.*
+6. Run `build\pantrypal_tests.exe`: *759 checks passed, 0 failed.*
 7. Accounts: log out, sign up a new user (show the weak-password error first), show their empty pantry. Log in as the owner,
    flip the **User / Owner** switch, open **Admin → Users** (everyone's pantry and history), make the new user a moderator,
    then **Recipes & media → Edit** a recipe's timer and open the **Activity log**.

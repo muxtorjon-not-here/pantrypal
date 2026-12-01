@@ -30,6 +30,11 @@ std::string detectMediaType(const std::string& body);
 // File endings a step video may have, in the order stepVideoUrl looks for them (mp4 plays everywhere).
 const std::vector<std::string> STEP_VIDEO_EXTENSIONS = {"mp4", "webm", "mov", "mkv", "wmv"};
 
+// Line in hidden_media.txt meaning "this step shows no drawn animation" ("animations/plov/step-3").
+inline std::string stepAnimationMarker(const std::string& recipeId, int stepNumber) {
+    return "animations/" + recipeId + "/step-" + std::to_string(stepNumber);
+}
+
 const std::string SESSION_COOKIE = "pp_session";
 
 class Api {
@@ -161,6 +166,7 @@ private:
     HttpResponse adminRestoreRecipe(const HttpRequest& request);
     HttpResponse adminUpload(const HttpRequest& request);
     HttpResponse adminRemoveMedia(const HttpRequest& request);
+    HttpResponse adminRestoreMedia(const HttpRequest& request);
     HttpResponse adminSite(const HttpRequest& request);
     HttpResponse adminAudit();
     HttpResponse adminEmail();

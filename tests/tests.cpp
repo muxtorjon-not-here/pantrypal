@@ -1124,6 +1124,18 @@ static void testWebsiteApi() {
     CHECK_EQ(api.handle(upload).status, 200);
     CHECK(has(api.handle(req("GET", "/api/recipe", {{"id", "te"}}, ali)), "/media/dishes/te.jpg?v="));
 
+    // A bad drawn animation can be turned off, so the step shows no picture; and brought back.
+    std::map<std::string, std::string> anim = {{"id", "te"}, {"kind", "animation"}, {"step", "1"}};
+    CHECK_EQ(api.handle(req("POST", "/api/admin/media/remove", anim, ali)).status, 403); // no edit_media
+    CHECK_EQ(api.handle(req("POST", "/api/admin/media/remove", {{"id", "te"}, {"kind", "animation"}, {"step", "9"}}, boss)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/media/remove", anim, boss)).status, 200);
+    HttpResponse noPicture = api.handle(req("GET", "/api/recipe", {{"id", "te"}}, boss));
+    CHECK(has(noPicture, "\"animationOff\":true,\"animations\":[]"));
+    CHECK_EQ(api.handle(req("POST", "/api/admin/media/remove", anim, boss)).status, 400); // already off
+    CHECK_EQ(api.handle(req("POST", "/api/admin/media/restore", anim, boss)).status, 200);
+    CHECK(has(api.handle(req("GET", "/api/recipe", {{"id", "te"}}, boss)), "\"animationOff\":false"));
+    CHECK_EQ(api.handle(req("POST", "/api/admin/media/restore", anim, boss)).status, 400); // nothing to bring back
+
     // Blocking logs the user out at once.
     CHECK_EQ(api.handle(req("POST", "/api/admin/ban", {{"username", "ali"}, {"banned", "1"}}, boss)).status, 200);
     CHECK_EQ(api.handle(req("GET", "/api/pantry", {}, ali)).status, 401);

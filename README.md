@@ -37,7 +37,7 @@ Set the run configuration's **working directory to the project folder** so the p
 | Command | What it does |
 |---|---|
 | `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
-| `build\pantrypal_tests.exe` | Runs the 751 automatic checks |
+| `build\pantrypal_tests.exe` | Runs the 759 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
 
@@ -163,7 +163,7 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
 | `src/console/main_console.cpp` | Console menu version |
-| `tests/tests.cpp` | 751 automatic checks (own mini test framework) |
+| `tests/tests.cpp` | 759 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
 | `web/` | HTML, CSS, JavaScript (`app.js` pages, `i18n.js` English/Russian/Uzbek texts) and the illustration from our slides |
 | `web/media/dishes/` | One real photo per recipe (`<recipe-id>.jpg`) |
@@ -224,7 +224,7 @@ Delete them to start fresh.
 * Files: bad lines in data files are reported and skipped; bad values in `settings.txt` fall back to safe defaults.
 
 ## Tests
-`build\pantrypal_tests.exe` runs 751 checks covering string helpers, dates (leap years), typo correction,
+`build\pantrypal_tests.exe` runs 759 checks covering string helpers, dates (leap years), typo correction,
 recipe parsing (including broken files), recipe save/load round-trip, the matcher and every Student Mode filter,
 save/load of all user files, the full cook → shopping → pantry workflow, HTTP parsing, JSON output, path-traversal
 protection, step timers in seconds, YouTube link checks, HTTP range requests, the step-animation matcher (including "no frying pan in a microwave recipe"),
