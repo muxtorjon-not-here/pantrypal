@@ -35,6 +35,19 @@
         "owner"
       ],
       "port": 8082
+    },
+    {
+      "name": "pantrypal-staffcheck",
+      "runtimeExecutable": "build/pantrypal_server.exe",
+      "runtimeArgs": [
+        "--port",
+        "8083",
+        "--state",
+        "build/staffcheck-state",
+        "--owner",
+        "owner"
+      ],
+      "port": 8083
     }
   ]
 }

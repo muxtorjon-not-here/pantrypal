@@ -635,6 +635,7 @@ HttpResponse Api::adminRoute(const HttpRequest& r) {
     if (post && p == "/api/admin/deleteUser") return adminDeleteUser(r);
     if (get && p == "/api/admin/recipes") return adminRecipes();
     if (post && p == "/api/admin/recipes/restore") return adminRestoreRecipe(r);
+    if (post && p == "/api/admin/recipes/hide") return adminHideRecipe(r);
     if (post && p == "/api/admin/upload") return adminUpload(r);
     if (post && p == "/api/admin/media/remove") return adminRemoveMedia(r);
     if (post && p == "/api/admin/media/restore") return adminRestoreMedia(r);
@@ -959,6 +960,7 @@ HttpResponse Api::adminRecipes() {
         j.key("author").value(r.author);
         j.key("userCreated").value(r.userCreated);
         j.key("edited").value(app_.isEdited(r.id));
+        j.key("hidden").value(r.hidden);
         j.key("youtube").value(r.videoUrl);
         j.key("steps").value(static_cast<int>(r.steps.size()));
         j.key("stepVideos").value(videos);
@@ -980,6 +982,19 @@ HttpResponse Api::adminRecipes() {
     j.endArray();
     j.endObject();
     return jsonResponse(j);
+}
+
+// Hides a recipe from normal users (hidden=1) or shows it again (hidden=0). Same permission as deleting,
+// but nothing is lost: ratings, comments, edits and media all stay.
+HttpResponse Api::adminHideRecipe(const HttpRequest& r) {
+    if (!can(Perm::ModerateRecipes)) return errorResponse("You may not hide recipes.", 403);
+    std::string id = r.param("id");
+    std::string value = r.param("hidden");
+    if (value != "1" && value != "0") return errorResponse("hidden must be 1 or 0.");
+    bool hide = value == "1";
+    if (!app_.setRecipeHidden(id, hide)) return errorResponse("Recipe not found.", 404);
+    audit_.add(currentUser_, hide ? "hide-recipe" : "show-recipe", id);
+    return okResponse(hide ? "Recipe hidden. Only staff can see it now." : "Recipe is visible to everyone again.");
 }
 
 HttpResponse Api::adminRestoreRecipe(const HttpRequest& r) {

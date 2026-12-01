@@ -211,7 +211,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 ## 9. Testing
 
 ### 9.1 Automatic tests
-`tests/tests.cpp` contains **761 checks** in 22 groups, all passing:
+`tests/tests.cpp` contains **791 checks** in 23 groups, all passing:
 
 | Group | Examples of what is checked |
 |---|---|
@@ -225,6 +225,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | User data files | pantry, favorites, shopping list, settings round-trip; bad settings fall back to defaults |
 | App workflow | missing → shopping list → bought → pantry → cooked → stats; data survives a restart |
 | HTTP and JSON | request parsing, URL decoding, malformed requests, path traversal blocked, JSON escaping |
+| Hidden recipes | `hidden = yes` is read; hide/show survives a restart and an edit; hidden recipes are left out of the list and return 404 for guests and users, staff still see them; only moderators/owner may hide |
 | Step timers and links | "5" = 300 s, "45s", "1:30", bad timers rejected, only https YouTube links accepted |
 | Step animations | word matching (eggplant is not egg), two clips in order, same-sentence objects, equipment filter (no pan in a microwave recipe), HTTP range requests |
 | Security | SHA-256, HMAC-SHA256 and PBKDF2 match the official test vectors (FIPS 180-4, RFC 4231, RFC 7914); random tokens differ; constant-time compare |
@@ -235,7 +236,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | Several users | each user has their own pantry; edits to built-in recipes survive a restart and never change `recipes.txt` |
 | Website API | sign up / log in / 401 / 403 / staff mode / roles / blocked users / upload type check / CSRF / logout, through the real `Api` class |
 | Community and languages | votes (one per person, not on your own recipe), comments (length counted in letters, control characters, 15 s pause), `|` / new lines / `\` in comments survive the file, Wilson ranking order, moderators delete, recipe deletion removes its comments; every shipped recipe has Russian and Uzbek steps with the right count; `X-Lang` / `?lang=en`, search by Russian name; Google redirect sign-in with forged `state`, wrong nonce and other-site POSTs rejected |
-| Real data files | all 78 recipes and 83 ingredients load with zero errors; no alias belongs to two ingredients; every animation file exists; at least 80% of steps get one; no animation shows equipment its recipe doesn't use |
+| Real data files | all 78 recipes and 83 ingredients load with zero errors; exactly 30 recipes are public; no alias belongs to two ingredients; every animation file exists; at least 80% of steps get one; no animation shows equipment its recipe doesn't use |
 
 ### 9.2 Manual test cases (website)
 | # | Steps | Expected | Result |
@@ -291,7 +292,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | 7 | Plan and data: recipe file format and structures | Done (`Recipe.h`, `data/*.txt`) |
 | 8-9 | Console core: menu, picker and matcher | Done (`main_console.cpp`, `Matcher.cpp`, `Ingredient.cpp`) |
 | 10-11 | Cook and save: steps, favorites, files, filters | Done (`UserData.cpp`, Student Mode) |
-| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 761 tests, online on Render) |
+| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 791 tests, online on Render) |
 | 14 | Final demo, report, presentation | This report and `docs/DEMO_SCRIPT.md` |
 
 | Member | Main responsibilities |

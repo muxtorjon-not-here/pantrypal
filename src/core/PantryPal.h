@@ -13,6 +13,7 @@
 #include "Translations.h"
 #include "UserData.h"
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -76,6 +77,11 @@ public:
     const std::vector<std::string>& deletedRecipeIds() const { return deletedIds_; }
     // Name of a deleted built-in recipe, read from recipes.txt ("" if unknown).
     std::string shippedRecipeName(const std::string& id) const;
+    // Hides a recipe from normal users or shows it again. Saved in recipe_visibility.txt, which
+    // wins over "hidden = yes" in recipes.txt. False if the recipe does not exist.
+    bool setRecipeHidden(const std::string& id, bool hidden);
+    bool saveRecipeVisibility() const;
+    int visibleRecipeCount() const;
     bool isEdited(const std::string& id) const;
 
     // ---- high-level actions ----
@@ -112,6 +118,8 @@ private:
     std::string todayOverride_;
     std::vector<std::string> editedIds_; // built-in recipes that have been changed
     std::vector<std::string> deletedIds_; // built-in recipes that the owner / moderators deleted
+    std::map<std::string, bool> visibility_; // recipe id -> hidden, as chosen by staff on the website
+    void applyVisibility(Recipe& recipe) const;
     std::string path(const std::string& fileName) const;      // shipped file
     std::string statePath(const std::string& fileName) const; // shared changing file
     std::string userPath(const std::string& fileName) const;  // file of the current user

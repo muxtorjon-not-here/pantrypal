@@ -285,6 +285,19 @@ static void testRecipeParsing() {
 
 // Step timers can be written in minutes ("5"), seconds ("45s") or m:ss ("1:30"),
 // so a step that says "45 seconds" gets a 45 second timer, not a whole minute.
+static void testHiddenKey() {
+    test("recipe 'hidden' key");
+    IngredientCatalog catalog = makeCatalog();
+    RecipeBook book;
+    std::istringstream in("[recipe]\nid = h\nname = H\nminutes = 5\nservings = 1\nhidden = yes\ningredient = egg | 1\nstep = Boil the egg. | 5\n[end]\n");
+    book.loadFromStream(in, "hidden", catalog, false);
+    CHECK(book.errors().empty());
+    CHECK(book.find("h") != nullptr && book.find("h")->hidden);
+    CHECK(book.setHidden("h", false));
+    CHECK(!book.find("h")->hidden);
+    CHECK(!book.setHidden("nope", true));
+}
+
 static void testTimersAndVideoLinks() {
     test("step timers and video links");
     int s = -1;
@@ -668,6 +681,11 @@ static void testRealDataFiles() {
     CHECK(book.errors().empty());
     for (const std::string& e : book.errors()) std::cout << "    " << e << "\n";
     CHECK(book.all().size() >= 40); // promised "40+ recipes" in the project plan
+    int publicRecipes = 0;
+    for (const Recipe& r : book.all()) {
+        if (!r.hidden) publicRecipes++;
+    }
+    CHECK_EQ(publicRecipes, 30); // the best 30 are public; the others wait (hidden) until their videos are ready
 
     // No alias may point to two different ingredients.
     std::map<std::string, std::string> owner;
@@ -962,6 +980,26 @@ static void testMultiUserApp() {
     std::vector<std::string> m4;
     CHECK(fourth.load(m4));
     CHECK(fourth.recipes.find("te") != nullptr);
+
+    // Hiding keeps the recipe but takes it off the normal list; staff can still ask for it.
+    MatchQuery all;
+    all.browseAll = true;
+    size_t before = fourth.findRecipes(all).size();
+    CHECK(fourth.setRecipeHidden("te", true));
+    CHECK(!fourth.setRecipeHidden("no-such-recipe", true));
+    CHECK_EQ(fourth.findRecipes(all).size(), before - 1);
+    all.includeHidden = true;
+    CHECK_EQ(fourth.findRecipes(all).size(), before);
+    Recipe changed = *fourth.recipes.find("te");
+    changed.name = "Tomato Eggs!";
+    CHECK(fourth.updateRecipe(changed).empty());
+    CHECK(fourth.recipes.find("te")->hidden); // an edit does not show it again
+    PantryPalApp fifth(dir.string(), (dir / "state").string());
+    std::vector<std::string> m5;
+    CHECK(fifth.load(m5));
+    CHECK(fifth.recipes.find("te")->hidden); // still hidden after a restart
+    CHECK(fifth.setRecipeHidden("te", false));
+    CHECK(!fifth.recipes.find("te")->hidden);
     std::filesystem::remove_all(dir);
 }
 
@@ -1567,6 +1605,22 @@ static void testCommunityAndTranslations() {
     CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/restore", {{"id", "te"}}, boss)).status, 200);
     CHECK(app.recipes.find("te") != nullptr);
     CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/restore", {{"id", "te"}}, boss)).status, 400);
+    // Hiding: only staff who may delete recipes; hidden recipes look "not found" to everyone else.
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/hide", {{"id", "te"}, {"hidden", "1"}}, fan)).status, 403);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/hide", {{"id", "te"}, {"hidden", "maybe"}}, boss)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/hide", {{"id", "nope"}, {"hidden", "1"}}, boss)).status, 404);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/hide", {{"id", "te"}, {"hidden", "1"}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("GET", "/api/recipe", {{"id", "te"}}, fan)).status, 404);
+    CHECK_EQ(api.handle(req("GET", "/api/recipe", {{"id", "te"}})).status, 404); // guest
+    CHECK(!has(api.handle(req("GET", "/api/recipes", {{"browse", "1"}}, fan)), "\"id\":\"te\""));
+    CHECK_EQ(api.handle(req("POST", "/api/favorites/toggle", {{"id", "te"}}, fan)).status, 404);
+    HttpResponse staffView = api.handle(req("GET", "/api/recipe", {{"id", "te"}}, boss));
+    CHECK_EQ(staffView.status, 200);
+    CHECK(has(staffView, "\"hidden\":true") && has(staffView, "\"canHide\":true"));
+    CHECK(has(api.handle(req("GET", "/api/recipes", {{"browse", "1"}}, boss)), "\"id\":\"te\""));
+    CHECK(has(api.handle(req("GET", "/api/admin/recipes", {}, boss)), "\"hidden\":true"));
+    CHECK_EQ(api.handle(req("POST", "/api/admin/recipes/hide", {{"id", "te"}, {"hidden", "0"}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("GET", "/api/recipe", {{"id", "te"}}, fan)).status, 200);
     HttpRequest forged = back;
     forged.form["state"] = "9999999999.abc";                    // not signed by us
     CHECK_EQ(api.handle(forged).headers["Location"], std::string("/#/notice/google-failed"));
@@ -1585,6 +1639,7 @@ int main() {
     testResolver();
     testCatalogFile();
     testRecipeParsing();
+    testHiddenKey();
     testTimersAndVideoLinks();
     testRecipeRoundTrip();
     testMatcher();

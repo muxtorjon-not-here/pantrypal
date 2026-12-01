@@ -41,6 +41,7 @@ struct MatchQuery {
     Settings filters;          // Student Mode filters
     std::string search;        // text search in name, tags, cuisine and ingredients
     bool browseAll = false;    // true = ignore maxMissing (show every recipe, sorted by match)
+    bool includeHidden = false; // true = also hidden recipes (staff only)
 };
 
 const int EXPIRING_SOON_DAYS = 3;

@@ -272,6 +272,7 @@ function recipeCard(r) {
         ${state.me ? `<div class="progress" title="You have ${r.haveCount} of ${r.requiredCount} ingredients"><span style="width:${r.percent}%"></span></div>` : ""}
         ${missing}
         <div class="foot">
+          ${r.hidden ? `<span class="pill hidden-pill" title="${t("Only staff can see this recipe")}">🙈 ${t("Hidden")}</span>` : ""}
           ${r.expiringUsed ? `<span class="pill red">🕒 Uses ${plural(r.expiringUsed, "item")} expiring soon</span>` : ""}
           ${r.ratingCount ? `<span class="pill amber" title="${r.ratingCount} rating(s)">★ ${(r.ratingTenths / 10).toFixed(1)}</span>` : ""}
           ${r.likes ? `<span class="pill" title="Likes">👍 ${r.likes}</span>` : ""}${r.comments ? `<span class="pill" title="Comments">💬 ${r.comments}</span>` : ""}
@@ -792,6 +793,7 @@ async function pageRecipe(id) {
         ? `<div class="detail-art photo"><img src="${esc(r.photo)}" alt="${esc(r.name)}"></div>`
         : `<div class="detail-art" aria-hidden="true">${esc(r.icon)}</div>`}
       <div>
+        ${r.hidden ? `<div class="hidden-note">🙈 ${t("Hidden: only staff can see this recipe. Normal users cannot find or open it.")}</div>` : ""}
         <h1>${esc(r.name)}</h1>
         <p class="muted" style="font-size:1.05rem">${esc(r.description)}</p>
         <div class="by-line">${r.userCreated ? `<span>Shared by <strong>${r.mine ? "you" : esc(r.authorName || r.author)}</strong></span>` : ""}
@@ -813,6 +815,7 @@ async function pageRecipe(id) {
           ${r.video ? `<a class="btn btn-lg btn-youtube" href="${esc(r.video)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>` : ""}
           <button class="btn btn-lg btn-ghost" id="print-btn" title="Print recipe">🖨 Print</button>
           ${data.canEdit || data.canEditMedia ? `<a class="btn btn-lg btn-ghost" href="#/edit/${encodeURIComponent(r.id)}">✏️ Edit</a>` : ""}
+          ${data.canHide ? `<button class="btn btn-lg btn-ghost" id="hide-toggle">${r.hidden ? `👁 ${t("Show to everyone")}` : `🙈 ${t("Hide")}`}</button>` : ""}
           ${data.canDelete ? `<button class="btn btn-lg btn-ghost btn-danger" id="delete">🗑 Delete</button>` : ""}
         </div>
       </div>
@@ -875,6 +878,8 @@ async function pageRecipe(id) {
   bindTimers(r);
   const del = $("#delete");
   if (del) del.addEventListener("click", () => confirmDeleteRecipe(r.id, r.name, () => { location.hash = "#/recipes"; }));
+  const hideToggle = $("#hide-toggle");
+  if (hideToggle) hideToggle.addEventListener("click", () => setRecipeHidden(r.id, !r.hidden, hideToggle, render));
   $("#rate").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-stars]");
     if (!b) return;
@@ -2051,30 +2056,32 @@ async function adminRecipes(body) {
     const q = filter.toLowerCase();
     const list = data.recipes.filter((r) => (!q || r.name.toLowerCase().includes(q) || r.id.includes(q) || r.author.includes(q)) &&
       (only === "all" || (only === "community" && r.userCreated) || (only === "edited" && r.edited) ||
+       (only === "public" && !r.hidden) || (only === "hidden" && r.hidden) ||
        (only === "nophoto" && !r.photo) || (only === "noyoutube" && !r.youtube)));
     $("#recipe-rows").innerHTML = list.map((r) => `
       <tr>
         <td class="thumb-cell">${r.photo ? `<img src="${esc(r.photo)}" alt="" loading="lazy">` : `<span class="thumb-icon">${esc(r.icon)}</span>`}</td>
         <td><a href="#/recipe/${encodeURIComponent(r.id)}"><strong>${esc(r.name)}</strong></a><div class="muted small">${esc(r.id)}</div></td>
-        <td>${r.userCreated ? `<span class="pill">by @${esc(r.author || "?")}</span>` : `<span class="pill green">built-in</span>`}${r.edited ? ` <span class="pill amber">edited</span>` : ""}</td>
+        <td>${r.userCreated ? `<span class="pill">by @${esc(r.author || "?")}</span>` : `<span class="pill green">built-in</span>`}${r.edited ? ` <span class="pill amber">edited</span>` : ""}${r.hidden ? ` <span class="pill hidden-pill">🙈 ${t("Hidden")}</span>` : ""}</td>
         <td>${r.youtube ? `<a href="${esc(r.youtube)}" target="_blank" rel="noopener noreferrer">▶ YouTube</a>` : `<span class="muted small">none</span>`}</td>
         <td>${r.stepVideos}/${r.steps}</td>
         <td>${stars(r.ratingTenths, r.ratingCount)}</td>
         <td class="nowrap">${data.canEdit || data.canMedia ? `<a class="btn btn-sm" href="#/edit/${encodeURIComponent(r.id)}">✏️ Edit</a>` : ""}
-          ${data.canDelete ? `<button class="btn btn-sm btn-danger" data-del="${esc(r.id)}" data-name="${esc(r.name)}">🗑</button>` : ""}</td>
+          ${data.canDelete ? `<button class="btn btn-sm" data-hide="${esc(r.id)}" data-hidden="${r.hidden ? "0" : "1"}" title="${t(r.hidden ? "Show to everyone" : "Hide")}">${r.hidden ? `👁 ${t("Show")}` : `🙈 ${t("Hide")}`}</button>
+          <button class="btn btn-sm btn-danger" data-del="${esc(r.id)}" data-name="${esc(r.name)}">🗑</button>` : ""}</td>
       </tr>`).join("") || `<tr><td colspan="7" class="muted">No recipes match.</td></tr>`;
   }
   body.innerHTML = `
     <div class="toolbar">
       <input type="search" id="recipe-search" placeholder="Search recipes…" aria-label="Search recipes">
       <select id="recipe-filter" aria-label="Filter recipes">
-        <option value="all">All recipes</option><option value="community">Added by users</option><option value="edited">Edited</option>
+        <option value="all">All recipes</option><option value="public">Public</option><option value="hidden">Hidden</option><option value="community">Added by users</option><option value="edited">Edited</option>
         <option value="nophoto">Without photo</option><option value="noyoutube">Without YouTube link</option></select>
     </div>
     <div class="card table-wrap" style="padding:6px 8px"><table class="table">
       <thead><tr><th></th><th>Recipe</th><th>Source</th><th>Video</th><th>Step clips</th><th>Rating</th><th></th></tr></thead>
       <tbody id="recipe-rows"></tbody></table></div>
-    <p class="hint">Edit a recipe to change its text, steps, timers and YouTube link${data.canMedia ? ", or to upload a dish photo and step videos" : ""}.</p>
+    <p class="hint">${t("{0} public, {1} hidden.", data.recipes.filter((r) => !r.hidden).length, data.recipes.filter((r) => r.hidden).length)} Edit a recipe to change its text, steps, timers and YouTube link${data.canMedia ? ", or to upload a dish photo and step videos" : ""}.${data.canDelete ? " " + t("Hidden recipes stay with all their ratings, edits and media; only staff can see them.") : ""}</p>
     ${data.deleted.length ? `<section class="card" style="margin-top:16px"><h2>${t("Deleted built-in recipes")}</h2>
       <p class="muted small">${t("Restoring brings the shipped recipe back with its photos and videos. Its old ratings and comments are gone")}.</p>
       <ul class="plain">${data.deleted.map((d) => `<li style="display:flex;gap:10px;align-items:center;margin:6px 0">
@@ -2086,6 +2093,12 @@ async function adminRecipes(body) {
   body.addEventListener("click", (e) => {
     const b = e.target.closest("[data-del]");
     if (b) confirmDeleteRecipe(b.dataset.del, b.dataset.name, () => render());
+    const h = e.target.closest("[data-hide]");
+    if (h) setRecipeHidden(h.dataset.hide, h.dataset.hidden === "1", h, () => {
+      const rec = data.recipes.find((x) => x.id === h.dataset.hide);
+      if (rec) rec.hidden = h.dataset.hidden === "1";
+      draw(); // redraw in place so the search and filter stay as they were
+    });
     const restore = e.target.closest("[data-restore]");
     if (restore) {
       restore.disabled = true;
@@ -2094,6 +2107,19 @@ async function adminRecipes(body) {
         .catch((err) => { restore.disabled = false; showError(err); });
     }
   });
+}
+
+// Hides a recipe from normal users or shows it again (the C++ server checks the permission).
+async function setRecipeHidden(id, hidden, button, done) {
+  if (button) button.disabled = true;
+  try {
+    const res = await api.post("/api/admin/recipes/hide", { id, hidden: hidden ? "1" : "0" });
+    toast(res.message, "success");
+    done();
+  } catch (err) {
+    if (button) button.disabled = false;
+    showError(err);
+  }
 }
 
 function confirmDeleteRecipe(id, name, done) {

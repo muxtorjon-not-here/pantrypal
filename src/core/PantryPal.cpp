@@ -76,6 +76,24 @@ bool PantryPalApp::load(std::vector<std::string>& messages) {
         recipes.removeRecipe(id);
         deletedIds_.push_back(id);
     }
+    // Recipes that staff hid or showed on the website: "id | hidden" or "id | shown" per line.
+    std::ifstream visibility(statePath("recipe_visibility.txt"));
+    while (std::getline(visibility, line)) {
+        std::string text = trim(line);
+        if (text.empty() || text[0] == '#') continue;
+        size_t bar = text.find('|');
+        if (bar == std::string::npos) continue;
+        std::string id = trim(text.substr(0, bar));
+        std::string value = toLower(trim(text.substr(bar + 1)));
+        if (value != "hidden" && value != "shown") {
+            messages.push_back("[recipe visibility] unknown value '" + value + "' for " + id);
+            continue;
+        }
+        visibility_[id] = (value == "hidden");
+    }
+    for (const Recipe& r : recipes.all()) {
+        if (visibility_.count(r.id)) recipes.setHidden(r.id, visibility_[r.id]);
+    }
     ratings.load(statePath("ratings.txt"));
     community.load(statePath("community_votes.txt"), statePath("community_comments.txt"));
 
@@ -206,7 +224,9 @@ std::string PantryPalApp::restoreRecipe(const std::string& id) {
     if (!shipped.loadFromFile(path("recipes.txt"), catalog, false)) return "Cannot open recipes.txt.";
     const Recipe* original = shipped.find(id);
     if (original == nullptr) return "This recipe is no longer in recipes.txt.";
-    std::vector<std::string> problems = recipes.add(*original, catalog);
+    Recipe restored = *original;
+    applyVisibility(restored); // a recipe hidden before it was deleted comes back hidden
+    std::vector<std::string> problems = recipes.add(restored, catalog);
     if (!problems.empty()) return problems[0];
     deletedIds_.erase(it);
     saveDeletedRecipes();
@@ -226,7 +246,41 @@ bool PantryPalApp::saveAll() const {
 }
 
 std::vector<MatchResult> PantryPalApp::findRecipes(const MatchQuery& query) const {
-    return ::findRecipes(recipes, pantry, catalog, query, today());
+    std::vector<MatchResult> all = ::findRecipes(recipes, pantry, catalog, query, today());
+    if (query.includeHidden) return all;
+    std::vector<MatchResult> visible;
+    for (const MatchResult& m : all) {
+        if (!m.recipe->hidden) visible.push_back(m);
+    }
+    return visible;
+}
+
+void PantryPalApp::applyVisibility(Recipe& recipe) const {
+    auto it = visibility_.find(recipe.id);
+    if (it != visibility_.end()) recipe.hidden = it->second;
+}
+
+bool PantryPalApp::setRecipeHidden(const std::string& id, bool hidden) {
+    if (!recipes.setHidden(id, hidden)) return false;
+    visibility_[id] = hidden;
+    saveRecipeVisibility();
+    return true;
+}
+
+bool PantryPalApp::saveRecipeVisibility() const {
+    std::ofstream file(statePath("recipe_visibility.txt"));
+    if (!file.is_open()) return false;
+    file << "# Recipes hidden or shown on the website: id | hidden  or  id | shown\n";
+    for (const auto& entry : visibility_) file << entry.first << " | " << (entry.second ? "hidden" : "shown") << "\n";
+    return true;
+}
+
+int PantryPalApp::visibleRecipeCount() const {
+    int count = 0;
+    for (const Recipe& r : recipes.all()) {
+        if (!r.hidden) count++;
+    }
+    return count;
 }
 
 MatchResult PantryPalApp::evaluate(const Recipe& recipe) const {

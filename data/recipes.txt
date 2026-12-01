@@ -14,6 +14,7 @@
 #   ingredient  name | amount         (name must exist in ingredients.txt)
 #   optional    name | amount         (nice to have, never counted as missing)
 #   video       optional YouTube link to a clear video of the whole dish being cooked
+#   hidden      yes = not shown to normal users (staff can still see it and show it on the website)
 #   step        text | timer          (optional timer: 5 = minutes, 45s = seconds, 1:30 = m:ss)
 
 [recipe]
@@ -145,6 +146,7 @@ step = Serve with honey or sliced banana.
 
 [recipe]
 id = banana-pancakes
+hidden = yes
 name = 2-Ingredient Banana Pancakes
 icon = 🍌
 cuisine = International
@@ -246,6 +248,7 @@ step = Add a small piece of butter and top with raisins or chopped apple.
 
 [recipe]
 id = fried-potatoes
+hidden = yes
 name = Fried Potatoes with Onion
 icon = 🥔
 cuisine = Uzbek
@@ -361,6 +364,7 @@ step = Serve with a spoon of yogurt (qatiq) and chopped dill.
 
 [recipe]
 id = chicken-noodle-soup
+hidden = yes
 name = Chicken Noodle Soup
 icon = 🍜
 cuisine = International
@@ -390,6 +394,7 @@ step = Season with pepper and serve with lots of dill.
 
 [recipe]
 id = red-lentil-soup
+hidden = yes
 name = Red Lentil Soup
 icon = 🥣
 cuisine = Turkish
@@ -447,6 +452,7 @@ step = Put the tomatoes and chili in a serving bowl. Squeeze the onion out of th
 
 [recipe]
 id = cucumber-tomato-salad
+hidden = yes
 name = Cucumber & Tomato Salad
 icon = 🥗
 cuisine = Uzbek
@@ -469,6 +475,7 @@ step = Mix everything with sour cream and salt just before eating.
 
 [recipe]
 id = pasta-tomato-sauce
+hidden = yes
 name = Pasta with Tomato Sauce
 icon = 🍝
 cuisine = Italian
@@ -525,6 +532,7 @@ step = Finish with cheese, parsley and chili flakes.
 
 [recipe]
 id = pasta-bolognese
+hidden = yes
 name = Pasta Bolognese
 icon = 🍝
 cuisine = Italian
@@ -610,6 +618,7 @@ step = Mix with the pasta, add lemon juice and parsley and serve.
 
 [recipe]
 id = egg-fried-rice
+hidden = yes
 name = Egg Fried Rice
 icon = 🍳
 cuisine = Asian
@@ -830,6 +839,7 @@ step = Let it rest for 5 minutes and serve with bread.
 
 [recipe]
 id = homemade-burger
+hidden = yes
 name = Homemade Burger
 icon = 🍔
 cuisine = American
@@ -859,6 +869,7 @@ step = Build: bun, sauce, lettuce, patty, tomato, onion, top bun.
 
 [recipe]
 id = meatballs-tomato
+hidden = yes
 name = Meatballs in Tomato Sauce
 icon = 🧆
 cuisine = International
@@ -912,6 +923,7 @@ step = Cut into triangles and eat hot.
 
 [recipe]
 id = chicken-lavash-wrap
+hidden = yes
 name = Chicken Lavash Wrap
 icon = 🌯
 cuisine = Uzbek
@@ -940,6 +952,7 @@ step = Roll tightly, folding in the sides, and toast seam-side down in a dry pan
 
 [recipe]
 id = grilled-cheese
+hidden = yes
 name = Grilled Cheese Sandwich
 icon = 🥪
 cuisine = American
@@ -962,6 +975,7 @@ step = Flip and fry the other side until the cheese melts. | 3
 
 [recipe]
 id = tuna-sandwich
+hidden = yes
 name = Tuna Sandwich
 icon = 🥪
 cuisine = International
@@ -985,6 +999,7 @@ step = Spread the tuna on bread, add vegetables and close the sandwiches.
 
 [recipe]
 id = bean-corn-salad
+hidden = yes
 name = Bean & Corn Salad
 icon = 🌽
 cuisine = Mexican
@@ -1041,6 +1056,7 @@ step = Season with salt and serve with dill.
 
 [recipe]
 id = stir-fried-cabbage
+hidden = yes
 name = Stir-fried Cabbage
 icon = 🥬
 cuisine = Uzbek
@@ -1066,6 +1082,7 @@ step = Add tomato paste, salt and a little water, cover and simmer until tender.
 
 [recipe]
 id = garlic-eggplant
+hidden = yes
 name = Eggplant with Tomato & Garlic
 icon = 🍆
 cuisine = Uzbek
@@ -1091,6 +1108,7 @@ step = Return the eggplant, stir and serve warm or cold with cilantro.
 
 [recipe]
 id = mushroom-potato-pan
+hidden = yes
 name = Mushroom & Potato Pan
 icon = 🍄
 cuisine = Russian
@@ -1116,6 +1134,7 @@ step = Season with salt, add sour cream and dill and serve.
 
 [recipe]
 id = shepherd-salad
+hidden = yes
 name = Shepherd Salad with Cheese
 icon = 🥗
 cuisine = Mediterranean
@@ -1141,6 +1160,7 @@ step = Dress with oil, lemon juice, oregano and a little salt.
 
 [recipe]
 id = yogurt-fruit-bowl
+hidden = yes
 name = Yogurt Fruit Bowl
 icon = 🍓
 cuisine = International
@@ -1184,6 +1204,7 @@ step = Shake in a closed jar or blend until frothy and drink right away.
 
 [recipe]
 id = fruit-salad
+hidden = yes
 name = Fruit Salad
 icon = 🍎
 cuisine = International
@@ -1232,6 +1253,7 @@ step = Let it cool for a minute and eat from the mug.
 
 [recipe]
 id = microwave-scrambled-eggs
+hidden = yes
 name = Microwave Scrambled Eggs
 icon = 🥚
 cuisine = International
@@ -1254,6 +1276,7 @@ step = Stir in cheese and green onion and eat.
 
 [recipe]
 id = draniki
+hidden = yes
 name = Potato Pancakes (Draniki)
 icon = 🥔
 cuisine = Belarusian
@@ -1306,6 +1329,7 @@ step = Drain, toss with butter and serve with sour cream, dill and pepper.
 
 [recipe]
 id = buckwheat-egg-onion
+hidden = yes
 name = Buckwheat with Fried Onion & Egg
 icon = 🍲
 cuisine = Russian
@@ -1331,6 +1355,7 @@ step = Mix the onion into the buckwheat and top with the eggs and dill.
 
 [recipe]
 id = sausage-pasta
+hidden = yes
 name = Sausage & Tomato Pasta
 icon = 🌭
 cuisine = International
@@ -1357,6 +1382,7 @@ step = Mix in the drained pasta and serve with cheese.
 
 [recipe]
 id = pumpkin-soup
+hidden = yes
 name = Creamy Pumpkin Soup
 icon = 🎃
 cuisine = International
@@ -1383,6 +1409,7 @@ step = Mash or blend until smooth, stir in the milk and heat through.
 
 [recipe]
 id = peanut-butter-banana-toast
+hidden = yes
 name = Peanut Butter Banana Toast
 icon = 🥜
 cuisine = American
@@ -1404,6 +1431,7 @@ step = Top with banana slices, a drizzle of honey and cinnamon.
 
 [recipe]
 id = spinach-omelette
+hidden = yes
 name = Spinach & Cheese Omelette
 icon = 🥬
 cuisine = International
@@ -1428,6 +1456,7 @@ step = Fold in half and slide onto a plate.
 
 [recipe]
 id = kettle-noodle-cup
+hidden = yes
 name = Kettle Noodle Cup with Egg & Greens
 icon = ☕
 cuisine = Asian
@@ -1455,6 +1484,7 @@ step = Stir, add soy sauce, chili and chopped green onion, and the egg if you ha
 
 [recipe]
 id = samsa
+hidden = yes
 name = Samsa (Meat Pastry)
 icon = 🥟
 cuisine = Uzbek
@@ -1520,6 +1550,7 @@ step = Put the noodles in deep bowls and ladle the thick sauce over them. Garnis
 
 [recipe]
 id = shurpa
+hidden = yes
 name = Shurpa (Lamb & Vegetable Soup)
 icon = 🍲
 cuisine = Uzbek
@@ -1550,6 +1581,7 @@ step = Season with salt and pepper and serve the soup with plenty of chopped dil
 
 [recipe]
 id = manti
+hidden = yes
 name = Manti (Steamed Dumplings)
 icon = 🥟
 cuisine = Uzbek
@@ -1580,6 +1612,7 @@ step = Serve hot with sour cream.
 
 [recipe]
 id = dimlama
+hidden = yes
 name = Dimlama (Layered Meat & Vegetable Stew)
 icon = 🥘
 cuisine = Uzbek
@@ -1611,6 +1644,7 @@ step = Close the lid tightly and simmer on very low heat without stirring. | 75
 
 [recipe]
 id = moshkichiri
+hidden = yes
 name = Moshkichiri (Mung Bean & Rice Porridge)
 icon = 🍚
 cuisine = Uzbek
@@ -1643,6 +1677,7 @@ step = Serve hot with a spoon of yogurt on top.
 
 [recipe]
 id = mashhurda
+hidden = yes
 name = Mashhurda (Mung Bean Soup)
 icon = 🍲
 cuisine = Uzbek
@@ -1674,6 +1709,7 @@ step = Season with salt and pepper and serve the soup with yogurt and chopped ci
 
 [recipe]
 id = chalop
+hidden = yes
 name = Chalop (Cold Yogurt Soup)
 icon = 🥒
 cuisine = Uzbek
@@ -1700,6 +1736,7 @@ step = Mix everything into the yogurt and serve cold, with ice if it is a hot da
 
 [recipe]
 id = tuxum-barak
+hidden = yes
 name = Tuxum Barak (Egg Dumplings)
 icon = 🥚
 cuisine = Uzbek
@@ -1727,6 +1764,7 @@ step = Serve with a piece of butter or a spoon of yogurt.
 
 [recipe]
 id = kuk-somsa
+hidden = yes
 name = Kuk Somsa (Green Herb Samsa)
 icon = 🥬
 cuisine = Uzbek
@@ -1755,6 +1793,7 @@ step = Brush with butter and bake until golden. | 25
 
 [recipe]
 id = qovoq-somsa
+hidden = yes
 name = Qovoq Somsa (Pumpkin Samsa)
 icon = 🎃
 cuisine = Uzbek
@@ -1811,6 +1850,7 @@ step = Sprinkle with dill and serve.
 
 [recipe]
 id = shashlik
+hidden = yes
 name = Shashlik (Lamb Skewers)
 icon = 🍢
 cuisine = Uzbek
@@ -1838,6 +1878,7 @@ step = Serve with the rest of the raw onion rings and fresh bread.
 
 [recipe]
 id = shirguruch
+hidden = yes
 name = Shirguruch (Milk Rice Porridge)
 icon = 🥛
 cuisine = Uzbek
@@ -1886,6 +1927,7 @@ step = Cut it into wedges and serve hot with tea.
 
 [recipe]
 id = chak-chak
+hidden = yes
 name = Chak-chak (Honey Dough Bites)
 icon = 🍯
 cuisine = Uzbek
@@ -1913,6 +1955,7 @@ step = Pour the honey over the fried pieces, mix gently and shape into a mound. 
 
 [recipe]
 id = holvaitar
+hidden = yes
 name = Holvaitar (Flour Halva)
 icon = 🍮
 cuisine = Uzbek
@@ -1937,6 +1980,7 @@ step = Serve warm with chopped walnuts.
 
 [recipe]
 id = uzbek-non
+hidden = yes
 name = Uzbek Non (Flatbread)
 icon = 🍞
 cuisine = Uzbek
@@ -1963,6 +2007,7 @@ step = Bake at 230°C until golden. | 20
 
 [recipe]
 id = nohat-shorak
+hidden = yes
 name = Nohat Shorak (Chickpea Snack)
 icon = 🫘
 cuisine = Uzbek
@@ -1989,6 +2034,7 @@ step = Serve warm as a snack, sprinkled with black pepper.
 
 [recipe]
 id = khanum
+hidden = yes
 name = Xonim (Steamed Potato Roll)
 icon = 🌀
 cuisine = Uzbek
@@ -2019,6 +2065,7 @@ step = Cut into pieces and serve with sour cream.
 
 [recipe]
 id = bulgor-dolma
+hidden = yes
 name = Bulgor Dolma (Stuffed Peppers)
 icon = 🫑
 cuisine = Uzbek
@@ -2050,6 +2097,7 @@ step = Serve with sour cream and dill.
 
 [recipe]
 id = gumma
+hidden = yes
 name = Gumma (Fried Meat Pies)
 icon = 🥯
 cuisine = Uzbek
@@ -2080,6 +2128,7 @@ step = Deep-fry the pies in hot oil, turning once, until golden. | 6
 
 [recipe]
 id = kok-choy
+hidden = yes
 name = Kok Choy (Uzbek Green Tea)
 icon = 🍵
 cuisine = Uzbek

@@ -40,6 +40,7 @@ HttpResponse Api::communityList(const HttpRequest& request) {
     std::string today = app_.today();
     for (const Recipe& recipe : app_.recipes.all()) {
         if (!recipe.userCreated) continue;
+        if (recipe.hidden && !canSeeHidden()) continue;
         if (!search.empty()) {
             std::string haystack = normalizeName(recipe.name + " " + recipe.description + " " + join(recipe.tags, " ") +
                                                  " " + displayNameOf(recipe.author));
@@ -81,7 +82,7 @@ HttpResponse Api::communityList(const HttpRequest& request) {
 }
 
 HttpResponse Api::communityComments(const HttpRequest& request) {
-    const Recipe* recipe = app_.recipes.find(request.param("id"));
+    const Recipe* recipe = visibleRecipe(request.param("id"));
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     JsonWriter j;
     j.beginObject();
@@ -97,7 +98,7 @@ HttpResponse Api::communityComments(const HttpRequest& request) {
 }
 
 HttpResponse Api::communityVote(const HttpRequest& request) {
-    const Recipe* recipe = app_.recipes.find(request.param("id"));
+    const Recipe* recipe = visibleRecipe(request.param("id"));
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     if (recipe->author == currentUser_) return errorResponse("You cannot vote for your own recipe.", 403);
     int value = 0;
@@ -115,7 +116,7 @@ HttpResponse Api::communityVote(const HttpRequest& request) {
 }
 
 HttpResponse Api::communityComment(const HttpRequest& request) {
-    const Recipe* recipe = app_.recipes.find(request.param("id"));
+    const Recipe* recipe = visibleRecipe(request.param("id"));
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     int stars = 0;
     if (!parseInt(request.param("stars", "0"), stars) || stars < 0 || stars > 5) return errorResponse("Stars must be 1 to 5.");

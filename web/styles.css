@@ -676,3 +676,7 @@ input[type="password"], input[type="url"] {
   padding: 6px 8px; border-radius: 8px; cursor: pointer;
 }
 .pw-toggle:hover, .pw-toggle:focus-visible { background: var(--bg); }
+
+/* Hidden recipes (only staff see them) */
+.pill.hidden-pill { background: var(--bg); border: 1px dashed var(--muted); color: var(--muted); }
+.hidden-note { display: inline-block; margin-bottom: 10px; padding: 6px 12px; border-radius: 10px; border: 1px dashed var(--muted); color: var(--muted); font-size: .9rem; font-weight: 600; }

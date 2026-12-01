@@ -336,6 +336,7 @@ void Api::writeRecipeSummary(JsonWriter& j, const MatchResult& m) {
     j.key("id").value(r.id);
     j.key("name").value(app_.translations.recipeName(lang_, r.id, r.name));
     j.key("icon").value(r.icon);
+    j.key("hidden").value(r.hidden); // only staff ever get hidden recipes
     j.key("photo").value(photoUrl(r.id));
     j.key("cuisine").value(r.cuisine);
     j.key("description").value(app_.translations.recipeDescription(lang_, r.id, r.description));
@@ -455,7 +456,7 @@ HttpResponse Api::bootstrap() {
     JsonWriter j;
     j.beginObject();
     j.key("today").value(app_.today());
-    j.key("recipeCount").value(static_cast<int>(app_.recipes.all().size()));
+    j.key("recipeCount").value(app_.visibleRecipeCount());
     j.key("categories").stringArray(app_.catalog.categories());
     j.key("catalog").beginArray();
     for (const Ingredient& ingredient : app_.catalog.all()) {
@@ -603,6 +604,7 @@ HttpResponse Api::recipeList(const HttpRequest& request) {
     query.filters = app_.settings;
     query.search = request.param("search");
     query.browseAll = request.param("browse") == "1";
+    query.includeHidden = canSeeHidden();
     std::vector<MatchResult> matches = app_.findRecipes(query);
     // In Russian or Uzbek people search with Russian or Uzbek names, which the matcher (English data)
     // does not know. Those recipes are added from a second search without the search word.
@@ -621,7 +623,7 @@ HttpResponse Api::recipeList(const HttpRequest& request) {
     JsonWriter j;
     j.beginObject();
     j.key("count").value(static_cast<int>(matches.size()));
-    j.key("total").value(static_cast<int>(app_.recipes.all().size()));
+    j.key("total").value(canSeeHidden() ? static_cast<int>(app_.recipes.all().size()) : app_.visibleRecipeCount());
     j.key("recipes").beginArray();
     for (const MatchResult& m : matches) writeRecipeSummary(j, m);
     j.endArray();
@@ -629,8 +631,18 @@ HttpResponse Api::recipeList(const HttpRequest& request) {
     return jsonResponse(j);
 }
 
+bool Api::canSeeHidden() {
+    return can(Perm::EditRecipes) || can(Perm::EditMedia) || can(Perm::ModerateRecipes);
+}
+
+const Recipe* Api::visibleRecipe(const std::string& id) {
+    const Recipe* recipe = app_.recipes.find(id);
+    if (recipe != nullptr && recipe->hidden && !canSeeHidden()) return nullptr; // looks like "not found"
+    return recipe;
+}
+
 HttpResponse Api::recipeDetail(const HttpRequest& request) {
-    const Recipe* recipe = app_.recipes.find(request.param("id"));
+    const Recipe* recipe = visibleRecipe(request.param("id"));
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     MatchResult m = app_.evaluate(*recipe);
 
@@ -700,6 +712,7 @@ HttpResponse Api::recipeDetail(const HttpRequest& request) {
     j.key("canDelete").value(canDeleteRecipe(*recipe));
     j.key("canEditMedia").value(can(Perm::EditMedia));
     j.key("edited").value(app_.isEdited(recipe->id));
+    j.key("canHide").value(can(Perm::ModerateRecipes));
     j.key("cuisine").value(recipe->cuisine);
     j.endObject();
     return jsonResponse(j);
@@ -720,7 +733,7 @@ bool Api::canDeleteRecipe(const Recipe& recipe) {
 
 HttpResponse Api::randomRecipe() {
     MatchQuery query;
-    query.filters = app_.settings;
+    query.filters = app_.settings; // "Surprise me" only picks recipes everyone can see
     std::vector<MatchResult> matches = app_.findRecipes(query);
     std::vector<const MatchResult*> ready;
     for (const MatchResult& m : matches) {
@@ -820,7 +833,7 @@ HttpResponse Api::recipeCreate(const HttpRequest& request) {
 }
 
 HttpResponse Api::recipeUpdate(const HttpRequest& request) {
-    const Recipe* existing = app_.recipes.find(request.param("id"));
+    const Recipe* existing = visibleRecipe(request.param("id"));
     if (existing == nullptr) return errorResponse("Recipe not found.", 404);
     if (!canEditRecipe(*existing)) return errorResponse("You may not change this recipe.", 403);
 
@@ -844,7 +857,7 @@ HttpResponse Api::recipeUpdate(const HttpRequest& request) {
 
 HttpResponse Api::recipeDelete(const HttpRequest& request) {
     std::string id = request.param("id");
-    const Recipe* recipe = app_.recipes.find(id);
+    const Recipe* recipe = visibleRecipe(id);
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     if (!canDeleteRecipe(*recipe)) return errorResponse("Only your own recipes can be deleted.", 403);
     std::string name = recipe->name;
@@ -855,7 +868,7 @@ HttpResponse Api::recipeDelete(const HttpRequest& request) {
 }
 
 HttpResponse Api::recipeRate(const HttpRequest& request) {
-    const Recipe* recipe = app_.recipes.find(request.param("id"));
+    const Recipe* recipe = visibleRecipe(request.param("id"));
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     int stars = 0;
     if (!parseInt(request.param("stars"), stars) || stars < 1 || stars > 5) return errorResponse("Stars must be 1 to 5.");
@@ -874,7 +887,7 @@ HttpResponse Api::recipeRate(const HttpRequest& request) {
 
 HttpResponse Api::favoriteToggle(const HttpRequest& request) {
     std::string id = request.param("id");
-    if (app_.recipes.find(id) == nullptr) return errorResponse("Recipe not found.", 404);
+    if (visibleRecipe(id) == nullptr) return errorResponse("Recipe not found.", 404);
     bool nowFavorite = app_.favorites.toggle(id);
     app_.saveFavorites();
     JsonWriter j;
@@ -886,7 +899,7 @@ HttpResponse Api::favoriteList() {
     JsonWriter j;
     j.beginObject().key("recipes").beginArray();
     for (const std::string& id : app_.favorites.ids()) {
-        const Recipe* recipe = app_.recipes.find(id);
+        const Recipe* recipe = visibleRecipe(id);
         if (recipe != nullptr) writeRecipeSummary(j, app_.evaluate(*recipe));
     }
     j.endArray().endObject();
@@ -913,7 +926,7 @@ HttpResponse Api::shoppingAction(const HttpRequest& request, const std::string& 
         if (name.size() > 60) return errorResponse("Item name is too long.");
         message = app_.shopping.add(name, "") ? "Added " + name + "." : name + " is already on the list.";
     } else if (action == "addMissing") {
-        const Recipe* recipe = app_.recipes.find(request.param("id"));
+        const Recipe* recipe = visibleRecipe(request.param("id"));
         if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
         int added = app_.addMissingToShopping(*recipe);
         message = added == 0 ? "Nothing new to buy for this recipe." : "Added " + std::to_string(added) + " item(s) to your shopping list.";
@@ -945,7 +958,7 @@ HttpResponse Api::shoppingAction(const HttpRequest& request, const std::string& 
 // ---------------- history and settings ----------------
 
 HttpResponse Api::cooked(const HttpRequest& request) {
-    const Recipe* recipe = app_.recipes.find(request.param("id"));
+    const Recipe* recipe = visibleRecipe(request.param("id"));
     if (recipe == nullptr) return errorResponse("Recipe not found.", 404);
     bool useIngredients = request.param("useIngredients") == "1";
     CookedEntry entry = app_.markCooked(*recipe, useIngredients);

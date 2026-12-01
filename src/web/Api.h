@@ -164,6 +164,11 @@ private:
     HttpResponse adminDeleteUser(const HttpRequest& request);
     HttpResponse adminRecipes();
     HttpResponse adminRestoreRecipe(const HttpRequest& request);
+    HttpResponse adminHideRecipe(const HttpRequest& request);
+    // Staff who work on recipes (edit, media or moderate) also see hidden recipes.
+    bool canSeeHidden();
+    // The recipe with this id, or nullptr if it does not exist or is hidden from this viewer.
+    const Recipe* visibleRecipe(const std::string& id);
     HttpResponse adminUpload(const HttpRequest& request);
     HttpResponse adminRemoveMedia(const HttpRequest& request);
     HttpResponse adminRestoreMedia(const HttpRequest& request);

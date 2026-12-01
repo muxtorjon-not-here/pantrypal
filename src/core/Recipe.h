@@ -37,6 +37,9 @@ struct Recipe {
     bool userCreated = false;           // true for recipes added by the user
     std::string author;                 // username of the person who added it ("" for built-in recipes)
     std::string created;                // "YYYY-MM-DD" when a user shared it (community ranking); "" for built-in
+    // Hidden recipes are kept but not shown to normal users (e.g. their videos are not ready yet).
+    // recipes.txt can ship a recipe hidden ("hidden = yes"); staff change it on the website.
+    bool hidden = false;
 };
 
 // "vegan", "vegetarian" or "meat", worked out from the ingredient categories.
@@ -78,6 +81,8 @@ public:
     bool removeUserRecipe(const std::string& id);
     // Removes any recipe, built-in ones too (the owner deleting a shipped recipe). False if not found.
     bool removeRecipe(const std::string& id);
+    // Hides or shows a recipe for normal users. False if not found.
+    bool setHidden(const std::string& id, bool hidden);
 
     // Replaces the recipe with the same id (an edit). The "user created" flag and author stay as they were.
     // Returns the problems (empty = replaced).

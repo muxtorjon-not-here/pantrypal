@@ -171,6 +171,7 @@ void RecipeBook::loadFromStream(std::istream& in, const std::string& sourceName,
         else if (key == "author") current.author = toLower(value);
         else if (key == "created") current.created = isValidDate(value) ? value : "";
         else if (key == "difficulty") current.difficulty = value;
+        else if (key == "hidden") current.hidden = (toLower(value) == "yes" || value == "1" || toLower(value) == "true");
         else if (key == "minutes" || key == "servings") {
             int number = 0;
             if (!parseInt(value, number)) {
@@ -232,6 +233,7 @@ std::vector<std::string> RecipeBook::replace(const Recipe& recipe, const Ingredi
     Recipe updated = recipe;
     updated.userCreated = existing->userCreated;
     updated.author = existing->author;
+    updated.hidden = existing->hidden; // an edit never shows or hides a recipe
     *existing = updated;
     return problems;
 }
@@ -251,6 +253,16 @@ bool RecipeBook::removeRecipe(const std::string& id) {
     for (size_t i = 0; i < recipes_.size(); i++) {
         if (recipes_[i].id == id) {
             recipes_.erase(recipes_.begin() + static_cast<long>(i));
+            return true;
+        }
+    }
+    return false;
+}
+
+bool RecipeBook::setHidden(const std::string& id, bool hidden) {
+    for (Recipe& r : recipes_) {
+        if (r.id == id) {
+            r.hidden = hidden;
             return true;
         }
     }
