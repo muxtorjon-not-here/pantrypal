@@ -423,23 +423,26 @@ id = achichuk
 name = Achichuk Salad
 icon = 🍅
 cuisine = Uzbek
-minutes = 10
+minutes = 40
 servings = 2
 difficulty = Easy
 equipment = none
 tags = uzbek, salad, no cook, side
 description = The fresh tomato and onion salad that goes with every plov.
 video = https://www.youtube.com/watch?v=FAvczsPPc7U
-ingredient = tomato | 3 medium
+ingredient = tomato | 300 g
 ingredient = onion | 1
+ingredient = dill | 2 sprigs
+ingredient = water | 250 ml
+ingredient = sugar | 3 tbsp
+ingredient = vinegar | 3 tbsp (9%)
+ingredient = vegetable oil | 2 tbsp
 ingredient = salt | to taste
-ingredient = black pepper | a pinch
-optional = basil | a few leaves
 optional = chili pepper | 1/2
-step = Slice the onion into very thin half rings. Rinse with cold water to soften the taste.
-step = Cut the tomatoes into thin half moons.
-step = Mix tomatoes and onion, season with salt and pepper.
-step = Add chopped basil or chili if you like and serve right away.
+step = Slice the onion into very thin half rings and finely chop the dill, keeping a pinch for the top.
+step = In a bowl, mix the cold water with the sugar and vinegar. Add the onion and dill, press them down with a small plate and leave for 30 minutes to soften. | 30
+step = Slice the tomatoes into thin rounds and the chili pepper into thin rings.
+step = Put the tomatoes and chili in a serving bowl. Squeeze the onion out of the marinade, add it and mix gently by hand. Drizzle with oil, salt to taste, sprinkle with the saved dill and serve.
 [end]
 
 [recipe]

@@ -282,10 +282,10 @@ step = Limon sharbati va qalampir parchalari bilan torting.
 [recipe achichuk]
 name = Achchiq-chuchuk salati
 description = Har bir osh bilan tortiladigan yangi pomidor va piyoz salati.
-step = Piyozni juda yupqa yarim halqa qilib to'g'rang. Ta'mini yumshatish uchun sovuq suvda chayqang.
-step = Pomidorni yupqa yarim oy shaklida to'g'rang.
-step = Pomidor va piyozni aralashtiring, tuz va murch seping.
-step = Xohlasangiz to'g'ralgan rayhon yoki qalampir qo'shib, darhol torting.
+step = Piyozni juda yupqa yarim halqa qilib to'g'rang, shivitni mayda to'g'rang va bir chimdimini ustiga sepish uchun qoldiring.
+step = Kosada sovuq suvni shakar va sirka bilan aralashtiring. Piyoz va shivitni solib, kichik likopcha bilan bosib qo'ying va yumshashi uchun 30 daqiqa qoldiring.
+step = Pomidorni yupqa doira, achchiq qalampirni esa yupqa halqa qilib to'g'rang.
+step = Pomidor va qalampirni salat idishiga soling. Piyozni marinaddan siqib oling, qo'shing va qo'l bilan ehtiyotkorlik bilan aralashtiring. Yog' quying, ta'bga ko'ra tuz seping, qoldirilgan shivitni sepib torting.
 
 [recipe cucumber-tomato-salad]
 name = Bodring va pomidor salati
