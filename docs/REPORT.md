@@ -211,7 +211,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 ## 9. Testing
 
 ### 9.1 Automatic tests
-`tests/tests.cpp` contains **759 checks** in 22 groups, all passing:
+`tests/tests.cpp` contains **761 checks** in 22 groups, all passing:
 
 | Group | Examples of what is checked |
 |---|---|
@@ -291,7 +291,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | 7 | Plan and data: recipe file format and structures | Done (`Recipe.h`, `data/*.txt`) |
 | 8-9 | Console core: menu, picker and matcher | Done (`main_console.cpp`, `Matcher.cpp`, `Ingredient.cpp`) |
 | 10-11 | Cook and save: steps, favorites, files, filters | Done (`UserData.cpp`, Student Mode) |
-| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 759 tests, online on Render) |
+| 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 761 tests, online on Render) |
 | 14 | Final demo, report, presentation | This report and `docs/DEMO_SCRIPT.md` |
 
 | Member | Main responsibilities |

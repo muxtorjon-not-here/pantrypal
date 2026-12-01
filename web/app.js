@@ -399,7 +399,7 @@ async function pageHome() {
           <button class="btn btn-lg btn-ghost" id="surprise">🎲 Surprise me</button>
         </div>
       </div>
-      <img src="/assets/cook.png" alt="Illustration of a cook stir-frying noodles in a wok" width="420" height="360">
+      <img class="hero-photo" src="/media/dishes/uzbek-plov.jpg" alt="A plate of Uzbek plov with carrots and meat" width="420" height="360">
     </section>
 
     <div class="stat-cards">
@@ -1387,7 +1387,7 @@ function renderAnnouncement() {
 }
 
 // True when the account page should show a red dot: no email yet, or the link in the email was not clicked.
-const needsEmailAction = (me) => !!me && (!me.email || !me.emailVerified);
+const needsEmailAction = (me) => !!me && !!me.email && !me.emailVerified;
 
 function renderUserArea() {
   const area = $("#user-area");
@@ -1459,6 +1459,20 @@ async function afterLogin(me, message) {
   if (location.hash === wanted) render(); else location.hash = wanted;
 }
 
+// A password box with a "Show" button, so people can check what they typed.
+const pwInput = (name, autocomplete) => `<span class="pw-wrap"><input type="password" name="${name}" maxlength="128" autocomplete="${autocomplete}" required><button type="button" class="pw-toggle" aria-label="${t("Show password")}" aria-pressed="false">${t("Show")}</button></span>`;
+// One click handler for every Show/Hide button on every page (pages are re-rendered often).
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".pw-toggle");
+  if (!b) return;
+  const input = b.previousElementSibling;
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  b.textContent = t(show ? "Hide" : "Show");
+  b.setAttribute("aria-pressed", String(show));
+  b.setAttribute("aria-label", t(show ? "Hide password" : "Show password"));
+});
+
 function authFormErrors(box, err) {
   box.innerHTML = `<div class="errors" role="alert">${esc(err.message)}</div>`;
 }
@@ -1477,7 +1491,10 @@ async function pageLogin(mode) {
           <li>⏱ Step-by-step cooking with timers and videos</li>
           <li>🌍 English, Русский, O'zbekcha</li>
         </ul>
-        <p><a class="btn" href="#/recipes">${t("Browse recipes without an account")} →</a></p>
+        <div class="guest-browse">
+          <span class="muted">${t("Just looking?")}</span>
+          <a class="btn btn-primary" href="#/recipes">${t("Browse recipes without an account")} →</a>
+        </div>
       </section>
       <section class="card auth-card">
         <div class="segmented auth-tabs" role="tablist">
@@ -1488,13 +1505,10 @@ async function pageLogin(mode) {
         ${signup && state.site && !state.site.signupsOpen ? `<div class="errors">New sign-ups are closed at the moment.</div>` : ""}
         ${state.site && state.site.googleClientId ? `<a class="btn btn-lg google-btn" href="/api/auth/google/start">${GOOGLE_LOGO}<span>${t("Continue with Google")}</span></a><div class="or-line"><span>${t("or")}</span></div>` : ""}
         <form id="auth-form" novalidate>
-          ${signup ? `<label class="field"><span>Your name</span><input type="text" name="displayName" maxlength="40" autocomplete="name" placeholder="e.g. Ali Valiyev"></label>
-            <label class="field"><span>Email</span><input type="email" name="email" maxlength="100" autocomplete="email" required autocapitalize="none" spellcheck="false" placeholder="name@gmail.com"></label>` : ""}
           <label class="field"><span>${signup ? t("Username") : t("Username or email")}</span><input type="text" name="username" maxlength="${signup ? 20 : 100}" autocomplete="username" required autocapitalize="none" spellcheck="false" placeholder="${signup ? "letters, digits and _" : ""}"></label>
-          <label class="field"><span>Password</span><input type="password" name="password" maxlength="128" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
-          ${signup ? `<label class="field"><span>Repeat password</span><input type="password" name="password2" maxlength="128" autocomplete="new-password" required></label>
+          <label class="field"><span>Password</span>${pwInput("password", signup ? "new-password" : "current-password")}</label>
+          ${signup ? `<label class="field"><span>Repeat password</span>${pwInput("password2", "new-password")}</label>
             <p class="hint" style="margin-top:-6px;margin-bottom:12px">At least 8 characters with a letter and a digit.</p>` : ""}
-          ${signup ? `<label class="checkline small"><input type="checkbox" name="newsletter" checked> Email me about new recipes and updates</label>` : ""}
           <label class="checkline small"><input type="checkbox" name="remember" checked> Keep me logged in for 30 days</label>
           <button class="btn btn-primary btn-lg" type="submit" style="width:100%;margin-top:12px">${signup ? "Create account" : "Log in"}</button>
         </form>
@@ -1514,10 +1528,6 @@ async function pageLogin(mode) {
     const data = { username: form.username.value.trim(), password: form.password.value, remember: form.remember.checked ? "1" : "0" };
     if (!data.username || !data.password) return authFormErrors(box, new Error("Please fill in your username and password."));
     if (signup) {
-      data.displayName = form.displayName.value.trim();
-      data.email = form.email.value.trim();
-      data.newsletter = form.newsletter.checked ? "1" : "0";
-      if (!data.email) return authFormErrors(box, new Error(t("Please enter your email address.")));
       data.password2 = form.password2.value;
       if (data.password !== data.password2) return authFormErrors(box, new Error("The two passwords are not the same."));
     }
@@ -1744,9 +1754,9 @@ async function pageNotice(kind) {
 }
 
 function passwordFields(withCurrent) {
-  return `${withCurrent ? `<label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></label>` : ""}
-    <label class="field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required></label>
-    <label class="field"><span>Repeat new password</span><input type="password" name="password2" autocomplete="new-password" required></label>
+  return `${withCurrent ? `<label class="field"><span>Current password</span>${pwInput("current", "current-password")}</label>` : ""}
+    <label class="field"><span>New password</span>${pwInput("password", "new-password")}</label>
+    <label class="field"><span>Repeat new password</span>${pwInput("password2", "new-password")}</label>
     <p class="hint" style="margin-top:-6px">At least 8 characters with a letter and a digit.</p>`;
 }
 
@@ -1788,7 +1798,7 @@ async function pageAccount() {
       <section class="card">
         <h3>Profile</h3>
         <form id="profile-form">
-          <label class="field"><span>Name shown on the site</span><input type="text" name="displayName" maxlength="40" value="${esc(me.displayName)}" required></label>
+          <label class="field"><span>Full name (shown on the site)</span><input type="text" name="displayName" maxlength="40" value="${esc(me.displayName)}" required></label>
           <button class="btn btn-primary" type="submit">Save name</button>
         </form>
         ${me.isStaff ? `<h3 style="margin-top:24px">Your role</h3>
@@ -1797,7 +1807,7 @@ async function pageAccount() {
       </section>
       <section class="card ${needsEmailAction(me) ? "attention" : ""}" id="email-card">
         <h3>✉️ ${t("Email")} ${needsEmailAction(me) ? `<span class="alert-dot inline" aria-hidden="true"></span>` : ""}</h3>
-        ${!me.email ? `<p class="small"><strong class="text-red">${t("You have no email address yet.")}</strong> ${t("Add one to get a password-reset link if you forget your password, and news about new recipes.")}</p>`
+        ${!me.email ? `<p class="small muted">${t("Optional. Add an email to get a password-reset link if you forget your password, and news about new recipes.")}</p>`
           : me.emailVerified ? `<p class="small">${esc(me.email)} <span class="pill green">✓ ${t("verified")}</span></p>`
           : `<p class="small">${esc(me.email)} <span class="pill red">${t("not verified")}</span></p>
              <p class="small muted">${t("We sent a link to this address. Open it to confirm the address (check the spam folder too).")}</p>

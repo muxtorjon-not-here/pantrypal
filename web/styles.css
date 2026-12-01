@@ -660,3 +660,19 @@ input[type="password"], input[type="url"] {
 @media (max-width: 1060px) and (min-width: 901px) {
   .nav a .nav-icon { display: none; }
 }
+
+/* Home hero photo: a real dish photo, cropped to a rounded card */
+.hero img.hero-photo { aspect-ratio: 7 / 6; height: auto; object-fit: cover; border-radius: 20px; box-shadow: var(--shadow); }
+
+/* Login page: the guest link sits on its own row, apart from the feature boxes above it */
+.guest-browse { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--border); }
+
+/* Password box with a Show/Hide button inside it */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-right: 72px; }
+.pw-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; color: var(--primary); font: inherit; font-size: .85rem; font-weight: 600;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer;
+}
+.pw-toggle:hover, .pw-toggle:focus-visible { background: var(--bg); }

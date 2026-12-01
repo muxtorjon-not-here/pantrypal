@@ -1207,8 +1207,12 @@ static void testEmailAndGoogle() {
     api.loadAccounts(messages);
     api.ensureOwner("boss", "Secret123");
 
-    // Email is required when signing up; the site can be used before the address is confirmed.
-    std::map<std::string, std::string> form = {{"username", "zara"}, {"password", "tomato2026"}, {"password2", "tomato2026"}};
+    // Sign-up needs only a username and a password; the email is added later on the account page.
+    HttpResponse noEmail = api.handle(req("POST", "/api/auth/signup", {{"username", "nomail"}, {"password", "tomato2026"}, {"password2", "tomato2026"}}));
+    CHECK_EQ(noEmail.status, 201);
+    CHECK(has(noEmail, "\"email\":\"\""));
+    // An email sent at sign-up is still checked; the site can be used before the address is confirmed.
+    std::map<std::string, std::string> form = {{"username", "zara"}, {"password", "tomato2026"}, {"password2", "tomato2026"}, {"email", "not-an-email"}};
     CHECK_EQ(api.handle(req("POST", "/api/auth/signup", form)).status, 400);
     form["email"] = "Zara@Example.com";
     HttpResponse signup = api.handle(req("POST", "/api/auth/signup", form));

@@ -372,6 +372,13 @@ const PHRASES = [
   // ---- account page
   ["Profile", "Профиль", "Profil"],
   ["Name shown on the site", "Имя на сайте", "Saytdagi ismingiz"],
+  ["Full name (shown on the site)", "Полное имя (видно на сайте)", "To'liq ism (saytda ko'rinadi)"],
+  ["Optional. Add an email to get a password-reset link if you forget your password, and news about new recipes", "Необязательно. Добавьте почту, чтобы получить ссылку для сброса пароля, если забудете его, и новости о новых рецептах", "Ixtiyoriy. Parolni unutsangiz tiklash havolasini va yangi retseptlar haqida xabarlarni olish uchun pochta qo'shing"],
+  ["Just looking?", "Просто смотрите?", "Shunchaki ko'ryapsizmi?"],
+  ["Show", "Показать", "Ko'rsatish"],
+  ["Hide", "Скрыть", "Yashirish"],
+  ["Show password", "Показать пароль", "Parolni ko'rsatish"],
+  ["Hide password", "Скрыть пароль", "Parolni yashirish"],
   ["Save name", "Сохранить имя", "Ismni saqlash"],
   ["Name saved", "Имя сохранено", "Ism saqlandi"],
   ["member since", "с нами с", "a'zo bo'lgan sana"],

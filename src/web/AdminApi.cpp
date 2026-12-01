@@ -192,10 +192,14 @@ HttpResponse Api::authSignup(const HttpRequest& r) {
     if (password != r.param("password2")) return errorResponse("The two passwords are not the same.");
     std::string displayName = trim(r.param("displayName"));
     if (displayName.empty()) displayName = username;
+    // Sign-up only needs a username and a password. The email is optional here: users add it later on
+    // the account page. If one is sent anyway, it is checked the same way as there.
     std::string email = normalizeEmail(r.param("email"));
-    std::string emailProblem = checkEmail(email);
-    if (!emailProblem.empty()) return errorResponse(emailProblem);
-    if (accounts_.findByEmail(email) != nullptr) return errorResponse("An account with this email already exists. Log in instead.", 409);
+    if (!email.empty()) {
+        std::string emailProblem = checkEmail(email);
+        if (!emailProblem.empty()) return errorResponse(emailProblem);
+        if (accounts_.findByEmail(email) != nullptr) return errorResponse("An account with this email already exists. Log in instead.", 409);
+    }
     std::string problem = accounts_.create(username, displayName, password, Role::User, app_.today());
     if (!problem.empty()) return errorResponse(problem, problem.find("taken") != std::string::npos ? 409 : 400);
     Account* account = accounts_.find(username);
@@ -205,7 +209,7 @@ HttpResponse Api::authSignup(const HttpRequest& r) {
     saveAccounts();
     audit_.add(username, "signup", "new account");
     // The site can be used right away; the account page reminds the user to click the link.
-    sendVerificationEmail(*account);
+    if (!email.empty()) sendVerificationEmail(*account);
     return loggedIn(username, r.param("remember") == "1", 201, "Welcome to PantryPal, " + displayName + "!");
 }
 

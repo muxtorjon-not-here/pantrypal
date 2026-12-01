@@ -37,7 +37,7 @@ Set the run configuration's **working directory to the project folder** so the p
 | Command | What it does |
 |---|---|
 | `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
-| `build\pantrypal_tests.exe` | Runs the 759 automatic checks |
+| `build\pantrypal_tests.exe` | Runs the 761 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
 
@@ -73,8 +73,9 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
   from scratch in `src/core/Security.cpp` and checked against the official test vectors. Login cookies are random
   256-bit tokens (`HttpOnly`, `SameSite=Lax`); only their SHA-256 is saved. 5 wrong passwords from one network address lock
   that address out of the account for 5 minutes (a stranger cannot lock the real owner out).
-- **Email address** is required at sign-up (log in with username *or* email). The site works at once; a red dot on the
-  avatar and the account page reminds the user to click the **verification link** we email them. Links are signed with
+- **Sign-up** asks only for a username and a password (typed twice, with a Show button). The **email address**, full
+  name and the update-email switch are optional and set on the account page (log in with username *or* email). After
+  adding an email, a red dot on the avatar reminds the user to click the **verification link** we email them. Links are signed with
   HMAC-SHA256, expire after 3 days and stop working if the address changes. **Forgot password** emails a one-time reset link.
 - **Sign in with Google** (optional): Google's button gives the browser a signed ticket; the C++ server asks Google to
   check it (`src/web/Outbound.cpp`) and only accepts tickets made for our site with a verified email.
@@ -163,7 +164,7 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
 | `src/console/main_console.cpp` | Console menu version |
-| `tests/tests.cpp` | 759 automatic checks (own mini test framework) |
+| `tests/tests.cpp` | 761 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
 | `web/` | HTML, CSS, JavaScript (`app.js` pages, `i18n.js` English/Russian/Uzbek texts) and the illustration from our slides |
 | `web/media/dishes/` | One real photo per recipe (`<recipe-id>.jpg`) |
@@ -224,7 +225,7 @@ Delete them to start fresh.
 * Files: bad lines in data files are reported and skipped; bad values in `settings.txt` fall back to safe defaults.
 
 ## Tests
-`build\pantrypal_tests.exe` runs 759 checks covering string helpers, dates (leap years), typo correction,
+`build\pantrypal_tests.exe` runs 761 checks covering string helpers, dates (leap years), typo correction,
 recipe parsing (including broken files), recipe save/load round-trip, the matcher and every Student Mode filter,
 save/load of all user files, the full cook → shopping → pantry workflow, HTTP parsing, JSON output, path-traversal
 protection, step timers in seconds, YouTube link checks, HTTP range requests, the step-animation matcher (including "no frying pan in a microwave recipe"),
