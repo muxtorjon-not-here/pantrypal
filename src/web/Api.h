@@ -165,6 +165,10 @@ private:
     HttpResponse adminRecipes();
     HttpResponse adminRestoreRecipe(const HttpRequest& request);
     HttpResponse adminHideRecipe(const HttpRequest& request);
+    HttpResponse adminIngredients();
+    HttpResponse adminSaveIngredient(const HttpRequest& request);
+    HttpResponse adminIngredientAction(const HttpRequest& request); // delete / reset
+    HttpResponse adminGroup(const HttpRequest& request);            // group emoji / rename
     // Staff who work on recipes (edit, media or moderate) also see hidden recipes.
     bool canSeeHidden();
     // The recipe with this id, or nullptr if it does not exist or is hidden from this viewer.

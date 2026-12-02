@@ -636,6 +636,10 @@ HttpResponse Api::adminRoute(const HttpRequest& r) {
     if (get && p == "/api/admin/recipes") return adminRecipes();
     if (post && p == "/api/admin/recipes/restore") return adminRestoreRecipe(r);
     if (post && p == "/api/admin/recipes/hide") return adminHideRecipe(r);
+    if (get && p == "/api/admin/ingredients") return adminIngredients();
+    if (post && p == "/api/admin/ingredients/save") return adminSaveIngredient(r);
+    if (post && (p == "/api/admin/ingredients/delete" || p == "/api/admin/ingredients/reset")) return adminIngredientAction(r);
+    if (post && (p == "/api/admin/groups/icon" || p == "/api/admin/groups/rename")) return adminGroup(r);
     if (post && p == "/api/admin/upload") return adminUpload(r);
     if (post && p == "/api/admin/media/remove") return adminRemoveMedia(r);
     if (post && p == "/api/admin/media/restore") return adminRestoreMedia(r);
@@ -1258,4 +1262,89 @@ HttpResponse Api::adminAudit() {
     }
     j.endArray().endObject();
     return jsonResponse(j);
+}
+
+// ---------------- ingredient catalog ----------------
+// ingredients.txt stays as shipped; PantryPalApp keeps the changes in the state folder (see PantryPal.h).
+
+HttpResponse Api::adminIngredients() {
+    if (!can(Perm::EditIngredients)) return errorResponse("You may not change ingredients.", 403);
+    JsonWriter j;
+    j.beginObject().key("ingredients").beginArray();
+    for (const Ingredient& ing : app_.catalog.all()) {
+        j.beginObject();
+        j.key("name").value(ing.name);
+        j.key("category").value(ing.category);
+        j.key("icon").value(ing.icon);
+        j.key("price").value(ing.priceUzs);
+        j.key("unit").value(ing.buyUnit);
+        j.key("staple").value(ing.staple);
+        j.key("aliases").stringArray(ing.aliases);
+        j.key("shipped").value(app_.isShippedIngredient(ing.name));
+        j.key("edited").value(app_.isIngredientEdited(ing.name));
+        j.key("recipes").value(static_cast<int>(app_.recipesUsing(ing.name).size()));
+        j.endObject();
+    }
+    j.endArray();
+    j.key("groups").beginArray();
+    for (const std::string& group : app_.catalog.categories()) {
+        int count = 0;
+        for (const Ingredient& ing : app_.catalog.all()) count += ing.category == group ? 1 : 0;
+        auto icon = app_.groupIcons().find(group);
+        j.beginObject().key("name").value(group).key("count").value(count);
+        j.key("icon").value(icon == app_.groupIcons().end() ? "" : icon->second).endObject();
+    }
+    j.endArray();
+    j.key("deleted").stringArray(app_.deletedIngredients());
+    j.endObject();
+    return jsonResponse(j);
+}
+
+HttpResponse Api::adminSaveIngredient(const HttpRequest& r) {
+    if (!can(Perm::EditIngredients)) return errorResponse("You may not change ingredients.", 403);
+    std::string isNew = r.param("isNew");
+    if (isNew != "1" && isNew != "0") return errorResponse("isNew must be 1 or 0.");
+    Ingredient ing;
+    ing.name = normalizeName(r.param("name"));
+    ing.category = normalizeName(r.param("category"));
+    ing.buyUnit = trim(r.param("unit"));
+    ing.icon = trim(r.param("icon"));
+    std::string staple = r.param("staple", "0");
+    if (staple != "1" && staple != "0") return errorResponse("staple must be 1 or 0.");
+    ing.staple = staple == "1";
+    if (!parseInt(trim(r.param("price")), ing.priceUzs)) return errorResponse("Price must be a whole number of so'm.");
+    // Other names: comma separated; empty ones, repeats and the name itself are dropped.
+    for (const std::string& raw : split(r.param("aliases"), ',')) {
+        std::string alias = normalizeName(raw);
+        if (alias.empty() || alias == ing.name) continue;
+        if (std::find(ing.aliases.begin(), ing.aliases.end(), alias) == ing.aliases.end()) ing.aliases.push_back(alias);
+    }
+    std::vector<std::string> problems = app_.saveIngredient(ing, isNew == "1");
+    if (!problems.empty()) {
+        JsonWriter j;
+        j.beginObject().key("error").value(problems[0]).key("errors").stringArray(problems).endObject();
+        return jsonResponse(j, 400);
+    }
+    audit_.add(currentUser_, isNew == "1" ? "add-ingredient" : "edit-ingredient", ing.name);
+    return okResponse(isNew == "1" ? "Ingredient added." : "Ingredient saved.");
+}
+
+HttpResponse Api::adminIngredientAction(const HttpRequest& r) {
+    if (!can(Perm::EditIngredients)) return errorResponse("You may not change ingredients.", 403);
+    std::string name = normalizeName(r.param("name"));
+    bool reset = r.path == "/api/admin/ingredients/reset";
+    std::string problem = reset ? app_.resetIngredient(name) : app_.deleteIngredient(name);
+    if (!problem.empty()) return errorResponse(problem, 400);
+    audit_.add(currentUser_, reset ? "reset-ingredient" : "delete-ingredient", name);
+    return okResponse(reset ? "Ingredient is back as shipped." : "Ingredient removed.");
+}
+
+HttpResponse Api::adminGroup(const HttpRequest& r) {
+    if (!can(Perm::EditIngredients)) return errorResponse("You may not change ingredients.", 403);
+    std::string group = normalizeName(r.param("group"));
+    bool rename = r.path == "/api/admin/groups/rename";
+    std::string problem = rename ? app_.renameGroup(group, r.param("to")) : app_.setGroupIcon(group, r.param("icon"));
+    if (!problem.empty()) return errorResponse(problem, 400);
+    audit_.add(currentUser_, rename ? "rename-group" : "group-icon", group + (rename ? " -> " + normalizeName(r.param("to")) : ""));
+    return okResponse(rename ? "Group renamed." : "Group emoji saved.");
 }

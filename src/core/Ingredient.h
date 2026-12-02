@@ -14,6 +14,7 @@ struct Ingredient {
     std::string buyUnit;               // what that price buys, e.g. "1 kg"
     bool staple = false;               // salt, oil, water... (most kitchens have them)
     std::vector<std::string> aliases;  // other names: plurals, Uzbek/Russian words
+    std::string icon;                  // emoji; "" = show the emoji of its group (category)
 };
 
 // What happened when we tried to understand something the user typed.
@@ -34,6 +35,16 @@ struct ResolveResult {
 
 std::string resolveStatusName(ResolveStatus status);
 
+class IngredientCatalog;
+
+// Checks an ingredient typed on the admin page. 'isNew' = adding (the name must be free), otherwise
+// changing the ingredient with that name. An alias may not belong to another ingredient, or typing it
+// would be ambiguous. Returns the problems (empty = fine). Expects name, group and aliases normalised.
+std::vector<std::string> validateIngredient(const Ingredient& ingredient, const IngredientCatalog& catalog, bool isNew);
+
+// One line in the ingredients.txt format: name | category | price | unit | staple | aliases | icon
+std::string ingredientLine(const Ingredient& ingredient);
+
 class IngredientCatalog {
 public:
     // Reads the catalog file. Returns false if the file cannot be opened.
@@ -42,6 +53,10 @@ public:
 
     // Adds one ingredient (used by loadFromFile and by tests). Returns false on duplicates.
     bool add(const Ingredient& ingredient);
+    // Replaces the ingredient with the same name. False if there is none.
+    bool replace(const Ingredient& ingredient);
+    // Removes an ingredient by its canonical name. False if there is none.
+    bool remove(const std::string& name);
 
     // Finds by exact canonical name or alias (input is normalised first). nullptr if not found.
     const Ingredient* find(const std::string& nameOrAlias) const;

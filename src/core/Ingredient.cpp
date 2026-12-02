@@ -61,9 +61,11 @@ bool IngredientCatalog::loadFromFile(const std::string& path) {
         }
         if (fields.size() > 5) {
             for (const std::string& alias : split(fields[5], ',')) {
-                ingredient.aliases.push_back(normalizeName(alias));
+                std::string clean = normalizeName(alias);
+                if (!clean.empty()) ingredient.aliases.push_back(clean);
             }
         }
+        if (fields.size() > 6) ingredient.icon = fields[6]; // optional emoji (set on the admin page)
         if (!add(ingredient)) {
             errors_.push_back(where + "duplicate ingredient '" + ingredient.name + "'");
         }
@@ -77,6 +79,75 @@ bool IngredientCatalog::add(const Ingredient& ingredient) {
     }
     ingredients_.push_back(ingredient);
     return true;
+}
+
+bool IngredientCatalog::replace(const Ingredient& ingredient) {
+    for (Ingredient& existing : ingredients_) {
+        if (existing.name == ingredient.name) {
+            existing = ingredient;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool IngredientCatalog::remove(const std::string& name) {
+    for (size_t i = 0; i < ingredients_.size(); i++) {
+        if (ingredients_[i].name == name) {
+            ingredients_.erase(ingredients_.begin() + static_cast<long>(i));
+            return true;
+        }
+    }
+    return false;
+}
+
+// A field may not contain the characters the file format uses as separators.
+static bool hasSeparator(const std::string& text) {
+    return text.find_first_of("|,\r\n") != std::string::npos;
+}
+
+std::vector<std::string> validateIngredient(const Ingredient& ing, const IngredientCatalog& catalog, bool isNew) {
+    std::vector<std::string> problems;
+    if (ing.name.empty()) problems.push_back("Name is required.");
+    else if (ing.name.size() > 40) problems.push_back("Name must be at most 40 characters.");
+    else if (hasSeparator(ing.name) || ing.name[0] == '#') problems.push_back("Name may not contain | or , or start with #.");
+    if (ing.category.empty()) problems.push_back("Group is required.");
+    else if (ing.category.size() > 20 || hasSeparator(ing.category))
+        problems.push_back("Group must be at most 20 characters, without | or ,.");
+    if (ing.priceUzs < 0 || ing.priceUzs > 10000000) problems.push_back("Price must be between 0 and 10000000 so'm.");
+    if (ing.buyUnit.empty()) problems.push_back("Unit is required (what the price buys, e.g. 1 kg).");
+    else if (ing.buyUnit.size() > 20 || hasSeparator(ing.buyUnit))
+        problems.push_back("Unit must be at most 20 characters, without | or ,.");
+    if (ing.icon.size() > 16 || hasSeparator(ing.icon)) problems.push_back("Emoji must be one short emoji.");
+    if (ing.aliases.size() > 30) problems.push_back("At most 30 other names.");
+
+    const Ingredient* existing = nullptr;
+    for (const Ingredient& other : catalog.all()) {
+        if (other.name == ing.name) existing = &other;
+    }
+    if (isNew && existing != nullptr) problems.push_back("An ingredient called '" + ing.name + "' already exists.");
+    if (!isNew && existing == nullptr) problems.push_back("Ingredient '" + ing.name + "' not found.");
+    if (isNew && existing == nullptr && !ing.name.empty()) {
+        // The new name must not already be another ingredient's alias either.
+        const Ingredient* owner = catalog.find(ing.name);
+        if (owner != nullptr) problems.push_back("'" + ing.name + "' is already another name of " + owner->name + ".");
+    }
+    for (const std::string& alias : ing.aliases) {
+        if (alias.size() > 40 || hasSeparator(alias)) {
+            problems.push_back("Other name '" + alias + "' is too long or contains | or ,.");
+            continue;
+        }
+        const Ingredient* owner = catalog.find(alias);
+        if (owner != nullptr && owner->name != ing.name) problems.push_back("'" + alias + "' already means " + owner->name + ".");
+    }
+    return problems;
+}
+
+std::string ingredientLine(const Ingredient& ing) {
+    std::string aliases;
+    for (const std::string& alias : ing.aliases) aliases += (aliases.empty() ? "" : ", ") + alias;
+    return ing.name + " | " + ing.category + " | " + std::to_string(ing.priceUzs) + " | " + ing.buyUnit + " | " +
+           (ing.staple ? "1" : "0") + " | " + aliases + " | " + ing.icon;
 }
 
 std::string IngredientCatalog::exactLookup(const std::string& word) const {

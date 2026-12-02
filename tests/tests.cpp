@@ -59,17 +59,17 @@ static void test(const std::string& name) { currentTest = name; }
 // A small catalog used by several tests.
 static IngredientCatalog makeCatalog() {
     IngredientCatalog c;
-    c.add({"salt", "staple", 3000, "1 kg", true, {"tuz"}});
-    c.add({"vegetable oil", "staple", 22000, "1 l", true, {"oil"}});
-    c.add({"egg", "egg", 18000, "10 pcs", false, {"eggs", "tuxum"}});
-    c.add({"tomato", "vegetable", 14000, "1 kg", false, {"pomidor"}});
-    c.add({"tomato paste", "sauce", 12000, "400 g", false, {}});
-    c.add({"onion", "vegetable", 5000, "1 kg", false, {"piyoz"}});
-    c.add({"green onion", "vegetable", 2000, "1 bunch", false, {"scallion"}});
-    c.add({"chicken", "meat", 45000, "1 kg", false, {"tovuq"}});
-    c.add({"cheese", "dairy", 25000, "300 g", false, {}});
-    c.add({"chickpeas", "legume", 14000, "1 can", false, {}});
-    c.add({"rice", "grain", 16000, "1 kg", false, {"guruch"}});
+    c.add({"salt", "staple", 3000, "1 kg", true, {"tuz"}, ""});
+    c.add({"vegetable oil", "staple", 22000, "1 l", true, {"oil"}, ""});
+    c.add({"egg", "egg", 18000, "10 pcs", false, {"eggs", "tuxum"}, ""});
+    c.add({"tomato", "vegetable", 14000, "1 kg", false, {"pomidor"}, ""});
+    c.add({"tomato paste", "sauce", 12000, "400 g", false, {}, ""});
+    c.add({"onion", "vegetable", 5000, "1 kg", false, {"piyoz"}, ""});
+    c.add({"green onion", "vegetable", 2000, "1 bunch", false, {"scallion"}, ""});
+    c.add({"chicken", "meat", 45000, "1 kg", false, {"tovuq"}, ""});
+    c.add({"cheese", "dairy", 25000, "300 g", false, {}, ""});
+    c.add({"chickpeas", "legume", 14000, "1 can", false, {}, ""});
+    c.add({"rice", "grain", 16000, "1 kg", false, {"guruch"}, ""});
     return c;
 }
 
@@ -224,7 +224,7 @@ static void testResolver() {
     r = c.resolve("   ");
     CHECK(r.status == ResolveStatus::Empty);
 
-    CHECK(!c.add({"egg", "egg", 1, "", false, {}})); // duplicate rejected
+    CHECK(!c.add({"egg", "egg", 1, "", false, {}, ""})); // duplicate rejected
     CHECK(!c.autocomplete("to", 5).empty());
     CHECK_EQ(c.autocomplete("to", 5)[0], std::string("tomato"));
 }
@@ -1136,6 +1136,61 @@ static void testWebsiteApi() {
     CHECK_EQ(api.handle(req("GET", "/api/admin/users", {}, ali)).status, 200);                     // view_users
     CHECK_EQ(api.handle(req("POST", "/api/admin/role", {{"username", "boss"}, {"role", "user"}}, ali)).status, 403); // owner only
     CHECK_EQ(api.handle(req("POST", "/api/admin/upload", {{"id", "te"}, {"kind", "photo"}}, ali)).status, 403);   // no edit_media
+
+    // Ingredient catalog: only with edit_ingredients; ingredients.txt itself never changes.
+    CHECK_EQ(api.handle(req("GET", "/api/admin/ingredients", {}, ali)).status, 403);
+    CHECK_EQ(api.handle(req("GET", "/api/admin/ingredients", {}, boss)).status, 200);
+    std::map<std::string, std::string> kiwi = {{"isNew", "1"}, {"name", " Kiwi "}, {"category", "fruit"}, {"price", "20000"},
+                                               {"unit", "1 kg"}, {"staple", "0"}, {"aliases", "kiwis, Kivi, kiwi"}, {"icon", "🥝"}};
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", kiwi, ali)).status, 403);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", kiwi, boss)).status, 200);
+    CHECK(app.catalog.find("kivi") != nullptr && app.catalog.find("kivi")->icon == "🥝");
+    CHECK_EQ(app.catalog.find("kiwi")->aliases.size(), static_cast<size_t>(2)); // the name itself is dropped
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", kiwi, boss)).status, 400);  // already exists
+    std::map<std::string, std::string> bad = kiwi;
+    bad["name"] = "lime"; bad["aliases"] = "eggs";                                              // alias of egg
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", bad, boss)).status, 400);
+    bad["aliases"] = ""; bad["price"] = "cheap";
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", bad, boss)).status, 400);
+    bad["price"] = "5"; bad["unit"] = "";
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", bad, boss)).status, 400);
+    bad["unit"] = "1 kg"; bad["category"] = "a very long group name here";
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", bad, boss)).status, 400);
+    std::map<std::string, std::string> tomato = {{"isNew", "0"}, {"name", "tomato"}, {"category", "fruit"}, {"price", "15000"},
+                                                 {"unit", "1 kg"}, {"staple", "0"}, {"aliases", "pomidor"}, {"icon", "🍅"}};
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/save", tomato, boss)).status, 200);
+    CHECK_EQ(app.catalog.find("pomidor")->category, std::string("fruit"));
+    CHECK(has(api.handle(req("GET", "/api/bootstrap", {}, boss)), "\"icon\":\"🍅\""));
+    // A recipe uses tomato, so it cannot be removed; kiwi can.
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/delete", {{"name", "tomato"}}, boss)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/delete", {{"name", "kiwi"}}, boss)).status, 200);
+    CHECK(app.catalog.find("kiwi") == nullptr);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/delete", {{"name", "salt"}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/reset", {{"name", "kiwi"}}, boss)).status, 400); // not built-in
+    // Groups: emoji and rename; the diet groups keep their names.
+    CHECK_EQ(api.handle(req("POST", "/api/admin/groups/icon", {{"group", "fruit"}, {"icon", "🍓"}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/groups/icon", {{"group", "nothing"}, {"icon", "🍓"}}, boss)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/groups/rename", {{"group", "egg"}, {"to", "eggs and co"}}, boss)).status, 400);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/groups/rename", {{"group", "fruit"}, {"to", "fresh"}}, boss)).status, 200);
+    CHECK_EQ(app.catalog.find("tomato")->category, std::string("fresh"));
+    CHECK(has(api.handle(req("GET", "/api/bootstrap", {}, boss)), "\"groupIcons\":{\"fresh\":\"🍓\"}"));
+    {   // after a restart everything is still there
+        PantryPalApp again(dir.string(), (dir / "state").string());
+        std::vector<std::string> m;
+        CHECK(again.load(m));
+        CHECK(again.catalog.find("salt") == nullptr);
+        CHECK(again.catalog.find("kiwi") == nullptr);
+        CHECK_EQ(again.catalog.find("tomato")->icon, std::string("🍅"));
+        CHECK_EQ(again.catalog.find("tomato")->category, std::string("fresh"));
+        CHECK_EQ(again.groupIcons().at("fresh"), std::string("🍓"));
+        CHECK(again.recipes.find("te") != nullptr); // the recipe still loads with the changed tomato
+        CHECK_EQ(again.deletedIngredients().size(), static_cast<size_t>(1));
+    }
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/reset", {{"name", "salt"}}, boss)).status, 200);
+    CHECK_EQ(api.handle(req("POST", "/api/admin/ingredients/reset", {{"name", "tomato"}}, boss)).status, 200);
+    CHECK(app.catalog.find("salt") != nullptr && app.catalog.find("salt")->staple);
+    CHECK_EQ(app.catalog.find("tomato")->category, std::string("vegetable"));
+    CHECK(app.deletedIngredients().empty() && !app.isIngredientEdited("tomato"));
     CHECK_EQ(api.handle(req("POST", "/api/admin/ban", {{"username", "boss"}, {"banned", "1"}}, ali)).status, 403);
 
     // Recipes: authors edit their own; ratings 1-5 only.

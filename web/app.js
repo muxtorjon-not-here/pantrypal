@@ -18,10 +18,16 @@ const money = (n) => `${Number(n || 0).toLocaleString("en-US")} ${t("so'm")}`;
 const cap = (s) => String(s || "").charAt(0).toUpperCase() + String(s || "").slice(1);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const CATEGORY_ICONS = {
+const DEFAULT_CATEGORY_ICONS = {
   vegetable: "🥦", fruit: "🍎", herb: "🌿", grain: "🌾", legume: "🫘", dairy: "🥛", egg: "🥚",
   meat: "🥩", fish: "🐟", sauce: "🥫", spice: "🌶️", baking: "🧁", sweet: "🍯", nut: "🥜", staple: "🧂", other: "🛍️",
 };
+const CATEGORY_ICONS = { ...DEFAULT_CATEGORY_ICONS }; // plus the group emojis chosen by staff (loadBootstrap)
+// The emoji of an ingredient: its own one (chosen on the admin page) or its group's.
+function ingIcon(name, category) {
+  const item = (state.catalog || []).find((i) => i.name === name);
+  return (item && item.icon) || CATEGORY_ICONS[category || (item && item.category)] || "🛍️";
+}
 const DIET_LABEL = { vegan: "🌱 Vegan", vegetarian: "🥚 Vegetarian", meat: "🍖 Meat" };
 const EQUIPMENT = [
   { id: "stove", label: "Stove", icon: "🔥" },
@@ -236,7 +242,7 @@ function attachAutocomplete(input, onPick) {
     }
     list.innerHTML = items.map((m, i) => `
       <li role="option" data-name="${esc(m.item.name)}" class="${i === active ? "active" : ""}">
-        <span>${CATEGORY_ICONS[m.item.category] || ""} ${esc(m.item.label || m.item.name)}</span>
+        <span>${ingIcon(m.item.name, m.item.category)} ${esc(m.item.label || m.item.name)}</span>
         <small>${m.via ? `“${esc(m.via)}”` : esc(m.item.category)}</small>
       </li>`).join("");
   };
@@ -534,7 +540,7 @@ async function pagePantry() {
         else if (p.daysLeft <= 3) badge = `<span class="pill red">${p.daysLeft === 0 ? "Today" : `${p.daysLeft}d left`}</span>`;
       }
       return `<li>
-        <span aria-hidden="true">${CATEGORY_ICONS[p.category] || "🛍️"}</span>
+        <span aria-hidden="true">${ingIcon(p.name, p.category)}</span>
         <span class="name">${esc(p.label || p.name)}</span>
         <span class="pantry-badge">${badge}</span>
         <input type="date" value="${esc(p.expiry)}" data-expiry="${esc(p.name)}" aria-label="Expiry date for ${esc(p.name)}" title="Expiry date">
@@ -550,7 +556,7 @@ async function pagePantry() {
         (!f || i.name.includes(f) || i.aliases.some((a) => a.includes(f))));
       if (!items.length) return "";
       return `<div class="cat-block"><h4>${CATEGORY_ICONS[cat] || ""} ${esc(t("cat:" + cat))}</h4><div class="chips">${items.map((i) =>
-        `<button type="button" class="chip ${has(i.name) ? "on" : ""}" data-chip="${esc(i.name)}" aria-pressed="${has(i.name)}">${esc(i.label || i.name)}</button>`).join("")}</div></div>`;
+        `<button type="button" class="chip ${has(i.name) ? "on" : ""}" data-chip="${esc(i.name)}" aria-pressed="${has(i.name)}">${i.icon ? esc(i.icon) + " " : ""}${esc(i.label || i.name)}</button>`).join("")}</div></div>`;
     }).join("");
     $("#chips").innerHTML = html || `<p class="muted">No ingredient matches “${esc(filter)}”.</p>`;
   }
@@ -1087,7 +1093,7 @@ async function pageShopping() {
       $("#shop-items").innerHTML = `<ul class="shop-list">${list.items.map((i) => `
         <li class="${i.checked ? "done" : ""}">
           <input type="checkbox" data-toggle="${esc(i.name)}" ${i.checked ? "checked" : ""} aria-label="Bought ${esc(i.name)}">
-          <span aria-hidden="true">${CATEGORY_ICONS[i.category] || "🛍️"}</span>
+          <span aria-hidden="true">${ingIcon(i.name, i.category)}</span>
           <div class="grow">
             <div class="name">${esc(i.label || i.name)}</div>
             <div class="small muted">${i.known ? `${esc(i.buyUnit)} · ~${money(i.price)}` : "price unknown"}${i.forRecipe ? ` · for ${esc(i.forRecipe)}` : ""}</div>
@@ -1889,6 +1895,7 @@ const ADMIN_TABS = [
   { id: "overview", label: "📈 Overview", show: () => true },
   { id: "users", label: "👥 Users", show: () => can("view_users") },
   { id: "recipes", label: "🍳 Recipes & media", show: () => can("edit_recipes") || can("edit_media") || can("moderate_recipes") },
+  { id: "ingredients", label: "🥕 Ingredients", show: () => can("edit_ingredients") },
   { id: "team", label: "🛡️ Moderators", show: () => isOwner() },
   { id: "site", label: "📣 Site", show: () => can("announce") || isOwner() },
   { id: "email", label: "✉️ Email users", show: () => can("send_email") },
@@ -1917,7 +1924,7 @@ async function pageAdmin(tab) {
   if (!tabs.find((t) => t.id === tab)) tab = "overview";
   main.innerHTML = adminShell(tab, `<div class="loading">Loading…</div>`);
   const body = $("#admin-body");
-  const pages = { overview: adminOverview, users: adminUsers, recipes: adminRecipes, team: adminTeam, site: adminSite, email: adminEmail, activity: adminActivity };
+  const pages = { overview: adminOverview, users: adminUsers, recipes: adminRecipes, ingredients: adminIngredients, team: adminTeam, site: adminSite, email: adminEmail, activity: adminActivity };
   await pages[tab](body);
 }
 
@@ -2106,6 +2113,154 @@ async function adminRecipes(body) {
         .then(() => { toast(t("Recipe restored")); render(); })
         .catch((err) => { restore.disabled = false; showError(err); });
     }
+  });
+}
+
+// Ingredient catalog: add, change and remove ingredients, their emoji and group, and the groups' emojis.
+// ingredients.txt stays as shipped; the C++ server keeps the changes in the state folder and checks everything.
+async function adminIngredients(body) {
+  const data = await api.get("/api/admin/ingredients");
+  let filter = "", group = "";
+  const groupIcon = (g) => g.icon || DEFAULT_CATEGORY_ICONS[g.name] || "🛍️";
+  async function changed(message) {
+    toast(message, "success");
+    await loadBootstrap(); // pantry, shopping list and autocomplete use the new catalog straight away
+    render();
+  }
+  function draw() {
+    const q = filter.toLowerCase();
+    const list = data.ingredients.filter((i) => (!group || i.category === group) &&
+      (!q || i.name.includes(q) || i.aliases.some((a) => a.includes(q))));
+    $("#ing-rows").innerHTML = list.map((i) => `
+      <tr>
+        <td class="thumb-cell"><span class="thumb-icon">${esc(i.icon || CATEGORY_ICONS[i.category] || "🛍️")}</span></td>
+        <td><strong>${esc(i.name)}</strong>${i.aliases.length ? `<div class="muted small">${esc(i.aliases.slice(0, 6).join(", "))}${i.aliases.length > 6 ? " …" : ""}</div>` : ""}</td>
+        <td>${esc(t("cat:" + i.category))}${i.staple ? ` <span class="pill">${t("basic")}</span>` : ""}</td>
+        <td class="nowrap">${money(i.price)}<div class="muted small">${esc(i.unit)}</div></td>
+        <td>${i.shipped ? `<span class="pill green">built-in</span>` : `<span class="pill primary">${t("added")}</span>`}${i.shipped && i.edited ? ` <span class="pill amber">edited</span>` : ""}
+          <div class="muted small">${t("{0} recipes", i.recipes)}</div></td>
+        <td class="nowrap"><button class="btn btn-sm" data-edit="${esc(i.name)}">✏️ ${t("Edit")}</button>
+          ${i.shipped && i.edited ? `<button class="btn btn-sm" data-reset="${esc(i.name)}" title="${t("Back to the shipped version")}">↩</button>` : ""}
+          <button class="btn btn-sm btn-danger" data-delete="${esc(i.name)}" ${i.recipes ? `disabled title="${t("Used by recipes")}"` : ""}>🗑</button></td>
+      </tr>`).join("") || `<tr><td colspan="6" class="muted">${t("No ingredient matches.")}</td></tr>`;
+  }
+  body.innerHTML = `
+    <div class="toolbar">
+      <input type="search" id="ing-search" placeholder="Search ingredients…" aria-label="Search ingredients">
+      <select id="ing-group" aria-label="Group"><option value="">${t("All groups")}</option>${data.groups.map((g) =>
+        `<option value="${esc(g.name)}">${groupIcon(g)} ${esc(t("cat:" + g.name))} (${g.count})</option>`).join("")}</select>
+      <button class="btn btn-primary" id="ing-add">➕ ${t("Add ingredient")}</button>
+    </div>
+    <div class="card table-wrap" style="padding:6px 8px"><table class="table">
+      <thead><tr><th></th><th>${t("Ingredient")}</th><th>${t("Group")}</th><th>${t("Price")}</th><th>${t("Source")}</th><th></th></tr></thead>
+      <tbody id="ing-rows"></tbody></table></div>
+    <p class="hint">${t("{0} ingredients. An ingredient that a recipe uses cannot be removed; change the recipe first.", data.ingredients.length)}</p>
+    <section class="card" style="margin-top:16px"><h2>${t("Groups")}</h2>
+      <p class="muted small">${t("A group's emoji is shown for its ingredients that have no emoji of their own. Meat, fish, dairy and egg decide the vegetarian and vegan labels, so they keep their names.")}</p>
+      <ul class="plain">${data.groups.map((g) => `<li style="display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap">
+        <span style="font-size:1.4rem;width:2rem;text-align:center">${esc(groupIcon(g))}</span>
+        <span style="flex:1;min-width:140px"><strong>${esc(t("cat:" + g.name))}</strong> <span class="muted small">${esc(g.name)} · ${g.count}</span></span>
+        <button class="btn btn-sm" data-gicon="${esc(g.name)}">😀 ${t("Emoji")}</button>
+        ${["meat", "fish", "dairy", "egg"].includes(g.name) ? "" : `<button class="btn btn-sm" data-grename="${esc(g.name)}">✏️ ${t("Rename")}</button>`}</li>`).join("")}</ul></section>
+    ${data.deleted.length ? `<section class="card" style="margin-top:16px"><h2>${t("Removed built-in ingredients")}</h2>
+      <ul class="plain">${data.deleted.map((n) => `<li style="display:flex;gap:10px;align-items:center;margin:6px 0">
+        <span style="flex:1"><strong>${esc(n)}</strong></span>
+        <button class="btn btn-sm" data-reset="${esc(n)}">↩ ${t("Restore")}</button></li>`).join("")}</ul></section>` : ""}`;
+  draw();
+  $("#ing-search").addEventListener("input", (e) => { filter = e.target.value.trim().toLowerCase(); draw(); });
+  $("#ing-group").addEventListener("change", (e) => { group = e.target.value; draw(); });
+  $("#ing-add").onclick = () => ingredientForm(null, data, changed);
+  body.addEventListener("click", async (e) => {
+    const edit = e.target.closest("[data-edit]");
+    if (edit) ingredientForm(data.ingredients.find((i) => i.name === edit.dataset.edit), data, changed);
+    const del = e.target.closest("[data-delete]");
+    if (del && !del.disabled) {
+      openModal(`<h2>${t("Remove “{0}”?", esc(del.dataset.delete))}</h2>
+        <p class="muted">${t("It disappears from the ingredient list and from pantries. A built-in ingredient can be restored later.")}</p>
+        <div class="btn-row" style="justify-content:flex-end"><button class="btn" id="m-cancel">Cancel</button><button class="btn btn-primary" id="m-ok">${t("Remove")}</button></div>`, (m) => {
+        $("#m-cancel", m).onclick = closeModal;
+        $("#m-ok", m).onclick = async () => {
+          try { const res = await api.post("/api/admin/ingredients/delete", { name: del.dataset.delete }); closeModal(); changed(res.message); }
+          catch (err) { showError(err); }
+        };
+      });
+    }
+    const reset = e.target.closest("[data-reset]");
+    if (reset) {
+      reset.disabled = true;
+      try { changed((await api.post("/api/admin/ingredients/reset", { name: reset.dataset.reset })).message); }
+      catch (err) { reset.disabled = false; showError(err); }
+    }
+    const gicon = e.target.closest("[data-gicon]");
+    if (gicon) {
+      const g = data.groups.find((x) => x.name === gicon.dataset.gicon);
+      textPrompt(t("Emoji for {0}", esc(t("cat:" + g.name))), g.icon, t("Leave it empty for the default emoji."), async (value) => {
+        changed((await api.post("/api/admin/groups/icon", { group: g.name, icon: value })).message);
+      });
+    }
+    const gren = e.target.closest("[data-grename]");
+    if (gren) {
+      const name = gren.dataset.grename;
+      textPrompt(t("Rename group {0}", esc(name)), name, t("All its ingredients move to the new name. Use an existing name to merge two groups."), async (value) => {
+        changed((await api.post("/api/admin/groups/rename", { group: name, to: value })).message);
+      });
+    }
+  });
+}
+
+// A small dialog with one text field (a group's emoji or name).
+function textPrompt(title, value, hint, save) {
+  openModal(`<h2>${title}</h2><form id="tp-form"><div id="tp-errors"></div>
+    <label class="field"><input type="text" id="tp-value" maxlength="20" value="${esc(value || "")}"></label>
+    <p class="muted small">${hint}</p>
+    <div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn" id="m-cancel">Cancel</button><button class="btn btn-primary">${t("Save")}</button></div></form>`, (m) => {
+    $("#m-cancel", m).onclick = closeModal;
+    $("#tp-value", m).focus();
+    $("#tp-form", m).onsubmit = async (e) => {
+      e.preventDefault();
+      try { await save($("#tp-value", m).value.trim()); closeModal(); }
+      catch (err) { authFormErrors($("#tp-errors", m), err); }
+    };
+  });
+}
+
+const INGREDIENT_EMOJIS = ["🍅", "🥔", "🥕", "🧅", "🧄", "🥒", "🫑", "🌶️", "🍆", "🥬", "🥦", "🌽", "🍄", "🍋", "🍎", "🍌", "🍇", "🍓", "🍉", "🥑",
+  "🥚", "🥛", "🧀", "🧈", "🍗", "🥩", "🥓", "🐟", "🍤", "🍚", "🍝", "🍞", "🫘", "🥜", "🌰", "🍯", "🧂", "🫒", "🌿", "🫚"];
+
+// Adds (item = null) or changes an ingredient. The name is the key that recipes and pantries use, so it stays.
+function ingredientForm(item, data, changed) {
+  const isNew = !item;
+  const i = item || { name: "", category: "vegetable", icon: "", price: 0, unit: "1 kg", staple: false, aliases: [] };
+  const field = (label, input) => `<label class="field"><span>${label}</span>${input}</label>`;
+  openModal(`<h2>${isNew ? t("Add ingredient") : t("Change “{0}”", esc(i.name))}</h2>
+    <form id="ing-form"><div id="ing-errors"></div>
+      ${isNew ? field(t("Name (English, singular)"), `<input type="text" name="name" required maxlength="40" placeholder="kiwi">`) : ""}
+      ${field(t("Emoji (empty = the group's emoji)"), `<input type="text" name="icon" maxlength="8" value="${esc(i.icon)}">`)}
+      <div class="emoji-picks" id="emoji-picks">${INGREDIENT_EMOJIS.map((e) => `<button type="button" data-pick="${e}">${e}</button>`).join("")}</div>
+      ${field(t("Group"), `<input type="text" name="category" required maxlength="20" list="ing-groups" value="${esc(i.category)}">
+        <datalist id="ing-groups">${data.groups.map((g) => `<option value="${esc(g.name)}">`).join("")}</datalist>`)}
+      <div class="two-fields">
+        ${field(t("Price (so'm)"), `<input name="price" type="number" min="0" max="10000000" required value="${i.price}">`)}
+        ${field(t("What the price buys"), `<input type="text" name="unit" required maxlength="20" value="${esc(i.unit)}" placeholder="1 kg">`)}
+      </div>
+      ${field(t("Other names, comma separated (plurals, Uzbek, Russian)"), `<textarea name="aliases" rows="2">${esc(i.aliases.join(", "))}</textarea>`)}
+      <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" name="staple" ${i.staple ? "checked" : ""}> ${t("Basic item most kitchens have (salt, oil…)")}</label>
+      <div class="btn-row" style="justify-content:flex-end"><button type="button" class="btn" id="m-cancel">Cancel</button><button class="btn btn-primary">${t("Save")}</button></div>
+    </form>`, (m) => {
+    const form = $("#ing-form", m);
+    $("#m-cancel", m).onclick = closeModal;
+    $("#emoji-picks", m).onclick = (e) => { const b = e.target.closest("[data-pick]"); if (b) form.elements.icon.value = b.dataset.pick; };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const f = form.elements;
+      try {
+        const res = await api.post("/api/admin/ingredients/save", {
+          isNew: isNew ? "1" : "0", name: isNew ? f.name.value : i.name, icon: f.icon.value, category: f.category.value,
+          price: f.price.value, unit: f.unit.value, aliases: f.aliases.value, staple: f.staple.checked ? "1" : "0" });
+        closeModal();
+        changed(res.message);
+      } catch (err) { authFormErrors($("#ing-errors", m), err); }
+    };
   });
 }
 
@@ -2499,6 +2654,8 @@ window.addEventListener("hashchange", () => {
 async function loadBootstrap() {
   const boot = await api.get("/api/bootstrap");
   state.catalog = boot.catalog;
+  for (const key of Object.keys(CATEGORY_ICONS)) delete CATEGORY_ICONS[key];
+  Object.assign(CATEGORY_ICONS, DEFAULT_CATEGORY_ICONS, boot.groupIcons || {});
   state.categories = boot.categories;
   state.settings = boot.settings;
   state.today = boot.today;

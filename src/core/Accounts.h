@@ -27,6 +27,7 @@ const std::string ViewUsers = "view_users";             // see the list of users
 const std::string BanUsers = "ban_users";               // block / unblock normal users
 const std::string Announce = "announce";                // change the banner shown to everyone
 const std::string SendEmail = "send_email";             // send a newsletter email to all users
+const std::string EditIngredients = "edit_ingredients"; // add, change and remove ingredients and their groups
 }  // namespace Perm
 const std::vector<std::string>& allPermissions();
 std::string permissionLabel(const std::string& permission); // human text for the admin page

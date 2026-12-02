@@ -30,7 +30,7 @@ bool parseRole(const std::string& text, Role& role) {
 const std::vector<std::string>& allPermissions() {
     static const std::vector<std::string> all = {Perm::EditRecipes, Perm::EditMedia, Perm::ModerateRecipes,
                                                  Perm::ViewUsers, Perm::BanUsers, Perm::Announce,
-                                                 Perm::SendEmail};
+                                                 Perm::SendEmail, Perm::EditIngredients};
     return all;
 }
 
@@ -42,6 +42,7 @@ std::string permissionLabel(const std::string& p) {
     if (p == Perm::BanUsers) return "Block and unblock normal users";
     if (p == Perm::Announce) return "Change the announcement banner";
     if (p == Perm::SendEmail) return "Send update emails to all users";
+    if (p == Perm::EditIngredients) return "Add, change and remove ingredients, their emojis and groups";
     return p;
 }
 

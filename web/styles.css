@@ -386,7 +386,8 @@ code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-siz
 .timer-chip .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes pulse { 50% { transform: scale(1.03); } }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 18, 25, .5); z-index: 90; display: grid; place-items: center; padding: 16px; }
-.modal { background: var(--surface); border-radius: 20px; padding: 24px; width: min(100%, 440px); box-shadow: var(--shadow-lg); }
+.modal { background: var(--surface); border-radius: 20px; padding: 24px; width: min(100%, 440px); box-shadow: var(--shadow-lg);
+  max-height: calc(100vh - 32px); overflow-y: auto; } /* tall dialogs scroll on small screens */
 .modal h2 { margin-bottom: 8px; }
 
 /* ---------------- footer ---------------- */
@@ -680,3 +681,10 @@ input[type="password"], input[type="url"] {
 /* Hidden recipes (only staff see them) */
 .pill.hidden-pill { background: var(--bg); border: 1px dashed var(--muted); color: var(--muted); }
 .hidden-note { display: inline-block; margin-bottom: 10px; padding: 6px 12px; border-radius: 10px; border: 1px dashed var(--muted); color: var(--muted); font-size: .9rem; font-weight: 600; }
+
+/* Admin: ingredient dialog */
+.emoji-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: -6px 0 14px; }
+.emoji-picks button { border: 1px solid var(--border); background: transparent; border-radius: 8px; font-size: 1.15rem; width: 36px; height: 36px; cursor: pointer; }
+.emoji-picks button:hover { background: var(--primary-soft); }
+.two-fields { display: flex; gap: 12px; }
+.two-fields > label { flex: 1; }

@@ -468,9 +468,14 @@ HttpResponse Api::bootstrap() {
         j.key("price").value(ingredient.priceUzs);
         j.key("unit").value(ingredient.buyUnit);
         j.key("aliases").stringArray(ingredient.aliases);
+        j.key("icon").value(ingredient.icon);
         j.endObject();
     }
     j.endArray();
+    // Group emojis chosen on the admin page (the website has a default emoji for the usual groups).
+    j.key("groupIcons").beginObject();
+    for (const auto& entry : app_.groupIcons()) j.key(entry.first).value(entry.second);
+    j.endObject();
     j.key("settings");
     writeSettings(j);
     j.endObject();

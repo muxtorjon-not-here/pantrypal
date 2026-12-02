@@ -82,6 +82,26 @@ public:
     bool setRecipeHidden(const std::string& id, bool hidden);
     bool saveRecipeVisibility() const;
     int visibleRecipeCount() const;
+
+    // ---- ingredient catalog (admin page) ----
+    // ingredients.txt is never changed: added and changed ingredients go to ingredient_edits.txt, removed
+    // built-in ones to deleted_ingredients.txt and group emojis to ingredient_groups.txt (state folder).
+    // Adds (isNew) or changes an ingredient. Returns the problems (empty = saved).
+    std::vector<std::string> saveIngredient(const Ingredient& ingredient, bool isNew);
+    // Removes an ingredient. Not allowed while a recipe uses it. Returns "" or the problem.
+    std::string deleteIngredient(const std::string& name);
+    // Puts a built-in ingredient back as shipped (undoes a change or a removal). Returns "" or the problem.
+    std::string resetIngredient(const std::string& name);
+    // Recipes (names) that use an ingredient, also as an optional one.
+    std::vector<std::string> recipesUsing(const std::string& name) const;
+    bool isShippedIngredient(const std::string& name) const;
+    bool isIngredientEdited(const std::string& name) const { return ingredientEdits_.count(name) > 0; }
+    const std::vector<std::string>& deletedIngredients() const { return deletedIngredients_; }
+    // Emoji of a group ("" = the website's default emoji for it). "" as icon removes the choice.
+    std::string setGroupIcon(const std::string& group, const std::string& icon);
+    // Moves every ingredient of a group to another (new or existing) group. Returns "" or the problem.
+    std::string renameGroup(const std::string& from, const std::string& to);
+    const std::map<std::string, std::string>& groupIcons() const { return groupIcons_; }
     bool isEdited(const std::string& id) const;
 
     // ---- high-level actions ----
@@ -119,6 +139,13 @@ private:
     std::vector<std::string> editedIds_; // built-in recipes that have been changed
     std::vector<std::string> deletedIds_; // built-in recipes that the owner / moderators deleted
     std::map<std::string, bool> visibility_; // recipe id -> hidden, as chosen by staff on the website
+    std::map<std::string, Ingredient> ingredientEdits_;  // added or changed on the website, by name
+    std::vector<std::string> deletedIngredients_;          // built-in ingredients removed on the website
+    std::vector<std::string> shippedIngredients_;          // names in ingredients.txt
+    std::map<std::string, std::string> groupIcons_;        // group -> emoji chosen on the website
+    void loadIngredientChanges(std::vector<std::string>& messages);
+    bool saveIngredientChanges() const;
+    bool readShippedIngredient(const std::string& name, Ingredient& out) const;
     void applyVisibility(Recipe& recipe) const;
     std::string path(const std::string& fileName) const;      // shipped file
     std::string statePath(const std::string& fileName) const; // shared changing file

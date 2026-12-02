@@ -47,6 +47,8 @@ bool PantryPalApp::load(std::vector<std::string>& messages) {
 
     if (!catalog.loadFromFile(path("ingredients.txt"))) ok = false;
     for (const std::string& e : catalog.errors()) messages.push_back("[ingredients] " + e);
+    // Must happen before the recipes are read: they may use ingredients that were added on the website.
+    loadIngredientChanges(messages);
 
     if (!recipes.loadFromFile(path("recipes.txt"), catalog, false)) {
         messages.push_back("[recipes] Cannot open " + path("recipes.txt"));
@@ -177,6 +179,171 @@ bool PantryPalApp::deleteUserRecipe(const std::string& id) {
     saveCommunity();
     saveFavorites();
     return true;
+}
+
+// ---------------- ingredient catalog changes ----------------
+
+void PantryPalApp::loadIngredientChanges(std::vector<std::string>& messages) {
+    shippedIngredients_.clear();
+    for (const Ingredient& ingredient : catalog.all()) shippedIngredients_.push_back(ingredient.name);
+
+    // Removed built-in ingredients: one name per line.
+    std::ifstream deleted(statePath("deleted_ingredients.txt"));
+    std::string line;
+    while (std::getline(deleted, line)) {
+        std::string name = normalizeName(line);
+        if (name.empty() || trim(line)[0] == '#') continue;
+        if (catalog.remove(name)) deletedIngredients_.push_back(name);
+    }
+    // Added or changed ingredients, in the same format as ingredients.txt (the edit wins).
+    IngredientCatalog edits;
+    if (edits.loadFromFile(statePath("ingredient_edits.txt"))) {
+        for (const Ingredient& edited : edits.all()) {
+            if (!catalog.replace(edited)) catalog.add(edited);
+            ingredientEdits_[edited.name] = edited;
+            deletedIngredients_.erase(std::remove(deletedIngredients_.begin(), deletedIngredients_.end(), edited.name),
+                                      deletedIngredients_.end());
+        }
+        for (const std::string& e : edits.errors()) messages.push_back("[ingredient edits] " + e);
+    }
+    // Group emojis: "group | emoji" per line.
+    std::ifstream groups(statePath("ingredient_groups.txt"));
+    while (std::getline(groups, line)) {
+        std::string text = trim(line);
+        size_t bar = text.find('|');
+        if (text.empty() || text[0] == '#' || bar == std::string::npos) continue;
+        std::string group = normalizeName(text.substr(0, bar));
+        std::string icon = trim(text.substr(bar + 1));
+        if (!group.empty() && !icon.empty()) groupIcons_[group] = icon;
+    }
+}
+
+bool PantryPalApp::saveIngredientChanges() const {
+    std::ofstream edits(statePath("ingredient_edits.txt"));
+    std::ofstream deleted(statePath("deleted_ingredients.txt"));
+    std::ofstream groups(statePath("ingredient_groups.txt"));
+    if (!edits.is_open() || !deleted.is_open() || !groups.is_open()) return false;
+    edits << "# Ingredients added or changed on the website (same format as ingredients.txt, plus an emoji).\n";
+    for (const auto& entry : ingredientEdits_) edits << ingredientLine(entry.second) << "\n";
+    deleted << "# Built-in ingredients removed on the website (one name per line).\n";
+    for (const std::string& name : deletedIngredients_) deleted << name << "\n";
+    groups << "# Ingredient group emojis chosen on the website: group | emoji\n";
+    for (const auto& entry : groupIcons_) groups << entry.first << " | " << entry.second << "\n";
+    return true;
+}
+
+bool PantryPalApp::isShippedIngredient(const std::string& name) const {
+    return std::find(shippedIngredients_.begin(), shippedIngredients_.end(), name) != shippedIngredients_.end();
+}
+
+bool PantryPalApp::readShippedIngredient(const std::string& name, Ingredient& out) const {
+    IngredientCatalog shipped;
+    if (!shipped.loadFromFile(path("ingredients.txt"))) return false;
+    for (const Ingredient& ingredient : shipped.all()) {
+        if (ingredient.name == name) {
+            out = ingredient;
+            return true;
+        }
+    }
+    return false;
+}
+
+std::vector<std::string> PantryPalApp::recipesUsing(const std::string& name) const {
+    std::vector<std::string> names;
+    for (const Recipe& recipe : recipes.all()) {
+        for (const RecipeIngredient& item : recipe.ingredients) {
+            if (item.name == name) {
+                names.push_back(recipe.name);
+                break;
+            }
+        }
+    }
+    return names;
+}
+
+std::vector<std::string> PantryPalApp::saveIngredient(const Ingredient& ingredient, bool isNew) {
+    std::vector<std::string> problems = validateIngredient(ingredient, catalog, isNew);
+    if (!problems.empty()) return problems;
+    if (isNew) catalog.add(ingredient);
+    else catalog.replace(ingredient);
+    ingredientEdits_[ingredient.name] = ingredient;
+    deletedIngredients_.erase(std::remove(deletedIngredients_.begin(), deletedIngredients_.end(), ingredient.name),
+                              deletedIngredients_.end());
+    if (!saveIngredientChanges()) problems.push_back("Could not save the ingredient file.");
+    return problems;
+}
+
+std::string PantryPalApp::deleteIngredient(const std::string& name) {
+    if (catalog.find(name) == nullptr || catalog.find(name)->name != name) return "Ingredient not found.";
+    // A recipe with an unknown ingredient would not load any more, so it must be changed first.
+    std::vector<std::string> users = recipesUsing(name);
+    if (!users.empty()) {
+        std::string list;
+        for (size_t i = 0; i < users.size() && i < 5; i++) list += (i ? ", " : "") + users[i];
+        if (users.size() > 5) list += " and " + std::to_string(users.size() - 5) + " more";
+        return "Used by " + std::to_string(users.size()) + " recipe(s): " + list + ". Remove it from them first.";
+    }
+    catalog.remove(name);
+    ingredientEdits_.erase(name);
+    if (isShippedIngredient(name)) deletedIngredients_.push_back(name);
+    pantry.remove(name); // the current user's pantry; other pantries drop it when they are next loaded
+    savePantry();
+    return saveIngredientChanges() ? "" : "Could not save the ingredient file.";
+}
+
+std::string PantryPalApp::resetIngredient(const std::string& name) {
+    Ingredient original;
+    if (!isShippedIngredient(name) || !readShippedIngredient(name, original)) return "Only built-in ingredients can be reset.";
+    bool wasDeleted = catalog.find(name) == nullptr || catalog.find(name)->name != name;
+    // The shipped aliases may have been given to another ingredient in the meantime.
+    std::vector<std::string> problems = validateIngredient(original, catalog, wasDeleted);
+    if (!problems.empty()) return problems[0];
+    if (wasDeleted) catalog.add(original);
+    else catalog.replace(original);
+    ingredientEdits_.erase(name);
+    deletedIngredients_.erase(std::remove(deletedIngredients_.begin(), deletedIngredients_.end(), name),
+                              deletedIngredients_.end());
+    return saveIngredientChanges() ? "" : "Could not save the ingredient file.";
+}
+
+std::string PantryPalApp::setGroupIcon(const std::string& groupText, const std::string& iconText) {
+    std::string group = normalizeName(groupText);
+    std::string icon = trim(iconText);
+    std::vector<std::string> groups = catalog.categories();
+    if (std::find(groups.begin(), groups.end(), group) == groups.end()) return "Unknown group.";
+    if (icon.size() > 16 || icon.find_first_of("|\r\n") != std::string::npos) return "Emoji must be one short emoji.";
+    if (icon.empty()) groupIcons_.erase(group);
+    else groupIcons_[group] = icon;
+    return saveIngredientChanges() ? "" : "Could not save the ingredient file.";
+}
+
+std::string PantryPalApp::renameGroup(const std::string& fromText, const std::string& toText) {
+    std::string from = normalizeName(fromText);
+    std::string to = normalizeName(toText);
+    std::vector<std::string> groups = catalog.categories();
+    if (std::find(groups.begin(), groups.end(), from) == groups.end()) return "Unknown group.";
+    if (to.empty() || to.size() > 20 || to.find_first_of("|,") != std::string::npos)
+        return "New group name must be 1-20 characters, without | or ,.";
+    if (to == from) return "";
+    // These groups decide the vegetarian / vegan labels (IngredientCatalog::isAnimalProduct).
+    for (const char* diet : {"meat", "fish", "dairy", "egg"}) {
+        if (from == diet) return "The " + from + " group decides the vegetarian / vegan labels, so it cannot be renamed.";
+    }
+    std::vector<Ingredient> moved;
+    for (const Ingredient& ingredient : catalog.all()) {
+        if (ingredient.category == from) moved.push_back(ingredient);
+    }
+    for (Ingredient& ingredient : moved) {
+        ingredient.category = to;
+        catalog.replace(ingredient);
+        ingredientEdits_[ingredient.name] = ingredient;
+    }
+    // The emoji moves along unless the target group already has one.
+    if (groupIcons_.count(from)) {
+        if (!groupIcons_.count(to)) groupIcons_[to] = groupIcons_[from];
+        groupIcons_.erase(from);
+    }
+    return saveIngredientChanges() ? "" : "Could not save the ingredient file.";
 }
 
 bool PantryPalApp::saveDeletedRecipes() const {
