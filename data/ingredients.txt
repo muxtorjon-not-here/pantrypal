@@ -1,6 +1,6 @@
 # PantryPal ingredient catalog
 # Format (one ingredient per line, fields separated by "|"):
-#   name | category | price in UZS | what you buy for that price | staple (1/0) | aliases (comma separated)
+#   name | category | price in UZS | what you buy for that price | staple (1/0) | aliases (comma separated)  [| emoji, optional]
 #
 # - name      : the canonical, lowercase name used everywhere else (recipes, pantry, shopping list)
 # - category  : vegetable, fruit, herb, grain, legume, dairy, egg, meat, fish, sauce, spice, baking, sweet, nut, staple
@@ -47,65 +47,65 @@ lemon           | fruit     | 20000 | 1 kg       | 0 | lemons, limon, лимон
 orange          | fruit     | 22000 | 1 kg       | 0 | oranges, apelsin, апельсин
 raisins         | fruit     | 30000 | 500 g      | 0 | raisin, mayiz, izyum, изюм
 
-rice            | grain     | 16000 | 1 kg       | 0 | guruch, ris, white rice, рис
-pasta           | grain     | 9000  | 400 g      | 0 | spaghetti, macaroni, penne, makaron, makaroni, макароны, спагетти
-instant noodles | grain     | 4000  | 1 pack     | 0 | noodles, ramen, rollton, doshirak, лапша быстрого приготовления, доширак, роллтон
-bread           | grain     | 4000  | 1 loaf     | 0 | non, hleb, toast bread, buns, bun, хлеб, лепешка
-flour           | grain     | 7000  | 1 kg       | 0 | un, muka, wheat flour, мука
-oats            | grain     | 14000 | 500 g      | 0 | oatmeal, rolled oats, gerkules, suli, овсянка, геркулес
-buckwheat       | grain     | 16000 | 1 kg       | 0 | grechka, marjumak, гречка
-lavash          | grain     | 5000  | 3 sheets   | 0 | tortilla, tortillas, wrap, flatbread, pita, лаваш
-frozen dumplings| grain     | 30000 | 1 kg       | 0 | dumplings, chuchvara, pelmeni, пельмени, чучвара
+rice            | grain     | 16000 | 1 kg       | 0 | guruch, ris, white rice, рис | 🍚
+pasta           | grain     | 9000  | 400 g      | 0 | spaghetti, macaroni, penne, makaron, makaroni, макароны, спагетти | 🍝
+instant noodles | grain     | 4000  | 1 pack     | 0 | noodles, ramen, rollton, doshirak, лапша быстрого приготовления, доширак, роллтон | 🍜
+bread           | grain     | 4000  | 1 loaf     | 0 | non, hleb, toast bread, buns, bun, хлеб, лепешка | 🍞
+flour           | grain     | 7000  | 1 kg       | 0 | un, muka, wheat flour, мука | 🌾
+oats            | grain     | 14000 | 500 g      | 0 | oatmeal, rolled oats, gerkules, suli, овсянка, геркулес | 🥣
+buckwheat       | grain     | 16000 | 1 kg       | 0 | grechka, marjumak, гречка | 🟤
+lavash          | grain     | 5000  | 3 sheets   | 0 | tortilla, tortillas, wrap, flatbread, pita, лаваш | 🫓
+frozen dumplings| grain     | 30000 | 1 kg       | 0 | dumplings, chuchvara, pelmeni, пельмени, чучвара | 🥟
 
-chickpeas       | legume    | 14000 | 1 can      | 0 | chickpea, no'xat, garbanzo, нут
-red lentils     | legume    | 15000 | 1 kg       | 0 | lentils, lentil, yasmiq, chechevitsa, чечевица
-beans           | legume    | 13000 | 1 can      | 0 | canned beans, red beans, kidney beans, loviya, fasol, фасоль
+chickpeas       | legume    | 14000 | 1 can      | 0 | chickpea, no'xat, garbanzo, нут | 🧆
+red lentils     | legume    | 15000 | 1 kg       | 0 | lentils, lentil, yasmiq, chechevitsa, чечевица | 🟠
+beans           | legume    | 13000 | 1 can      | 0 | canned beans, red beans, kidney beans, loviya, fasol, фасоль | 🫘
 
-milk            | dairy     | 12000 | 1 l        | 0 | sut, moloko, молоко
-butter          | dairy     | 22000 | 200 g      | 0 | sariyog', maslo slivochnoe, сливочное масло
-cheese          | dairy     | 25000 | 300 g      | 0 | pishloq, sir, syr, mozzarella, cheddar, feta, сыр
-yogurt          | dairy     | 10000 | 500 g      | 0 | yoghurt, katyk, qatiq, plain yogurt, йогурт, катык
-sour cream      | dairy     | 12000 | 400 g      | 0 | smetana, qaymoq, сметана
+milk            | dairy     | 12000 | 1 l        | 0 | sut, moloko, молоко | 🥛
+butter          | dairy     | 22000 | 200 g      | 0 | sariyog', maslo slivochnoe, сливочное масло | 🧈
+cheese          | dairy     | 25000 | 300 g      | 0 | pishloq, sir, syr, mozzarella, cheddar, feta, сыр | 🧀
+yogurt          | dairy     | 10000 | 500 g      | 0 | yoghurt, katyk, qatiq, plain yogurt, йогурт, катык | 🍨
+sour cream      | dairy     | 12000 | 400 g      | 0 | smetana, qaymoq, сметана | 🥄
 
-egg             | egg       | 18000 | 10 pcs     | 0 | eggs, tuxum, yaytso, yaytsa, яйцо, яйца
+egg             | egg       | 18000 | 10 pcs     | 0 | eggs, tuxum, yaytso, yaytsa, яйцо, яйца | 🥚
 
-beef            | meat      | 120000| 1 kg       | 0 | mol go'shti, go'sht, govyadina, meat, говядина, мясо
-lamb            | meat      | 130000| 1 kg       | 0 | mutton, qo'y go'shti, baranina, баранина
-chicken         | meat      | 45000 | 1 kg       | 0 | chicken breast, chicken thighs, tovuq, kuritsa, курица
-minced meat     | meat      | 100000| 1 kg       | 0 | ground beef, mince, qiyma, farsh, фарш
-sausage         | meat      | 35000 | 500 g      | 0 | sausages, kolbasa, sosiska, hot dog, колбаса, сосиски
-canned tuna     | fish      | 20000 | 1 can      | 0 | tuna, tunets, tuna can, тунец
+beef            | meat      | 120000| 1 kg       | 0 | mol go'shti, go'sht, govyadina, meat, говядина, мясо | 🥩
+lamb            | meat      | 130000| 1 kg       | 0 | mutton, qo'y go'shti, baranina, баранина | 🍖
+chicken         | meat      | 45000 | 1 kg       | 0 | chicken breast, chicken thighs, tovuq, kuritsa, курица | 🍗
+minced meat     | meat      | 100000| 1 kg       | 0 | ground beef, mince, qiyma, farsh, фарш | 🍔
+sausage         | meat      | 35000 | 500 g      | 0 | sausages, kolbasa, sosiska, hot dog, колбаса, сосиски | 🌭
+canned tuna     | fish      | 20000 | 1 can      | 0 | tuna, tunets, tuna can, тунец | 🐟
 
-soy sauce       | sauce     | 18000 | 250 ml     | 0 | soya sauce, soya sousi, соевый соус
-tomato paste    | sauce     | 12000 | 400 g      | 0 | tomato puree, tomat pastasi, tomatnaya pasta, томатная паста
-ketchup         | sauce     | 12000 | 500 g      | 0 | ketchap, кетчуп
-mayonnaise      | sauce     | 12000 | 400 g      | 0 | mayo, mayonez, майонез
-mustard         | sauce     | 9000  | 200 g      | 0 | gorchitsa, xantal, горчица
-vinegar         | sauce     | 6000  | 500 ml     | 0 | sirka, uksus, уксус
+soy sauce       | sauce     | 18000 | 250 ml     | 0 | soya sauce, soya sousi, соевый соус | 🥢
+tomato paste    | sauce     | 12000 | 400 g      | 0 | tomato puree, tomat pastasi, tomatnaya pasta, томатная паста | 🍅
+ketchup         | sauce     | 12000 | 500 g      | 0 | ketchap, кетчуп | 🥫
+mayonnaise      | sauce     | 12000 | 400 g      | 0 | mayo, mayonez, майонез | 🫙
+mustard         | sauce     | 9000  | 200 g      | 0 | gorchitsa, xantal, горчица | 🟡
+vinegar         | sauce     | 6000  | 500 ml     | 0 | sirka, uksus, уксус | 🍶
 
-cumin           | spice     | 8000  | 50 g       | 0 | zira, cumin seeds, зира
-paprika         | spice     | 7000  | 50 g       | 0 | sweet paprika, qizil qalampir, паприка
-chili flakes    | spice     | 7000  | 50 g       | 0 | red pepper flakes, chili powder, хлопья чили
-curry powder    | spice     | 10000 | 50 g       | 0 | curry, kari, карри
-cinnamon        | spice     | 8000  | 50 g       | 0 | dolchin, koritsa, корица
-oregano         | spice     | 8000  | 20 g       | 0 | dried herbs, italian herbs, орегано
-bay leaf        | spice     | 4000  | 10 g       | 0 | bay leaves, lavrovyy list, dafna bargi, лавровый лист
-ginger          | spice     | 10000 | 100 g      | 0 | zanjabil, imbir, имбирь
-chicken stock cube | spice  | 6000  | 8 cubes    | 0 | stock cube, bouillon, bouillon cube, kubik, бульонный кубик
+cumin           | spice     | 8000  | 50 g       | 0 | zira, cumin seeds, зира | 🌿
+paprika         | spice     | 7000  | 50 g       | 0 | sweet paprika, qizil qalampir, паприка | 🌶️
+chili flakes    | spice     | 7000  | 50 g       | 0 | red pepper flakes, chili powder, хлопья чили | 🔥
+curry powder    | spice     | 10000 | 50 g       | 0 | curry, kari, карри | 🍛
+cinnamon        | spice     | 8000  | 50 g       | 0 | dolchin, koritsa, корица | 🪵
+oregano         | spice     | 8000  | 20 g       | 0 | dried herbs, italian herbs, орегано | 🍃
+bay leaf        | spice     | 4000  | 10 g       | 0 | bay leaves, lavrovyy list, dafna bargi, лавровый лист | 🍂
+ginger          | spice     | 10000 | 100 g      | 0 | zanjabil, imbir, имбирь | 🫚
+chicken stock cube | spice  | 6000  | 8 cubes    | 0 | stock cube, bouillon, bouillon cube, kubik, бульонный кубик | 🧊
 
-sugar           | baking    | 12000 | 1 kg       | 0 | shakar, sahar, сахар
-baking powder   | baking    | 3000  | 10 g       | 0 | razryhlitel, qabartiruvchi, разрыхлитель
-cocoa           | baking    | 25000 | 100 g      | 0 | cocoa powder, kakao, какао
+sugar           | baking    | 12000 | 1 kg       | 0 | shakar, sahar, сахар | 🍬
+baking powder   | baking    | 3000  | 10 g       | 0 | razryhlitel, qabartiruvchi, разрыхлитель | 🫧
+cocoa           | baking    | 25000 | 100 g      | 0 | cocoa powder, kakao, какао | 🍫
 
-honey           | sweet     | 60000 | 500 g      | 0 | asal, med, мед, мёд
-jam             | sweet     | 20000 | 400 g      | 0 | murabbo, varenye, варенье, джем
+honey           | sweet     | 60000 | 500 g      | 0 | asal, med, мед, мёд | 🍯
+jam             | sweet     | 20000 | 400 g      | 0 | murabbo, varenye, варенье, джем | 🍓
 
-walnuts         | nut       | 50000 | 500 g      | 0 | walnut, yong'oq, gretskiy oreh, грецкий орех, орехи
-peanut butter   | nut       | 30000 | 300 g      | 0 | arahis pastasi, арахисовая паста
+walnuts         | nut       | 50000 | 500 g      | 0 | walnut, yong'oq, gretskiy oreh, грецкий орех, орехи | 🌰
+peanut butter   | nut       | 30000 | 300 g      | 0 | arahis pastasi, арахисовая паста | 🥜
 
 # Added for the traditional Uzbek recipes
-radish          | vegetable | 8000  | 1 kg       | 0 | turp, redka, daikon, green radish, редька, редис
-mung beans      | legume    | 18000 | 1 kg       | 0 | mung bean, mosh, mash, mung, маш
-yeast           | baking    | 5000  | 100 g      | 0 | dry yeast, xamirturush, drojji, дрожжи
-sesame          | spice     | 10000 | 100 g      | 0 | sesame seeds, kunjut, kunzhut, кунжут
-green tea       | staple    | 25000 | 100 g      | 0 | tea, ko'k choy, kok choy, chai, zelyonyy chay, зеленый чай, чай
+radish          | vegetable | 8000  | 1 kg       | 0 | turp, redka, daikon, green radish, редька, редис | 🥬
+mung beans      | legume    | 18000 | 1 kg       | 0 | mung bean, mosh, mash, mung, маш | 🟢
+yeast           | baking    | 5000  | 100 g      | 0 | dry yeast, xamirturush, drojji, дрожжи | 🥐
+sesame          | spice     | 10000 | 100 g      | 0 | sesame seeds, kunjut, kunzhut, кунжут | 🥯
+green tea       | staple    | 25000 | 100 g      | 0 | tea, ko'k choy, kok choy, chai, zelyonyy chay, зеленый чай, чай | 🍵
