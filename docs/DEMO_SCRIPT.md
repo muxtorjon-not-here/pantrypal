@@ -35,16 +35,15 @@ run `run.bat` before you begin.
    `data/translations_*.txt`); type `помидор` in the recipe search.
 
 ## Husayn: wrap-up (≈30 s)
-1. Optionally show the console version (`build\pantrypal_console.exe`): same core, same menu as our flowchart.
-2. Outcomes: less food waste, money and time saved, more confidence for first-time cooks.
+1. Outcomes: less food waste, money and time saved, more confidence for first-time cooks.
 
 ---
 
 ## Likely questions and short answers
 
 **Where is the C++? Isn't this a JavaScript website?**
-All logic is C++ (`src/core`). The browser only displays what the C++ server sends. The same core runs the console
-version and the tests. The HTTP server itself is our own C++ code using sockets (`src/web/Http.cpp`).
+All logic is C++ (`src/core`). The browser only displays what the C++ server sends. The same core runs the
+automatic tests. The HTTP server itself is our own C++ code using sockets (`src/web/Http.cpp`).
 
 **How does the program know which animation to show?**
 `TechniqueLibrary::forStep()` in `src/core/Techniques.cpp` reads `data/techniques.txt`. It looks for action words ("peel",

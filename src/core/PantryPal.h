@@ -1,7 +1,7 @@
 // PantryPal.h
 // The application "core": owns all data and offers the high-level actions.
-// Both front ends (console menu and web server) use this same class, so the
-// program logic is written once, in C++.
+// The web server and the tests use this same class, so the program logic is
+// written once, in C++.
 #ifndef PANTRYPAL_APP_H
 #define PANTRYPAL_APP_H
 
@@ -36,7 +36,7 @@ class PantryPalApp {
 public:
     // 'dataDirectory' holds the shipped files (ingredients, recipes, techniques).
     // 'stateDirectory' holds everything that changes while the program runs (user files, accounts, uploads).
-    // The console app uses the same folder for both; the web server can keep them apart ("" = same folder).
+    // Locally both are data/; on the server they can be kept apart ("" = same folder).
     explicit PantryPalApp(const std::string& dataDirectory, const std::string& stateDirectory = "");
 
     // Loads catalog, recipes and all user files. Problems are added to 'messages'.
@@ -57,7 +57,7 @@ public:
 
     // ---- several users (web server) ----
     // Switches pantry, favorites, shopping list, history and settings to the files in
-    // <state>/<folder>/ (e.g. "users/ali"). "" = the state folder itself (the console app).
+    // <state>/<folder>/ (e.g. "users/ali"). "" = the state folder itself.
     // Every change is saved straight away, so switching only has to load the other user's files.
     void useUserFolder(const std::string& folder);
     const std::string& userFolder() const { return userFolder_; }

@@ -2,31 +2,32 @@
 <p class="lead">Same chapter in all three guides. The professor may point at slide 5 and ask any of you: <i>"Where did you use loops? Structs? Pointers?"</i> For each concept learn the <b>one sentence to say</b> (green) and the <b>file and function</b>. The code is there so you can recognise it if he opens the file.</p>
 
 <div class="key"><span class="t">How to learn this chapter (≈1 hour)</span>
-One teammate reads a concept name, the others answer with the green sentence without looking. Swap. Repeat until all three of you can answer every concept. Our code is in <code>src/core/</code> (logic), <code>src/console/</code> (text menu) and <code>src/web/</code> (web server).</div>
+One teammate reads a concept name, the others answer with the green sentence without looking. Swap. Repeat until all three of you can answer every concept. Our code is in <code>src/core/</code> (logic) and <code>src/web/</code> (web server).</div>
 
 <!-- LOOPS -->
 <h2>1. Loops</h2>
-<div class="say"><span class="t">Say</span>"The main menu is a <code>while (true)</code> loop that repeats until the user chooses 0. We read every file line by line with a <code>while (getline)</code> loop, and the matcher uses nested <code>for</code> loops: over all recipes, and inside, over each recipe's ingredients."</div>
+<div class="say"><span class="t">Say</span>"Our web server's main loop is a <code>while (true)</code> loop: it waits for the next browser forever and serves each one. We read every file line by line with a <code>while (getline)</code> loop, and the matcher uses nested <code>for</code> loops: over all recipes, and inside, over each recipe's ingredients."</div>
 <table>
 <tr><th style="width:24%">Loop</th><th>Where (file → function)</th></tr>
-<tr><td><code>while (true)</code></td><td><code>console/main_console.cpp → main()</code> (main menu), <code>readInt()</code> (asks again until the number is valid)</td></tr>
+<tr><td><code>while (true)</code></td><td><code>web/Http.cpp → HttpServer::run()</code> (wait for a browser, start a thread for it, repeat)</td></tr>
+<tr><td><code>while</code> with a condition</td><td><code>Http.cpp → sendAll()</code>: <code>while (sent &lt; data.size())</code> keeps sending until the whole answer is out</td></tr>
 <tr><td><code>while (getline(...))</code></td><td>every loader: <code>Recipe.cpp → loadFromStream()</code>, <code>Ingredient.cpp → loadFromFile()</code></td></tr>
 <tr><td>nested <code>for</code></td><td><code>Matcher.cpp → findRecipes()</code> (each recipe) + <code>evaluateRecipe()</code> (each ingredient); <code>StringUtils.cpp → levenshtein()</code> (table rows × columns)</td></tr>
 <tr><td>range-based <code>for</code></td><td>everywhere: <code>for (const PantryItem&amp; item : items_)</code> in <code>UserData.cpp</code></td></tr>
 <tr><td><code>do … while</code></td><td>only in our test macros (<code>tests/tests.cpp</code>, <code>CHECK</code>)</td></tr>
 </table>
-<pre><span class="c">// main_console.cpp: the main menu loop</span>
+<pre><span class="c">// Http.cpp: the main loop of our web server</span>
 <span class="k">while</span> (<span class="k">true</span>) {
-    ... print menu ...
-    <span class="k">int</span> choice = readInt(<span class="s">"Choose: "</span>, 0, 6);
-    <span class="k">switch</span> (choice) { ... <span class="k">case</span> 0: app.saveAll(); <span class="k">return</span> 0; }
+    socket_t client = accept(server, <span class="k">nullptr</span>, <span class="k">nullptr</span>);   <span class="c">// wait for a browser</span>
+    ...
+    std::thread(handleClient, client, handler).detach();      <span class="c">// serve it on its own thread</span>
 }</pre>
 
 <!-- CONDITIONS -->
 <h2>2. Conditions: if/else and switch</h2>
-<div class="say"><span class="t">Say</span>"The menu uses a <code>switch</code> on the user's choice. The Student Mode filters are a chain of <code>if</code> statements in <code>passesFilters()</code>: too slow, wrong diet, over budget, missing equipment → the recipe is skipped."</div>
+<div class="say"><span class="t">Say</span>"When the user adds an ingredient, <code>pantryAdd()</code> uses a <code>switch</code> on the result of the typo checker: Empty, Exact, Corrected, Suggestions or Unknown. The Student Mode filters are a chain of <code>if</code> statements in <code>passesFilters()</code>: too slow, wrong diet, over budget, missing equipment → the recipe is skipped."</div>
 <ul>
-<li><code>switch</code>: <code>main_console.cpp → main()</code> (menu), <code>Api.cpp → pantryAdd()</code> (one case per result of the typo checker).</li>
+<li><code>switch</code>: <code>Api.cpp → pantryAdd()</code> (one case per result of the typo checker).</li>
 <li><code>if / else if</code>: <code>Matcher.cpp → passesFilters()</code>, <code>evaluateRecipe()</code> (have / basic / missing).</li>
 <li>Ternary <code>? :</code>: <code>int cost = (a[i-1] == b[j-1]) ? 0 : 1;</code> in <code>levenshtein()</code>.</li>
 </ul>
@@ -93,7 +94,7 @@ One teammate reads a concept name, the others answer with the green sentence wit
 
 <!-- CLASSES -->
 <h2>8. Classes</h2>
-<div class="say"><span class="t">Say</span>"A class keeps its data <b>private</b> and lets you change it only through its functions. For example <code>Pantry</code> hides its list, and <code>add()</code> makes sure the same ingredient can't be added twice. The main class <code>PantryPalApp</code> contains all the others and is used by both the website and the console."</div>
+<div class="say"><span class="t">Say</span>"A class keeps its data <b>private</b> and lets you change it only through its functions. For example <code>Pantry</code> hides its list, and <code>add()</code> makes sure the same ingredient can't be added twice. The main class <code>PantryPalApp</code> contains all the others and is used by the web server for every request and by our tests."</div>
 <table>
 <tr><th style="width:30%">Class</th><th>Job (file)</th></tr>
 <tr><td><code>PantryPalApp</code></td><td>the whole application, owns all objects below (<code>PantryPal.h</code>)</td></tr>

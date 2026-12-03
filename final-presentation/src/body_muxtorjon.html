@@ -3,31 +3,33 @@
 
 <h2>Slide 3: Program design (≈35 s)</h2>
 <div class="say"><span class="t">Say</span>"Thank you, Husayn. PantryPal is written in <b>C++17</b>, compiled with <b>g++ in CLion</b>, and uses <b>no external libraries</b>, only the standard library. The data is kept in <b>text files</b>.
-<br><br>On the left you see the design: one C++ core, the class <b>PantryPalApp</b>, used by three parts: the website, a console menu and our automatic tests. The website is served by <b>our own C++ web server</b>; the browser only shows the results.
+<br><br>On the left you see the design: one C++ core, the class <b>PantryPalApp</b>, used by two parts: the website and our automatic tests. The website is served by <b>our own C++ web server</b>; the browser only shows the results.
 <br><br>On the right are the main modules: StringUtils for text and typos, Ingredient for the ingredient list, Recipe for reading recipes, Matcher for finding recipes, and UserData for the pantry and shopping list, each saved to files."</div>
 <div class="key"><span class="t">Understand these points on the slide</span>
 <ul>
 <li><b>Tools row</b>: C++17 = the C++ version; g++ (MinGW) = the compiler; CLion = the IDE; HTML/CSS/JS = only the screen of the website; Docker + Render = how the site is put online.</li>
 <li><b>Modular structure</b> = the code is split into separate files, one job each, in <code>src/core/</code>.</li>
-<li><b>Why one core for three parts?</b> The logic is written once, so the website and the console always give the same result, and the tests check the same code users run.</li>
+<li><b>Why a separate core?</b> The logic is written once, knows nothing about the web, and the tests check exactly the code users run.</li>
+<li><b>"Render (online)" box</b>: the hosting company. It builds our program with Docker, runs it, and adds the HTTPS encryption in front of our server (chapter 2.5).</li>
 <li><b>"Our own C++ web server"</b>: <code>Http.cpp</code> opens port 8080 with <code>socket/bind/listen/accept</code>, reads each request as text and gives it to <code>Api</code>, which calls <code>PantryPalApp</code>. Chapter 2.4 follows one click from start to end; be able to retell it.</li>
 <li><b>"The browser only shows the results"</b>: <code>app.js</code> sends the request and draws the JSON answer; it never decides anything (chapter 2.6).</li>
 </ul></div>
 
 <h2>Slide 4: Program flow (≈30 s)</h2>
-<div class="say"><span class="t">Say</span>"This is our flowchart, the same one we showed in the idea presentation, and the code follows it exactly.
-<br><br>At the top, the main menu: the program loads its files and shows the menu. If the input is not a number from 0 to 6, like 'abc', it asks again. Choices 1 to 6 run a feature and come back to the menu; 0 saves everything and ends.
+<div class="say"><span class="t">Say</span>"This is our program flow.
+<br><br>At the top, the main loop of our C++ server. It loads the files and opens the port, then waits for requests forever. Every click on the website is one request. If the user isn't logged in, or the input is invalid, like an unknown food or a date like the 30th of February, it answers with a clear error and saves nothing. Otherwise it runs the feature, saves the user's files and sends the answer back, and waits for the next request.
 <br><br>At the bottom, our key feature, Find recipes: load the pantry, check every recipe, keep it if at most two ingredients are missing and the filters pass, sort the list, and show it with the cooking steps."</div>
 <div class="key"><span class="t">Understand</span>
 <ul>
-<li>The menu is a <code>while</code> loop + <code>switch</code> in <code>main_console.cpp</code>; <code>readInt()</code> repeats the question until the number is valid.</li>
+<li>"Wait for a request" = the <code>while (true)</code> loop in <code>Http.cpp → HttpServer::run()</code>: <code>accept()</code> a browser, start a <code>std::thread</code> for it, repeat. The server has no END: it runs until it is stopped.</li>
+<li>"Logged in and input valid?" = <code>Api::dispatch()</code> checks the session cookie, then each endpoint checks its values (<code>isValidDate</code>, <code>parseInt</code> with a range, known ingredient…). An error is sent back as <code>{"error": "…"}</code> and the page shows it in red.</li>
 <li>"Filters" = Student Mode: maximum time, diet (vegetarian/vegan), budget for missing items, equipment the student has.</li>
-<li><b>The top half is literally the console program</b> (chapter 2.8). On the website there is no menu loop: each page is one request. But the bottom half, "Find recipes", is the same code in both: opening the Recipes page sends <code>GET /api/recipes</code> → <code>recipeList()</code> → <code>app_.findRecipes()</code> → <code>Matcher.cpp</code>: <code>evaluateRecipe()</code> per recipe, <code>passesFilters()</code>, then <code>std::sort(…, betterMatch)</code>.</li>
-<li>If he asks "where is the menu in the website?": "The navigation bar plays the role of the menu; every click is a request the C++ server answers, and wrong values are refused just like <code>readInt</code> refuses them in the console."</li>
+<li>The bottom half in code: opening the Recipes page sends <code>GET /api/recipes</code> → <code>recipeList()</code> → <code>app_.findRecipes()</code> → <code>Matcher.cpp</code>: <code>evaluateRecipe()</code> per recipe, <code>passesFilters()</code>, then <code>std::sort(…, betterMatch)</code>.</li>
 </ul></div>
+<div class="warn"><span class="t">Only if he asks: "your idea presentation had a numbered menu"</span>"In the idea presentation we planned a menu. When we built it, we chose a website, because students use their phones in the kitchen. The menu became the navigation bar and the menu loop became the server's request loop. The Find recipes flow stayed exactly as planned."</div>
 
 <h2>Slide 5: C++ concepts and main algorithms (≈40 s)</h2>
-<div class="say"><span class="t">Say</span>"We used all the main concepts from the course. The table shows where: <b>loops and switch</b> in the menu, <b>functions</b> for each task, <b>strings</b> for all user input, <b>arrays and vectors</b> for fixed and growing lists, <b>structures</b> like Recipe and Step, <b>classes</b> like Pantry with private data, <b>pointers</b> returned by our search functions, and <b>file streams</b> to save everything.
+<div class="say"><span class="t">Say</span>"We used all the main concepts from the course. The table shows where: <b>loops</b> in the server and the matcher, a <b>switch</b> on the typo checker's result, <b>functions</b> for each task, <b>strings</b> for all user input, <b>arrays and vectors</b> for fixed and growing lists, <b>structures</b> like Recipe and Step, <b>classes</b> like Pantry with private data, <b>pointers</b> returned by our search functions, and <b>file streams</b> to save everything.
 <br><br>Two key algorithms. First, typo fixing with the <b>Levenshtein edit distance</b>: 'chiken' becomes 'chicken' because they differ by one letter. Second, the <b>Smart Matcher</b>: nested loops count the missing ingredients of each recipe, and <b>std::sort</b> with our own comparison function puts the best recipes first."</div>
 <div class="warn"><span class="t">This is the slide he will ask about</span>Learn Chapter 4 (the drill) best of all three of you: you present it, so he will probably ask you first.</div>
 <p>Hand over: <i>"Now Shohjahon will show how we built it over the semester."</i></p>

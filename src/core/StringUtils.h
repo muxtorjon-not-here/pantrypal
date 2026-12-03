@@ -1,6 +1,6 @@
 // StringUtils.h
 // Small helper functions for working with text and dates.
-// Used by every other part of PantryPal (console app, web server and tests).
+// Used by every other part of PantryPal (web server and tests).
 #ifndef PANTRYPAL_STRING_UTILS_H
 #define PANTRYPAL_STRING_UTILS_H
 

@@ -35,7 +35,7 @@ function cover(g) {
   <div class="sub">${g.sub}</div>
   <ul class="how">
     <li><b>Chapter 1</b>: the 10-minute plan (same in all three guides).</li>
-    <li><b>Chapter 2</b>: how PantryPal really works: the PantryPalApp class, how the browser talks to the C++ server, files, the console version (same in all three guides; read it first).</li>
+    <li><b>Chapter 2</b>: how PantryPal really works: the PantryPalApp class, how the browser talks to the C++ server, files and tests (same in all three guides; read it first).</li>
     <li><b>Chapter 3</b>: <b>your</b> slides: what to say, what it means, your demo steps and what runs behind each click.</li>
     <li><b>Chapters 4–5</b>: the slide 5 drill: where each C++ concept is used (same in all three guides; everyone must know it).</li>
   </ul>

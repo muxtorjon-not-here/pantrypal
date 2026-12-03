@@ -6,7 +6,7 @@
   <div class="sub">Title, problem and goals, future work and conclusion, then accounts and languages.</div>
   <ul class="how">
     <li><b>Chapter 1</b>: the 10-minute plan (same in all three guides).</li>
-    <li><b>Chapter 2</b>: how PantryPal really works: the PantryPalApp class, how the browser talks to the C++ server, files, the console version (same in all three guides; read it first).</li>
+    <li><b>Chapter 2</b>: how PantryPal really works: the PantryPalApp class, how the browser talks to the C++ server, files and tests (same in all three guides; read it first).</li>
     <li><b>Chapter 3</b>: <b>your</b> slides: what to say, what it means, your demo steps and what runs behind each click.</li>
     <li><b>Chapters 4–5</b>: the slide 5 drill: where each C++ concept is used (same in all three guides; everyone must know it).</li>
   </ul>
@@ -26,15 +26,15 @@
 <tr><td>3:40–4:10</td><td><b>Husayn</b></td><td>Slide 8 (future and conclusion), then "now the live demo"</td></tr>
 <tr><td>4:10–5:40</td><td><b>Muxtorjon</b></td><td>Demo 1: adding ingredients (typo, unusual input) and finding recipes</td></tr>
 <tr><td>5:40–7:40</td><td><b>Shohjahon</b></td><td>Demo 2: recipe, shopping list, cook mode, <b>invalid input</b>, data saved to files</td></tr>
-<tr><td>7:40–9:00</td><td><b>Husayn</b></td><td>Demo 3: sign-up with a weak password (error), languages; optional console version</td></tr>
-<tr><td>9:00–10:00</td><td>spare</td><td>Buffer. If time is short, Husayn skips the console version.</td></tr>
+<tr><td>7:40–9:00</td><td><b>Husayn</b></td><td>Demo 3: sign-up with a weak password (error), languages</td></tr>
+<tr><td>9:00–10:00</td><td>spare</td><td>Buffer for a slow page or a question.</td></tr>
 </table>
 
 <div class="key"><span class="t">What the instructions require, and where we do it</span>
 <ul>
 <li><b>Max 8 slides, with the seven required topics</b>: our 8 slides follow the order in section 2 exactly.</li>
 <li><b>Every member presents</b>: see the table above.</li>
-<li><b>Show core features</b>: input/output, menu, structures, files, special logic (Demos 1–2).</li>
+<li><b>Show core features</b>: input/output, navigation, structures, files, special logic (Demos 1–2).</li>
 <li><b>At least one invalid or unusual input</b>: "chiken", "tom" (Demo 1), a bad date or unknown ingredient (Demo 2), a weak password (Demo 3).</li>
 <li><b>Backup screen recording</b>: record the whole demo once beforehand and keep it on the laptop.</li>
 <li><b>Practise switching</b> between slides and the browser at least twice with a timer.</li>
@@ -64,7 +64,7 @@
 <ol>
 <li><b>All the thinking is done by C++.</b> The browser only draws what C++ sends back.</li>
 <li>The heart is <b>one C++ class, <code>PantryPalApp</code></b>. It holds the ingredients, recipes, pantry, shopping list, history and settings, and has the functions that work on them.</li>
-<li>Three programs use that same class: the <b>web server</b>, the <b>console menu</b> and the <b>tests</b>.</li>
+<li>Two programs use that same class: the <b>web server</b> and the automatic <b>tests</b>.</li>
 <li>The browser and the server talk with <b>HTTP</b>: the browser sends a request like "add chiken to my pantry", C++ does the work, saves the file, and answers with a small text in <b>JSON</b> format.</li>
 <li>Everything is stored in <b>plain text files</b>, one line per item, and saved right after every change.</li>
 </ol></div>
@@ -101,21 +101,18 @@
   <text x="625" y="178" text-anchor="middle" font-weight="700" fill="#0d2150">Text files</text>
   <text x="625" y="198" text-anchor="middle">recipes.txt, ingredients.txt</text>
   <text x="625" y="215" text-anchor="middle">users/&lt;name&gt;/pantry.txt…</text>
-  <rect x="10" y="150" width="150" height="40" rx="8" fill="#eef2fb" stroke="#1a3473"/>
-  <text x="85" y="175" text-anchor="middle">Console menu</text>
-  <rect x="10" y="200" width="150" height="40" rx="8" fill="#eef2fb" stroke="#1a3473"/>
-  <text x="85" y="225" text-anchor="middle">Tests (829 checks)</text>
+  <rect x="10" y="175" width="150" height="40" rx="8" fill="#eef2fb" stroke="#1a3473"/>
+  <text x="85" y="200" text-anchor="middle">Tests (829 checks)</text>
   <line x1="160" y1="52" x2="248" y2="52" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
   <text x="204" y="45" text-anchor="middle" font-size="10.5">HTTP request</text>
   <line x1="248" y1="80" x2="162" y2="80" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
   <text x="204" y="96" text-anchor="middle" font-size="10.5">JSON answer</text>
   <line x1="350" y1="110" x2="350" y2="148" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
-  <line x1="160" y1="170" x2="248" y2="185" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
-  <line x1="160" y1="220" x2="248" y2="210" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="160" y1="195" x2="248" y2="195" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
   <line x1="450" y1="195" x2="538" y2="195" stroke="#0d2150" stroke-width="2" marker-end="url(#ar)"/>
   <text x="494" y="188" text-anchor="middle" font-size="10.5">load / save</text>
 </svg>
-<div class="cap">Three programs, one core. The arrows into <code>PantryPalApp</code> are ordinary C++ function calls.</div>
+<div class="cap">Two programs, one core. The arrows into <code>PantryPalApp</code> are ordinary C++ function calls.</div>
 </div>
 
 <h3>Our folders</h3>
@@ -123,12 +120,11 @@
 <tr><th style="width:24%">Folder</th><th>What is inside</th></tr>
 <tr><td><code>src/core/</code></td><td><b>The program logic.</b> Pure C++, knows nothing about the web. StringUtils (text, typos), Ingredient (catalog + typo resolver), Recipe (reading recipes.txt), UserData (pantry, favorites, shopping, history, settings + save/load), Matcher (finding recipes), PantryPal (the main class).</td></tr>
 <tr><td><code>src/web/</code></td><td>The website part of the C++ program: our own HTTP server (Http), the endpoints (Api, AdminApi, CommunityApi), a JSON writer (Json).</td></tr>
-<tr><td><code>src/console/</code></td><td>The text menu version (<code>main_console.cpp</code>).</td></tr>
 <tr><td><code>tests/</code></td><td><code>tests.cpp</code>: our own test framework, 829 checks.</td></tr>
 <tr><td><code>web/</code></td><td>The files the browser downloads: <code>index.html</code>, <code>styles.css</code>, <code>app.js</code>, translations, photos, videos.</td></tr>
 <tr><td><code>data/</code></td><td>The text files: <code>ingredients.txt</code>, <code>recipes.txt</code>, and later the user files.</td></tr>
 </table>
-<p>The build (<code>build.bat</code>) compiles the same <code>src/core/</code> files three times, each with a different <code>main()</code>, giving three programs: <code>pantrypal_server.exe</code>, <code>pantrypal_console.exe</code>, <code>pantrypal_tests.exe</code>.</p>
+<p>The build (<code>build.bat</code>) compiles the same <code>src/core/</code> files twice, each time with a different <code>main()</code>, giving two programs: <code>pantrypal_server.exe</code> (the website) and <code>pantrypal_tests.exe</code>.</p>
 
 <!-- ===================================================== -->
 <h2>2.2 The PantryPalApp class: the brain</h2>
@@ -338,7 +334,7 @@ Content-Type: application/json; charset=utf-8
 <li>Hides buttons a user can't use (the C++ server checks again anyway)</li>
 </ul></div>
 </div>
-<p class="small">Test of the rule: if you deleted <code>app.js</code>, the console version would still do everything. If you deleted <code>src/core/</code>, nothing would work.</p>
+<p class="small">Test of the rule: if you deleted <code>app.js</code>, all 829 tests would still pass, because they check the C++ directly. If you deleted <code>src/core/</code>, nothing would work.</p>
 
 <!-- ===================================================== -->
 <h2>2.7 Files: what is saved, where, and when</h2>
@@ -360,33 +356,8 @@ Content-Type: application/json; charset=utf-8
 </ul>
 
 <!-- ===================================================== -->
-<h2>2.8 The console version: why it exists and is it used?</h2>
-<p><code>src/console/main_console.cpp</code> is a text-menu version of PantryPal, the kind of program we wrote in class: it prints a menu, reads a number, runs the feature.</p>
-<div class="file">src/console/main_console.cpp → main() (shortened)</div>
-<pre>PantryPalApp app(dataDir);                 <span class="c">// the SAME class the website uses</span>
-app.load(messages);
-<span class="k">while</span> (<span class="k">true</span>) {
-    ... print "1. Pick ingredients  2. Find recipes ... 0. Save and exit" ...
-    <span class="k">int</span> choice = readInt(<span class="s">"Choose: "</span>, 0, 6);    <span class="c">// asks again until 0..6</span>
-    <span class="k">switch</span> (choice) {
-        <span class="k">case</span> 1: pickIngredientsMenu(app); <span class="k">break</span>;
-        <span class="k">case</span> 2: findRecipesMenu(app);     <span class="k">break</span>;
-        ...
-        <span class="k">case</span> 0: app.saveAll(); <span class="k">return</span> 0;
-    }
-}</pre>
-<h3>Why we kept it (three honest reasons)</h3>
-<ol>
-<li><b>It is exactly our flowchart (slide 4).</b> Menu → invalid input asks again → feature → back to menu → 0 saves and ends. The flowchart came from the idea presentation, when we planned a console program. The console version is that plan, implemented.</li>
-<li><b>It proves the logic is pure C++.</b> No browser, no JavaScript, no network, and it still adds ingredients with typo fixing, finds and sorts recipes, keeps a shopping list and stats, because it calls the same <code>PantryPalApp</code> functions.</li>
-<li><b>It shows course topics very directly</b>: <code>cin</code>/<code>getline</code>, <code>while</code> + <code>switch</code> menus, and <code>readInt()</code> input checking: type <code>abc</code> or <code>9</code> and it says "Please enter a number from 0 to 6" and asks again.</li>
-</ol>
-<div class="say"><span class="t">If he asks "is the console version actually used?"</span>"The website is our main product and what real users use. The console version is a second front end on the same C++ core: it follows our flowchart exactly and shows the program works without any browser. In development we also used it to test the logic quickly. It has no accounts: it is one user, saving to the <code>data</code> folder."</div>
-<p class="small">To run it: <code>build\pantrypal_console.exe</code> from the project folder. Try: 1 → add <code>chiken</code> → 0 back → 2 Find recipes.</p>
-
-<!-- ===================================================== -->
-<h2>2.9 The tests</h2>
-<p><code>tests/tests.cpp</code> is a third <code>main()</code> that uses the same core and checks it automatically. We wrote our own small framework: macros <code>CHECK(condition)</code> and <code>CHECK_EQ(a, b)</code> count passes and failures and prints the failing line.</p>
+<h2>2.8 The tests</h2>
+<p><code>tests/tests.cpp</code> is a second <code>main()</code> that uses the same core and checks it automatically. We wrote our own small framework: macros <code>CHECK(condition)</code> and <code>CHECK_EQ(a, b)</code> count passes and failures and prints the failing line.</p>
 <pre>CHECK_EQ(levenshtein(<span class="s">"kitten"</span>, <span class="s">"sitting"</span>), 3);
 CHECK(isValidDate(<span class="s">"2028-02-29"</span>));    <span class="c">// leap year</span>
 CHECK(!isValidDate(<span class="s">"2026-02-29"</span>));   <span class="c">// not a leap year</span>
@@ -394,13 +365,14 @@ r = c.resolve(<span class="s">"tom"</span>);                <span class="c">// a
 <p>Running <code>build\pantrypal_tests.exe</code> prints <b>"829 checks passed, 0 failed."</b> We ran it after every change, so a new feature couldn't silently break an old one.</p>
 
 <!-- ===================================================== -->
-<h2>2.10 Questions about the architecture</h2>
+<h2>2.9 Questions about the architecture</h2>
 
 <div class="qa"><div class="q">Why did you write your own web server instead of using a library?</div>
 <p class="a">The course rule was no external libraries and all logic in C++. A simple HTTP server is only sockets plus reading and writing text, so we could write it ourselves in about 400 lines (<code>Http.cpp</code>).</p></div>
 
-<div class="qa"><div class="q">Why a website at all? Isn't this a console course?</div>
-<p class="a">Students cook with a phone in the kitchen, not a terminal, so a website is more useful. But we kept all the logic in C++, and we also have the console version that follows our flowchart.</p></div>
+<div class="qa"><div class="q">Why a website and not a normal text program in the terminal?</div>
+<p class="a">Students cook with a phone in the kitchen, not a terminal, so a website is more useful. The rule of the course still holds: all the logic is C++; the browser only shows what the C++ server sends.</p>
+<p class="more">The idea of a menu is still there: the navigation bar is the menu, and the server's <code>while (true)</code> loop answers each click; wrong input gets a clear error, like a menu that asks again.</p></div>
 
 <div class="qa"><div class="q">What is a thread and why do you need one per connection?</div>
 <p class="a">A thread is a part of the program that runs at the same time as the others. If one visitor is slow to send their request, the others don't have to wait for them.</p>
@@ -422,7 +394,7 @@ r = c.resolve(<span class="s">"tom"</span>);                <span class="c">// a
 <p class="a">File handling is a course topic, and text files are easy to read and check by hand. The data is small (a few lines per user), so a database isn't needed.</p></div>
 
 <div class="qa"><div class="q">What is <code>PantryPalApp</code>, in one sentence?</div>
-<p class="a">It is the main class: it contains the catalog, the recipe book and the user's data, and offers the actions (find recipes, add missing items to the shopping list, mark cooked, stats), and both the website and the console call it.</p></div>
+<p class="a">It is the main class: it contains the catalog, the recipe book and the user's data, and offers the actions (find recipes, add missing items to the shopping list, mark cooked, stats), and the web server calls it for every request.</p></div>
 
 <div class="qa"><div class="q">What happens when the user closes the browser?</div>
 <p class="a">Nothing is lost: every change was already saved to the user's files when the request was answered. Next time they log in, <code>useUserFolder</code> loads the same files.</p></div>
@@ -461,7 +433,6 @@ r = c.resolve(<span class="s">"tom"</span>);                <span class="c">// a
 <tr><td>Log out → Sign up → username <code>demo2</code>, password <code>abc</code> (twice)</td><td>"Another invalid input: a weak password. The C++ server refuses it and explains why."</td></tr>
 <tr><td>Now a valid password, e.g. <code>Kitchen2026</code> → Sign up</td><td>"A new user gets an empty pantry: every user has their own files."</td></tr>
 <tr><td>Language switch in the header → <b>RU</b>, then <b>UZ</b></td><td>"The website works in English, Russian and Uzbek. Recipe names and steps are translated by our C++ server."</td></tr>
-<tr><td>(If time) open <code>build\pantrypal_console.exe</code>, type <code>abc</code> at the menu, then <code>2</code></td><td>"The same C++ core also runs as a console program, exactly our flowchart: a wrong choice is asked again."</td></tr>
 <tr><td>Back to the slides (slide 8)</td><td>"Thank you for your attention. We're ready for your questions."</td></tr>
 </table>
 <div class="warn"><span class="t">Before the day</span>
@@ -471,38 +442,38 @@ r = c.resolve(<span class="s">"tom"</span>);                <span class="c">// a
 <tr><td>Sign up with <code>abc</code></td><td><code>POST /api/auth/signup</code></td><td><code>checkPassword()</code> in <code>Accounts.cpp</code>: at least 8 characters, a letter and a digit, not containing the username → "Password must have at least 8 characters."</td></tr>
 <tr><td>Valid sign-up</td><td>same</td><td>random salt + PBKDF2-SHA256 hash → new line in <code>accounts.txt</code>; a session cookie is set; folder <code>users/demo2/</code> is created by <code>useUserFolder()</code>, so the pantry starts empty</td></tr>
 <tr><td>Switch to RU / UZ</td><td>every request now has <code>X-Lang: ru</code></td><td>Interface words: translated in the browser (<code>i18n.js</code>). Recipe names and steps: C++ <code>Translations</code> class reads <code>translations_ru.txt</code> and <code>translations_uz.txt</code></td></tr>
-<tr><td>Console: <code>abc</code></td><td>no network at all</td><td><code>readInt()</code>: <code>parseInt</code> fails → "Please enter a number from 0 to 6." → asks again</td></tr>
-</table>Check that the username <code>demo2</code> isn't taken yet (or pick another fresh name). Keep the console step only if you're at least 1 minute ahead of time.</div>
+</table>Check that the username <code>demo2</code> isn't taken yet (or pick another fresh name).</div>
 
 <h1 class="part"><span class="num">4</span>Slide 5 drill: where each C++ concept is used</h1>
 <p class="lead">Same chapter in all three guides. The professor may point at slide 5 and ask any of you: <i>"Where did you use loops? Structs? Pointers?"</i> For each concept learn the <b>one sentence to say</b> (green) and the <b>file and function</b>. The code is there so you can recognise it if he opens the file.</p>
 
 <div class="key"><span class="t">How to learn this chapter (≈1 hour)</span>
-One teammate reads a concept name, the others answer with the green sentence without looking. Swap. Repeat until all three of you can answer every concept. Our code is in <code>src/core/</code> (logic), <code>src/console/</code> (text menu) and <code>src/web/</code> (web server).</div>
+One teammate reads a concept name, the others answer with the green sentence without looking. Swap. Repeat until all three of you can answer every concept. Our code is in <code>src/core/</code> (logic) and <code>src/web/</code> (web server).</div>
 
 <!-- LOOPS -->
 <h2>1. Loops</h2>
-<div class="say"><span class="t">Say</span>"The main menu is a <code>while (true)</code> loop that repeats until the user chooses 0. We read every file line by line with a <code>while (getline)</code> loop, and the matcher uses nested <code>for</code> loops: over all recipes, and inside, over each recipe's ingredients."</div>
+<div class="say"><span class="t">Say</span>"Our web server's main loop is a <code>while (true)</code> loop: it waits for the next browser forever and serves each one. We read every file line by line with a <code>while (getline)</code> loop, and the matcher uses nested <code>for</code> loops: over all recipes, and inside, over each recipe's ingredients."</div>
 <table>
 <tr><th style="width:24%">Loop</th><th>Where (file → function)</th></tr>
-<tr><td><code>while (true)</code></td><td><code>console/main_console.cpp → main()</code> (main menu), <code>readInt()</code> (asks again until the number is valid)</td></tr>
+<tr><td><code>while (true)</code></td><td><code>web/Http.cpp → HttpServer::run()</code> (wait for a browser, start a thread for it, repeat)</td></tr>
+<tr><td><code>while</code> with a condition</td><td><code>Http.cpp → sendAll()</code>: <code>while (sent &lt; data.size())</code> keeps sending until the whole answer is out</td></tr>
 <tr><td><code>while (getline(...))</code></td><td>every loader: <code>Recipe.cpp → loadFromStream()</code>, <code>Ingredient.cpp → loadFromFile()</code></td></tr>
 <tr><td>nested <code>for</code></td><td><code>Matcher.cpp → findRecipes()</code> (each recipe) + <code>evaluateRecipe()</code> (each ingredient); <code>StringUtils.cpp → levenshtein()</code> (table rows × columns)</td></tr>
 <tr><td>range-based <code>for</code></td><td>everywhere: <code>for (const PantryItem&amp; item : items_)</code> in <code>UserData.cpp</code></td></tr>
 <tr><td><code>do … while</code></td><td>only in our test macros (<code>tests/tests.cpp</code>, <code>CHECK</code>)</td></tr>
 </table>
-<pre><span class="c">// main_console.cpp: the main menu loop</span>
+<pre><span class="c">// Http.cpp: the main loop of our web server</span>
 <span class="k">while</span> (<span class="k">true</span>) {
-    ... print menu ...
-    <span class="k">int</span> choice = readInt(<span class="s">"Choose: "</span>, 0, 6);
-    <span class="k">switch</span> (choice) { ... <span class="k">case</span> 0: app.saveAll(); <span class="k">return</span> 0; }
+    socket_t client = accept(server, <span class="k">nullptr</span>, <span class="k">nullptr</span>);   <span class="c">// wait for a browser</span>
+    ...
+    std::thread(handleClient, client, handler).detach();      <span class="c">// serve it on its own thread</span>
 }</pre>
 
 <!-- CONDITIONS -->
 <h2>2. Conditions: if/else and switch</h2>
-<div class="say"><span class="t">Say</span>"The menu uses a <code>switch</code> on the user's choice. The Student Mode filters are a chain of <code>if</code> statements in <code>passesFilters()</code>: too slow, wrong diet, over budget, missing equipment → the recipe is skipped."</div>
+<div class="say"><span class="t">Say</span>"When the user adds an ingredient, <code>pantryAdd()</code> uses a <code>switch</code> on the result of the typo checker: Empty, Exact, Corrected, Suggestions or Unknown. The Student Mode filters are a chain of <code>if</code> statements in <code>passesFilters()</code>: too slow, wrong diet, over budget, missing equipment → the recipe is skipped."</div>
 <ul>
-<li><code>switch</code>: <code>main_console.cpp → main()</code> (menu), <code>Api.cpp → pantryAdd()</code> (one case per result of the typo checker).</li>
+<li><code>switch</code>: <code>Api.cpp → pantryAdd()</code> (one case per result of the typo checker).</li>
 <li><code>if / else if</code>: <code>Matcher.cpp → passesFilters()</code>, <code>evaluateRecipe()</code> (have / basic / missing).</li>
 <li>Ternary <code>? :</code>: <code>int cost = (a[i-1] == b[j-1]) ? 0 : 1;</code> in <code>levenshtein()</code>.</li>
 </ul>
@@ -569,7 +540,7 @@ One teammate reads a concept name, the others answer with the green sentence wit
 
 <!-- CLASSES -->
 <h2>8. Classes</h2>
-<div class="say"><span class="t">Say</span>"A class keeps its data <b>private</b> and lets you change it only through its functions. For example <code>Pantry</code> hides its list, and <code>add()</code> makes sure the same ingredient can't be added twice. The main class <code>PantryPalApp</code> contains all the others and is used by both the website and the console."</div>
+<div class="say"><span class="t">Say</span>"A class keeps its data <b>private</b> and lets you change it only through its functions. For example <code>Pantry</code> hides its list, and <code>add()</code> makes sure the same ingredient can't be added twice. The main class <code>PantryPalApp</code> contains all the others and is used by the web server for every request and by our tests."</div>
 <table>
 <tr><th style="width:30%">Class</th><th>Job (file)</th></tr>
 <tr><td><code>PantryPalApp</code></td><td>the whole application, owns all objects below (<code>PantryPal.h</code>)</td></tr>

@@ -2544,7 +2544,7 @@ async function pageAbout() {
       <h2>How it is built</h2>
       <div class="arch">
         <div class="box"><strong>🖥 Browser interface</strong><span class="muted small">HTML, CSS and JavaScript in <code>web/</code>. It only displays data and sends what you click.</span></div>
-        <div class="box"><strong>⚙️ C++17 program</strong><span class="muted small">Our own HTTP server (<code>src/web</code>) calls the C++ core (<code>src/core</code>): matcher, typo fixer, filters, shopping list, history. A console version uses the same core.</span></div>
+        <div class="box"><strong>⚙️ C++17 program</strong><span class="muted small">Our own HTTP server (<code>src/web</code>) calls the C++ core (<code>src/core</code>): matcher, typo fixer, filters, shopping list, history. The automatic tests check the same core.</span></div>
         <div class="box"><strong>📄 Text files</strong><span class="muted small"><code>data/</code> holds ${state.recipeCount} recipes, ${state.catalog.length} ingredients and your pantry, favorites, shopping list, history and settings.</span></div>
       </div>
     </section>
@@ -2554,7 +2554,7 @@ async function pageAbout() {
       <div class="table-wrap card" style="padding:6px 8px"><table class="table">
         <thead><tr><th>Feature</th><th>C++ concepts</th><th>Where</th></tr></thead>
         <tbody>
-          <tr><td>Main menu and validation</td><td>Loops, switch, functions, input checks (re-ask until valid)</td><td><code>console/main_console.cpp</code>, <code>parseInt</code>, <code>isValidDate</code></td></tr>
+          <tr><td>Main loop and validation</td><td>Loops, switch, functions, input checks (clear error for every invalid value)</td><td><code>web/Http.cpp</code>, <code>web/Api.cpp</code>, <code>parseInt</code>, <code>isValidDate</code></td></tr>
           <tr><td>Ingredient Picker</td><td>Strings, vectors, loops, edit distance (2-D dynamic programming) for typos</td><td><code>core/Ingredient.cpp</code>, <code>core/StringUtils.cpp</code></td></tr>
           <tr><td>Smart Matcher</td><td>Structures, nested loops, sorting with a comparison function</td><td><code>core/Matcher.cpp</code></td></tr>
           <tr><td>Step-by-step cooking</td><td>Arrays (vectors) of structures, strings</td><td><code>core/Recipe.h</code> (<code>Recipe</code>, <code>Step</code>)</td></tr>

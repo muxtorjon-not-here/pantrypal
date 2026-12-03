@@ -36,10 +36,6 @@ add_executable(pantrypal_server
 )
 target_link_libraries(pantrypal_server pantrypal_core)
 
-# Console version
-add_executable(pantrypal_console src/console/main_console.cpp)
-target_link_libraries(pantrypal_console pantrypal_core)
-
 # Unit tests
 add_executable(pantrypal_tests tests/tests.cpp src/web/Http.cpp src/web/Json.cpp
     src/web/Api.cpp src/web/AdminApi.cpp src/web/DataSync.cpp src/web/Outbound.cpp src/web/CommunityApi.cpp)
@@ -54,5 +50,5 @@ if(WIN32)
 endif()
 
 # Run the programs from the project folder so they find data/ and web/.
-set_target_properties(pantrypal_server pantrypal_console pantrypal_tests PROPERTIES
+set_target_properties(pantrypal_server pantrypal_tests PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")

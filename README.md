@@ -3,7 +3,7 @@
 **Pick the ingredients you have. Get the meals you can cook, with every step.**
 
 PantryPal is a C++17 program that turns the ingredients a student already has into meals they can cook.
-It runs as a **website** (served by our own C++ web server) and as a **console program**. Both use the same C++ core.
+It runs as a **website** served by our own C++ web server; all program logic is in the C++ core (`src/core`).
 
 Team **Byte Bites** · Computer Programming (4-CPR-10-386) · Central Asian University · Fall 2026
 
@@ -29,14 +29,13 @@ Team **Byte Bites** · Computer Programming (4-CPR-10-386) · Central Asian Univ
 ```
 
 ### CLion / CMake
-Open the folder in CLion. It reads `CMakeLists.txt` and gives you three targets:
-`pantrypal_server`, `pantrypal_console` and `pantrypal_tests`.
+Open the folder in CLion. It reads `CMakeLists.txt` and gives you two targets:
+`pantrypal_server` and `pantrypal_tests`.
 Set the run configuration's **working directory to the project folder** so the programs find `data/` and `web/`.
 
 ### Other programs
 | Command | What it does |
 |---|---|
-| `build\pantrypal_console.exe` | Console version (menu from the Program Flow slide) |
 | `build\pantrypal_tests.exe` | Runs the 829 automatic checks |
 | `build\pantrypal_server.exe --port 9000` | Use another port (if 8080 is busy, the server also tries 8081, 8082, …) |
 | `share.bat` (= `--host 0.0.0.0`) | Let teammates/phones on the same Wi-Fi open the site; the server prints the exact addresses |
@@ -131,8 +130,8 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
  styles.css     ── HTTP ──▶    web/Api.cpp    /api/... endpoints  ──▶     recipes.txt
  app.js         ◀── JSON ──    web/Json.cpp   JSON writer                 pantry.txt
                                     │                                     favorites.txt
- Console menu ─────────────▶   core/  ◀── same core for both              shopping.txt
- (console/main_console.cpp)     PantryPal   Matcher   Ingredient          history.txt
+                               core/  (all program logic)                 shopping.txt
+                                PantryPal   Matcher   Ingredient          history.txt
                                 Recipe      UserData  StringUtils         settings.txt
                                                                           user_recipes.txt
 ```
@@ -163,7 +162,6 @@ into the owner's folder (`data/users/owner/`), so nothing is lost.
 | `src/web/Outbound.*` | Talks to other websites with `curl`: sends emails (Brevo), checks Google sign-in, keeps Render awake |
 | `src/web/Json.*` | Small JSON writer |
 | `src/web/main_server.cpp` | Starts the website |
-| `src/console/main_console.cpp` | Console menu version |
 | `tests/tests.cpp` | 829 automatic checks (own mini test framework) |
 | `Dockerfile`, `render.yaml` | Build and run the website on a free cloud server (see "Put it online") |
 | `web/` | HTML, CSS, JavaScript (`app.js` pages, `i18n.js` English/Russian/Uzbek texts) and the illustration from our slides |
@@ -217,8 +215,7 @@ Delete them to start fresh.
 ---
 
 ## Input checking (no crashes)
-* Console: every menu re-asks until the input is a valid number in range; dates must be real dates (`2026-02-30` is rejected); end of input saves and exits cleanly.
-* Website: the C++ server checks every value (dates, numbers, diet, equipment, recipe fields, unknown ingredients) and answers with a clear message.
+* Website: the C++ server checks every value (dates must be real dates, so `2026-02-30` is rejected; numbers in range; diet, equipment, recipe fields, unknown ingredients) and answers with a clear message.
 * Accounts: usernames (3-20 of a-z 0-9 _), names, passwords (8+ chars, letter + digit, not the username), roles, stars (1-5), upload types (checked from the file's first bytes) and sizes are all checked in C++.
 * Server: malformed requests → 400, not logged in → 401, no permission → 403, uploads over 40 MB (other requests over 1 MB) → 413, `../` paths → 403, POSTs from other websites → 403, more than 64 visitors at once → 503, slow clients time out after 5 s, crashes inside a request → a generic "Server error" (details only in the server log). Tested with 100 parallel requests.
 * Email addresses, email subjects and messages (length, characters) and every link in an email (HMAC signature, expiry) are checked in C++.

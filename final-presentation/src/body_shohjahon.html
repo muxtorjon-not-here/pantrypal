@@ -2,8 +2,8 @@
 <p class="lead">You speak after Muxtorjon's slide 5, for about 55 s, then you do the longest demo part (2 min), including the <b>invalid input</b> the instructions require.</p>
 
 <h2>Slide 6: Development timeline (≈25 s)</h2>
-<div class="say"><span class="t">Say</span>"Thank you, Muxtorjon. We followed the plan from our idea presentation. In <b>week 7</b> we designed the recipe file format and the structures. In <b>weeks 8 and 9</b> we built the console core: the menu, the ingredient picker and the matcher. In <b>weeks 10 and 11</b> we added the cooking steps, favorites, saving to files and the Student Mode filters. In <b>weeks 12 and 13</b> we built the website on our C++ server, grew the recipe book to 78 recipes and wrote the tests. <b>Week 14</b> is the final demo and report.
-<br><br>Below you see who did what: Muxtorjon led the matcher, the menu and the core design; I led the data files, saving and loading, and testing; Husayn led the interface and the documentation."</div>
+<div class="say"><span class="t">Say</span>"Thank you, Muxtorjon. We followed the plan from our idea presentation. In <b>week 7</b> we designed the recipe file format and the structures. In <b>weeks 8 and 9</b> we built the C++ core: the ingredient picker, typo fixing and the matcher. In <b>weeks 10 and 11</b> we added the cooking steps, favorites, saving to files and the Student Mode filters. In <b>weeks 12 and 13</b> we built the website on our C++ server, grew the recipe book to 78 recipes and wrote the tests. <b>Week 14</b> is the final demo and report.
+<br><br>Below you see who did what: Muxtorjon led the matcher, the input checks and the core design; I led the data files, saving and loading, and testing; Husayn led the interface and the documentation."</div>
 <div class="key"><span class="t">Understand</span>
 <ul>
 <li>"Data files" = <code>data/recipes.txt</code> (all recipes) and <code>data/ingredients.txt</code> (83 ingredients with price and other names).</li>
@@ -48,7 +48,7 @@
 </table>
 <div class="key"><span class="t">You led saving and loading: know these three facts</span>
 <ul>
-<li><b>When</b> we save: right after every change (each <code>POST</code>), not only at the end. Console: also <code>saveAll()</code> on 0.</li>
+<li><b>When</b> we save: right after every change (each <code>POST</code>), not only at the end.</li>
 <li><b>How</b>: <code>std::ofstream</code> writes "name | expiry | added" lines; <code>std::ifstream</code> + <code>getline</code> reads them back and splits at <code>|</code>.</li>
 <li><b>Bad lines</b> are skipped, not fatal: an unknown ingredient or wrong date in pantry.txt is dropped on load; a broken recipe is reported with its line number.</li>
 </ul></div>

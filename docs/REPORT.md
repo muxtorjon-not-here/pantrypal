@@ -32,12 +32,9 @@ University students who cook for themselves, especially dorm and shared-flat res
 ## 3. Proposed solution and tools
 
 PantryPal is a **C++17** program. The main logic (data structures, matching, typo correction, filtering, prices,
-validation, saving and loading) is written by us in C++ and shared by two front ends:
-
-| Front end | How it works |
-|---|---|
-| **Website** | Our own HTTP server written in C++ with sockets serves an HTML/CSS/JavaScript interface. The browser only shows data and sends clicks; every decision is made by the C++ code. |
-| **Console program** | A text menu that follows the program-flow slide exactly. |
+validation, saving and loading) is written by us in C++ (`src/core`). Our own HTTP server, also written in C++ with
+sockets, serves an HTML/CSS/JavaScript interface. The browser only shows data and sends clicks; every decision is made
+by the C++ code.
 
 **Tools:** C++17 (g++ / MinGW, CLion), text files for data, HTML/CSS/JavaScript for the browser interface,
 Git for version control. No external C++ libraries are used.
@@ -60,19 +57,19 @@ surprise-me button, dark mode and a mobile layout. The recipe book has **78 reci
 
 ## 5. Program flow
 
-### 5.1 Main menu (console version)
+### 5.1 Main loop (the C++ server)
 ```
 START
-  load ingredients, recipes and all user files
-  REPEAT
-      show "use soon" warning if any pantry item expires within 3 days
-      show menu: 1 Pick ingredients · 2 Find recipes · 3 Favorites · 4 Shopping list
-                 5 Student Mode filters · 6 My cooking stats · 0 Save and exit
-      read choice; IF not a number from 0 to 6 THEN print message and ask again
-      SWITCH choice
-          1..6: run the chosen feature, then come back to the menu
-          0:    save all files and END
+  load ingredients, recipes and accounts; open port 8080
+  REPEAT forever
+      wait for a request from a browser (one thread per visitor)
+      who is it? (session cookie); not logged in -> "Please log in first"
+      IF the input is invalid (unknown ingredient, bad date, number out of range)
+          THEN answer with a clear error message; nothing is changed
+      ELSE run the chosen feature (pantry, find recipes, shopping, cook, settings...),
+           save the user's files, and send the answer back as JSON
 ```
+The navigation bar of the website plays the role of the menu: every click is one request.
 
 ### 5.2 Key feature: Find recipes (Smart Matcher)
 ```
@@ -115,11 +112,10 @@ RESOLVE(text)
 ### 6.1 Architecture
 ```
 Browser (HTML/CSS/JS) ──HTTP──▶ C++ web server (Http, Api, Json) ──┐
-Console menu ─────────────────────────────────────────────────────┼──▶ C++ core (PantryPalApp) ──▶ text files
+                                                                   ├──▶ C++ core (PantryPalApp) ──▶ text files
 Unit tests ───────────────────────────────────────────────────────┘
 ```
-Both front ends call the same `PantryPalApp` class, so the website and the console always behave identically, and
-the tests check the same code that users run.
+The server and the tests call the same `PantryPalApp` class, so the tests check the same code that users run.
 
 ### 6.2 Main data structures
 ```cpp
@@ -181,7 +177,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 
 | Feature | Concepts planned (slide 5) | Concepts actually used | Where |
 |---|---|---|---|
-| Main menu and validation | Loops, switch, functions, input checks | `while` loops, `switch`, `readInt()` that re-asks until valid, `parseInt()` that never throws | `console/main_console.cpp`, `StringUtils.cpp` |
+| Main loop and validation | Loops, switch, functions, input checks | `while` loop that serves every request, `switch` on the typo checker result, `parseInt()` that never throws, `isValidDate()` | `web/Http.cpp`, `web/Api.cpp`, `StringUtils.cpp` |
 | Ingredient picker | Strings, arrays/vectors, loops | `std::string`, `vector`, string normalisation, plural rules, edit distance (2-D DP) | `Ingredient.cpp`, `StringUtils.cpp` |
 | Smart matcher | Structures, nested loops, sorting | `struct MatchResult`, nested loops, `std::sort` with comparator, enums | `Matcher.cpp` |
 | Step-by-step cooking | Arrays of structures, strings | `vector<Step>`, `vector<RecipeIngredient>` | `Recipe.h` |
@@ -195,8 +191,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 
 | Situation | What happens |
 |---|---|
-| Menu choice `abc`, `9`, empty | "Please enter a number from 0 to 6." and the menu asks again |
-| Ingredient typo `chiken` | Corrected to `chicken` (console asks "Did you mean…?" first) |
+| Ingredient typo `chiken` | Corrected to `chicken`, and the page says so |
 | Ambiguous `tom` | Suggestions: tomato, tomato paste |
 | Unknown `dragonfruit` | Clear message, nothing added |
 | Expiry `2026-02-30` or `tomorrow` | Rejected: "Expiry date must look like 2026-12-31." |
@@ -206,7 +201,6 @@ so data survives even if the window is closed suddenly. See the README for the e
 | Missing user files on first run | Program starts with an empty pantry |
 | Request over 1 MB / malformed request / `../` path | 413 / 400 / 403, server keeps running |
 | Port 8080 already used | Server tries 8081, 8082, … automatically |
-| Input stream closed (Ctrl+Z) in console | Data is saved and the program exits normally |
 
 ## 9. Testing
 
@@ -290,7 +284,7 @@ so data survives even if the window is closed suddenly. See the README for the e
 | Week | Milestone (from slide 6) | Status |
 |---|---|---|
 | 7 | Plan and data: recipe file format and structures | Done (`Recipe.h`, `data/*.txt`) |
-| 8-9 | Console core: menu, picker and matcher | Done (`main_console.cpp`, `Matcher.cpp`, `Ingredient.cpp`) |
+| 8-9 | Core: ingredient picker, typo fixing and matcher | Done (`Ingredient.cpp`, `Matcher.cpp`, `StringUtils.cpp`) |
 | 10-11 | Cook and save: steps, favorites, files, filters | Done (`UserData.cpp`, Student Mode) |
 | 12-13 | Web UI and tests: 40+ recipes, testing, report | Done (web server and interface, 78 recipes, accounts and owner panel, 829 tests, online on Render) |
 | 14 | Final demo, report, presentation | This report and `docs/DEMO_SCRIPT.md` |
