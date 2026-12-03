@@ -1,0 +1,169 @@
+<h1 class="part"><span class="num">3</span>Slide 5 drill: where each C++ concept is used</h1>
+<p class="lead">Same chapter in all three guides. The professor may point at slide 5 and ask any of you: <i>"Where did you use loops? Structs? Pointers?"</i> For each concept learn the <b>one sentence to say</b> (green) and the <b>file and function</b>. The code is there so you can recognise it if he opens the file.</p>
+
+<div class="key"><span class="t">How to learn this chapter (≈1 hour)</span>
+One teammate reads a concept name, the others answer with the green sentence without looking. Swap. Repeat until all three of you can answer every concept. Our code is in <code>src/core/</code> (logic), <code>src/console/</code> (text menu) and <code>src/web/</code> (web server).</div>
+
+<!-- LOOPS -->
+<h2>1. Loops</h2>
+<div class="say"><span class="t">Say</span>"The main menu is a <code>while (true)</code> loop that repeats until the user chooses 0. We read every file line by line with a <code>while (getline)</code> loop, and the matcher uses nested <code>for</code> loops: over all recipes, and inside, over each recipe's ingredients."</div>
+<table>
+<tr><th style="width:24%">Loop</th><th>Where (file → function)</th></tr>
+<tr><td><code>while (true)</code></td><td><code>console/main_console.cpp → main()</code> (main menu), <code>readInt()</code> (asks again until the number is valid)</td></tr>
+<tr><td><code>while (getline(...))</code></td><td>every loader: <code>Recipe.cpp → loadFromStream()</code>, <code>Ingredient.cpp → loadFromFile()</code></td></tr>
+<tr><td>nested <code>for</code></td><td><code>Matcher.cpp → findRecipes()</code> (each recipe) + <code>evaluateRecipe()</code> (each ingredient); <code>StringUtils.cpp → levenshtein()</code> (table rows × columns)</td></tr>
+<tr><td>range-based <code>for</code></td><td>everywhere: <code>for (const PantryItem&amp; item : items_)</code> in <code>UserData.cpp</code></td></tr>
+<tr><td><code>do … while</code></td><td>only in our test macros (<code>tests/tests.cpp</code>, <code>CHECK</code>)</td></tr>
+</table>
+<pre><span class="c">// main_console.cpp: the main menu loop</span>
+<span class="k">while</span> (<span class="k">true</span>) {
+    ... print menu ...
+    <span class="k">int</span> choice = readInt(<span class="s">"Choose: "</span>, 0, 6);
+    <span class="k">switch</span> (choice) { ... <span class="k">case</span> 0: app.saveAll(); <span class="k">return</span> 0; }
+}</pre>
+
+<!-- CONDITIONS -->
+<h2>2. Conditions: if/else and switch</h2>
+<div class="say"><span class="t">Say</span>"The menu uses a <code>switch</code> on the user's choice. The Student Mode filters are a chain of <code>if</code> statements in <code>passesFilters()</code>: too slow, wrong diet, over budget, missing equipment → the recipe is skipped."</div>
+<ul>
+<li><code>switch</code>: <code>main_console.cpp → main()</code> (menu), <code>Api.cpp → pantryAdd()</code> (one case per result of the typo checker).</li>
+<li><code>if / else if</code>: <code>Matcher.cpp → passesFilters()</code>, <code>evaluateRecipe()</code> (have / basic / missing).</li>
+<li>Ternary <code>? :</code>: <code>int cost = (a[i-1] == b[j-1]) ? 0 : 1;</code> in <code>levenshtein()</code>.</li>
+</ul>
+
+<!-- FUNCTIONS -->
+<h2>3. Functions</h2>
+<div class="say"><span class="t">Say</span>"Every task is its own function, for example <code>parseInt</code> to read a number safely, <code>levenshtein</code> for typos, <code>passesFilters</code> and <code>betterMatch</code> in the matcher. We pass big objects by <b>const reference</b> to avoid copies, and use a <b>reference parameter</b> when a function must give back a value, like <code>parseInt(text, result)</code>."</div>
+<pre><span class="c">// StringUtils.cpp: returns true/false, and writes the number into 'result' (pass by reference)</span>
+<span class="k">bool</span> parseInt(<span class="k">const</span> std::string&amp; text, <span class="k">int</span>&amp; result);
+<span class="c">// Matcher.cpp: the function given to std::sort to decide the order</span>
+<span class="k">bool</span> betterMatch(<span class="k">const</span> MatchResult&amp; a, <span class="k">const</span> MatchResult&amp; b);</pre>
+<table>
+<tr><th style="width:30%">Kind</th><th>Example</th></tr>
+<tr><td>Pass by value</td><td><code>allowedTypos(word)</code> returns an <code>int</code></td></tr>
+<tr><td>Pass by reference</td><td><code>parseInt(text, int&amp; result)</code>, <code>parseTimer(text, int&amp; seconds)</code></td></tr>
+<tr><td>Pass by const reference</td><td>almost all: <code>const std::string&amp; text</code>, <code>const Recipe&amp; recipe</code></td></tr>
+<tr><td>Overloading (same name, different types)</td><td><code>JsonWriter::value(int)</code>, <code>value(bool)</code>, <code>value(std::string)</code> in <code>Json.cpp</code></td></tr>
+<tr><td>Default argument</td><td><code>PantryPalApp(dataDir, stateDir = "")</code></td></tr>
+<tr><td>Lambda (small inline function)</td><td>sorting rules in <code>Ingredient.cpp → resolve()</code> and <code>UserData.cpp → expiringWithin()</code></td></tr>
+</table>
+
+<!-- ARRAYS -->
+<h2>4. Arrays and vectors</h2>
+<div class="say"><span class="t">Say</span>"We use fixed <b>arrays</b> where the size never changes, like the 12 month lengths for checking dates and the 7 days of the weekly cooking chart. For lists that grow, like recipes, steps and the pantry, we use <code>std::vector</code>."</div>
+<table>
+<tr><th style="width:42%">Array (fixed size)</th><th>Where</th></tr>
+<tr><td><code>const int daysInMonth[12] = {31, 28, 31, …};</code></td><td><code>StringUtils.cpp → isValidDate()</code>: rejects 2026-02-30</td></tr>
+<tr><td><code>int last7Days[7]</code></td><td><code>PantryPal.h → struct CookingStats</code>: meals per day this week</td></tr>
+<tr><td><code>const uint32_t K[64]</code>, <code>uint32_t w[64]</code></td><td><code>Security.cpp → sha256()</code>: password hashing</td></tr>
+</table>
+<table>
+<tr><th style="width:42%">Vector (grows)</th><th>Where</th></tr>
+<tr><td><code>vector&lt;Recipe&gt; recipes_</code></td><td><code>RecipeBook</code>: all 78 recipes</td></tr>
+<tr><td><code>vector&lt;Step&gt; steps</code>, <code>vector&lt;RecipeIngredient&gt;</code></td><td>inside <code>struct Recipe</code>: <b>array of structures</b></td></tr>
+<tr><td><code>vector&lt;PantryItem&gt; items_</code></td><td><code>Pantry</code> class</td></tr>
+<tr><td><code>vector&lt;int&gt; previous, current</code></td><td><code>levenshtein()</code>: two rows of the table</td></tr>
+</table>
+
+<!-- STRINGS -->
+<h2>5. Strings</h2>
+<div class="say"><span class="t">Say</span>"All user input is a <code>std::string</code>. <code>normalizeName()</code> cleans it: lowercase, one space between words, no punctuation, so 'Green ONION!' becomes 'green onion'. We also split file lines at the '|' character with <code>find</code> and <code>substr</code>."</div>
+<ul>
+<li><code>StringUtils.cpp</code>: <code>toLower, trim, split, normalizeName, singularize</code> (tomatoes → tomato).</li>
+<li><code>find</code>, <code>substr</code>, <code>compare</code>: every file reader (e.g. <code>line.find('=')</code> in <code>loadFromStream()</code>).</li>
+<li>Characters one by one: <code>for (char&amp; c : result)</code> in <code>toLower()</code>.</li>
+</ul>
+
+<!-- STRUCTS -->
+<h2>6. Structures (struct)</h2>
+<div class="say"><span class="t">Say</span>"A struct groups related data. A <code>Recipe</code> struct has a name, time and servings, plus a vector of <code>RecipeIngredient</code> structs and a vector of <code>Step</code> structs. The matcher returns a <code>MatchResult</code> struct for each recipe: what you have, what is missing and the cost."</div>
+<pre><span class="k">struct</span> Step       { std::string text; <span class="k">int</span> timerSeconds = 0; };                 <span class="c">// Recipe.h</span>
+<span class="k">struct</span> PantryItem { std::string name, expiry, added; };                        <span class="c">// UserData.h</span>
+<span class="k">struct</span> Recipe     { std::string id, name; <span class="k">int</span> minutes, servings;
+                     std::vector&lt;RecipeIngredient&gt; ingredients; std::vector&lt;Step&gt; steps; ... };</pre>
+<p>Others: <code>Ingredient</code> (Ingredient.h), <code>Settings</code> (Student Mode filters), <code>ShoppingItem</code>, <code>CookedEntry</code>, <code>MatchResult</code> (Matcher.h), <code>HttpRequest</code> (Http.h).</p>
+
+<!-- ENUMS -->
+<h2>7. Enums (enum class)</h2>
+<div class="say"><span class="t">Say</span>"When the user types an ingredient there are five possible results, so we used an <code>enum class ResolveStatus</code>: Empty, Exact, Corrected, Suggestions, Unknown. Each ingredient of a recipe also gets an <code>ItemState</code>: Have, Staple, Missing and the optional ones. A <code>switch</code> handles each value."</div>
+<pre><span class="k">enum class</span> ResolveStatus { Empty, Exact, Corrected, Suggestions, Unknown };   <span class="c">// Ingredient.h</span>
+<span class="k">enum class</span> ItemState { Have, Staple, Missing, OptionalHave, OptionalMissing }; <span class="c">// Matcher.h</span>
+<span class="k">enum class</span> Role { User, Moderator, Owner };                                  <span class="c">// Accounts.h</span></pre>
+<p class="small">Why not a bool? A bool has only two values; we need five clear names. <code>enum class</code> (not plain <code>enum</code>) keeps the names inside the type: <code>ResolveStatus::Exact</code>.</p>
+
+<!-- CLASSES -->
+<h2>8. Classes</h2>
+<div class="say"><span class="t">Say</span>"A class keeps its data <b>private</b> and lets you change it only through its functions. For example <code>Pantry</code> hides its list, and <code>add()</code> makes sure the same ingredient can't be added twice. The main class <code>PantryPalApp</code> contains all the others and is used by both the website and the console."</div>
+<table>
+<tr><th style="width:30%">Class</th><th>Job (file)</th></tr>
+<tr><td><code>PantryPalApp</code></td><td>the whole application, owns all objects below (<code>PantryPal.h</code>)</td></tr>
+<tr><td><code>IngredientCatalog</code></td><td>83 ingredients + typo checker <code>resolve()</code> (<code>Ingredient.h</code>)</td></tr>
+<tr><td><code>RecipeBook</code></td><td>loads and checks recipes (<code>Recipe.h</code>)</td></tr>
+<tr><td><code>Pantry, Favorites, ShoppingList, CookingHistory</code></td><td>user data, each with <code>save()</code> and <code>load()</code> (<code>UserData.h</code>)</td></tr>
+<tr><td><code>HttpServer, Api, JsonWriter</code></td><td>the website (<code>src/web/</code>)</td></tr>
+</table>
+<pre><span class="k">class</span> Pantry {
+<span class="k">public</span>:
+    <span class="k">bool</span> add(<span class="k">const</span> std::string&amp; name, <span class="k">const</span> std::string&amp; expiry, <span class="k">const</span> std::string&amp; today);
+    <span class="k">bool</span> save(<span class="k">const</span> std::string&amp; path) <span class="k">const</span>;     <span class="c">// const = doesn't change the pantry</span>
+<span class="k">private</span>:
+    std::vector&lt;PantryItem&gt; items_;                       <span class="c">// only reachable through add/remove</span>
+};</pre>
+<p class="small">Words to know: <b>public/private</b>, <b>constructor</b> (<code>PantryPalApp(dataDir)</code>), <b>const member function</b>, <b>composition</b> (the app <i>contains</i> a pantry, a catalog…).</p>
+
+<!-- POINTERS -->
+<h2>9. Pointers</h2>
+<div class="say"><span class="t">Say</span>"Our search functions return a <b>pointer</b>: <code>catalog.find("egg")</code> returns the address of the egg in the list, or <code>nullptr</code> if there is no such ingredient. We always check for <code>nullptr</code> before using it. <code>MatchResult</code> also stores a pointer to its recipe instead of copying the whole recipe."</div>
+<pre><span class="k">const</span> Ingredient* info = catalog.find(item.name);      <span class="c">// Matcher.cpp → evaluateRecipe()</span>
+<span class="k">bool</span> isStaple = info != <span class="k">nullptr</span> &amp;&amp; info-&gt;staple;     <span class="c">// check first, then use -&gt;</span>
+
+<span class="k">const</span> Ingredient* IngredientCatalog::find(...) <span class="k">const</span> {
+    ... <span class="k">if</span> (ingredient.name == name) <span class="k">return</span> &amp;ingredient;    <span class="c">// &amp; = address of</span>
+    <span class="k">return nullptr</span>;                                        <span class="c">// not found</span>
+}</pre>
+<p>Also: <code>RecipeBook::find()</code>, <code>Pantry::get()</code>, <code>const Recipe* recipe</code> inside <code>struct MatchResult</code>. Arrow <code>-&gt;</code> = use a member through a pointer (<code>a.recipe-&gt;minutes</code> in <code>betterMatch</code>).</p>
+
+<!-- REFERENCES (short) -->
+<h2>10. File handling</h2>
+<div class="say"><span class="t">Say</span>"All data is in text files. We read with <code>ifstream</code> and <code>getline</code>, line by line, and write with <code>ofstream</code>. Recipes are in <code>recipes.txt</code>; each user's pantry, favorites, shopping list, history and settings are saved to their own files after every change, so nothing is lost when the program closes."</div>
+<pre><span class="k">bool</span> Pantry::save(<span class="k">const</span> std::string&amp; path) <span class="k">const</span> {       <span class="c">// UserData.cpp</span>
+    std::ofstream file(path);
+    <span class="k">if</span> (!file.is_open()) <span class="k">return false</span>;
+    <span class="k">for</span> (<span class="k">const</span> PantryItem&amp; item : items_)
+        file &lt;&lt; item.name &lt;&lt; <span class="s">" | "</span> &lt;&lt; item.expiry &lt;&lt; <span class="s">" | "</span> &lt;&lt; item.added &lt;&lt; <span class="s">"\n"</span>;
+    <span class="k">return true</span>;
+}</pre>
+<p>A saved line looks like <code>tomato | 2026-12-05 | 2026-12-02</code>. A broken line in <code>recipes.txt</code> is skipped and reported with its line number; the rest still loads.</p>
+
+<!-- EXTRA -->
+<h2>11. Extra things on the slide ("Extra" row)</h2>
+<table>
+<tr><th style="width:26%">Thing</th><th>Where, in one line</th></tr>
+<tr><td><code>std::sort</code> + comparator</td><td><code>Matcher.cpp → findRecipes()</code>: <code>std::sort(results.begin(), results.end(), betterMatch);</code></td></tr>
+<tr><td><code>std::map</code></td><td>ratings: recipe → (user → stars) in <code>UserData.h → RatingBook</code>; stats count per recipe</td></tr>
+<tr><td><code>std::thread</code></td><td><code>Http.cpp → run()</code>: each website visitor is served on its own thread</td></tr>
+<tr><td><code>std::mutex</code></td><td><code>Api.cpp → handle()</code>: only one request may change data at a time</td></tr>
+<tr><td><code>#ifdef</code> (preprocessor)</td><td><code>Http.cpp</code>: Windows sockets vs Linux sockets, same code</td></tr>
+<tr><td>Macros (<code>#define</code>)</td><td><code>tests.cpp → CHECK</code>: our own test framework, 791 checks, 0 failed</td></tr>
+<tr><td>Header files + include guards</td><td>every <code>.h</code>: <code>#ifndef PANTRYPAL_MATCHER_H</code> … <code>#endif</code></td></tr>
+<tr><td><code>try / catch</code></td><td><code>Http.cpp → handleClient()</code>: an unexpected error becomes "500" instead of crashing the server</td></tr>
+</table>
+
+<div class="warn"><span class="t">If he asks about something we did NOT use, say so honestly</span>
+<ul>
+<li><b>Recursion</b>: "We didn't need it; every repeated task is a loop."</li>
+<li><b>Inheritance / templates of our own</b>: "Not needed; we used composition and the standard library's ready templates like <code>vector&lt;T&gt;</code> and <code>map</code>."</li>
+<li><b><code>new</code> / <code>delete</code></b>: "We let <code>vector</code> and <code>string</code> manage memory, so there are no manual allocations and no memory leaks."</li>
+<li><b>2-D arrays</b>: "The edit-distance table is 2-D in theory, but we keep only two rows as two vectors to save memory."</li>
+</ul></div>
+
+<h1 class="part"><span class="num">4</span>The two main algorithms (slide 5, right side)</h1>
+<p class="lead">If he asks "explain the key logic", these two short answers are enough.</p>
+
+<h2>Typo fixing: Levenshtein edit distance</h2>
+<div class="say"><span class="t">Say</span>"Edit distance is the smallest number of letters you must insert, delete or replace to turn one word into another. 'chiken' to 'chicken' is 1: insert a 'c'. We compute it with a table: each cell takes the smallest of its three neighbours plus one. We compare the typed word with every ingredient name; if one is clearly closest we correct it, and if two are equally close, like 'tom' for tomato and tomato paste, we ask 'Did you mean…?'. Short words must be exact, so 'egg' never becomes 'eel'."</div>
+<p class="small">Where: <code>StringUtils.cpp → levenshtein()</code> and <code>Ingredient.cpp → IngredientCatalog::resolve()</code>. Allowed typos: 0 for words up to 3 letters, 1 up to 5, 2 up to 9, 3 for longer.</p>
+
+<h2>The Smart Matcher</h2>
+<div class="say"><span class="t">Say</span>"For every recipe we loop over its ingredients: if it's in the pantry it's 'have'; if it's a basic like salt we can assume it; otherwise it's 'missing' and we add its price. We keep recipes with at most 2 missing that pass the Student Mode filters: time, diet, budget and equipment. Then <code>std::sort</code> with our <code>betterMatch</code> function orders them: fewest missing first, then recipes that use food expiring soon, then match percentage, then cooking time, then name."</div>
+<p class="small">Where: <code>Matcher.cpp</code>: <code>evaluateRecipe()</code>, <code>passesFilters()</code>, <code>betterMatch()</code>, <code>findRecipes()</code>. Example: eggs + tomato in the pantry → Tomato Omelette is "ready" (salt and oil are basics) and shown first.</p>
