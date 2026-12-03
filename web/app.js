@@ -406,7 +406,7 @@ async function pageHome() {
           <button class="btn btn-lg btn-ghost" id="surprise">🎲 Surprise me</button>
         </div>
       </div>
-      <img class="hero-photo" src="/media/dishes/uzbek-plov.jpg" alt="A plate of Uzbek plov with carrots and meat" width="420" height="360">
+      <img class="hero-photo hero-photo-tall" src="/media/home/cooking-with-pantrypal.jpg" alt="Someone cooking at the stove while following a PantryPal recipe on a tablet" width="380" height="475">
     </section>
 
     <div class="stat-cards">

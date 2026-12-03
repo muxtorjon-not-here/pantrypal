@@ -664,6 +664,9 @@ input[type="password"], input[type="url"] {
 
 /* Home hero photo: a real dish photo, cropped to a rounded card */
 .hero img.hero-photo { aspect-ratio: 7 / 6; height: auto; object-fit: cover; border-radius: 20px; box-shadow: var(--shadow); }
+/* The home photo is portrait: keep it taller and centred on the tablet and vegetables */
+.hero img.hero-photo-tall { aspect-ratio: 4 / 5; max-width: 380px; object-position: 50% 70%; }
+@media (max-width: 900px) { .hero img.hero-photo-tall { max-width: 260px; } }
 
 /* Login page: the guest link sits on its own row, apart from the feature boxes above it */
 .guest-browse { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--border); }
