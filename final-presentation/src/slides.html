@@ -5,42 +5,41 @@
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; font-family: "Segoe UI", Inter, Arial, sans-serif; color: #fff; background: #555; }
-.slide { width: 13.333in; height: 7.5in; background: #D9472B; padding: 0.55in 0.75in; position: relative; overflow: hidden; page-break-after: always; margin: 0 auto 12px; }
-.kicker { color: #FFE3D3; letter-spacing: .2em; font-weight: 700; font-size: 13pt; }
+.slide { width: 13.333in; height: 7.5in; background: #0b1f4d; padding: 0.55in 0.75in; position: relative; overflow: hidden; page-break-after: always; margin: 0 auto 12px; }
+.kicker { color: #f2a93b; letter-spacing: .2em; font-weight: 700; font-size: 13pt; }
 h1 { font-family: Bahnschrift, "Barlow Condensed", "Segoe UI Black", "Arial Black", sans-serif; font-weight: 700; font-stretch: condensed; font-size: 44pt; margin: 0 0 .18in; letter-spacing: .01em; text-transform: uppercase; line-height: 1; }
 .big { font-size: 96pt; margin: .25in 0 .1in; }
-.tag { font-size: 20pt; color: #FFE3D3; line-height: 1.35; }
-.card { background: #1F2A44; border-radius: 14px; padding: .18in .24in; }
+.tag { font-size: 20pt; color: #c9d4f0; line-height: 1.35; }
+.card { background: #13306e; border-radius: 14px; padding: .18in .24in; }
 .card h3 { margin: 0 0 .05in; font-size: 17pt; }
-.card p, .card li { margin: 0; color: #D5DBEA; font-size: 13pt; line-height: 1.38; }
+.card p, .card li { margin: 0; color: #c9d4f0; font-size: 13pt; line-height: 1.38; }
 .card ul { margin: .04in 0 0; padding-left: .22in; }
-.gold { color: #FFB59F; }
-.pill { display: inline-block; background: #FFB59F; color: #1F2A44; font-weight: 700; border-radius: 30px; padding: 3px 14px; font-size: 12.5pt; }
-.chip { display: inline-block; background: #1F2A44; border-radius: 30px; padding: 5px 14px; font-size: 12.5pt; font-weight: 600; margin: 0 6px 6px 0; }
+.gold { color: #f2a93b; }
+.pill { display: inline-block; background: #f2a93b; color: #0b1f4d; font-weight: 700; border-radius: 30px; padding: 3px 14px; font-size: 12.5pt; }
+.chip { display: inline-block; background: #1d3f86; border-radius: 30px; padding: 5px 14px; font-size: 12.5pt; font-weight: 600; margin: 0 6px 6px 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .2in; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .2in; }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .16in; }
-.presenter { position: absolute; right: .5in; bottom: .28in; font-size: 11pt; color: #FFE3D3; }
-.num { position: absolute; left: .75in; bottom: .28in; font-size: 11pt; color: #FFE3D3; }
+.presenter { position: absolute; right: .5in; bottom: .28in; font-size: 11pt; color: #7f93c4; }
+.num { position: absolute; left: .75in; bottom: .28in; font-size: 11pt; color: #7f93c4; }
 table { border-collapse: collapse; width: 100%; font-size: 13pt; }
-th { background: #1F2A44; color: #fff; text-align: left; padding: 7px 10px; }
-td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.35); color: #fff; vertical-align: top; }
+th { background: #f2a93b; color: #0b1f4d; text-align: left; padding: 7px 10px; }
+td { padding: 9px 10px; border-bottom: 1px solid #2a4a8f; color: #dfe6f7; vertical-align: top; }
 td b { color: #fff; }
-code { font-family: Consolas, monospace; font-size: .92em; color: #FFF0B8; }
-td code { color: #fff; font-weight: 600; }
-.light { background: #FFF4E8; color: #0b1f4d; }
+code { font-family: Consolas, monospace; font-size: .92em; color: #ffd48a; }
+.light { background: #e9eef9; color: #0b1f4d; }
 .light p, .light li { color: #263557; }
 .stat { text-align: center; }
-.stat b { display: block; font-size: 34pt; color: #FFB59F; font-family: Bahnschrift, "Barlow Condensed", "Segoe UI", sans-serif; }
-.stat span { color: #D5DBEA; font-size: 12.5pt; }
+.stat b { display: block; font-size: 34pt; color: #f2a93b; font-family: Bahnschrift, "Barlow Condensed", "Segoe UI", sans-serif; }
+.stat span { color: #c9d4f0; font-size: 12.5pt; }
 </style></head><body>
 
 <!-- 1 TITLE -->
 <section class="slide">
   <div class="kicker">TEAM BYTE BITES · COMPUTER PROGRAMMING (4-CPR-10-386) · FINAL PROJECT</div>
-  <h1 class="big" style="display:flex;align-items:center;gap:.28in"><span style="display:inline-flex;align-items:center;justify-content:center;width:1.25in;height:1.25in;border-radius:.3in;background:#FFF4E8;font-size:62pt">🥕</span>PANTRYPAL</h1>
+  <h1 class="big">PANTRYPAL</h1>
   <div class="tag">Pick the ingredients you have.<br>Get the meals you can cook, with every step.</div>
-  <div class="tag" style="font-size:14pt;margin-top:.12in;color:#FFE3D3">A C++17 program with its own web server · live at pantrypal-9650.onrender.com</div>
+  <div class="tag" style="font-size:14pt;margin-top:.12in;color:#9fb1dc">A C++17 program with its own web server · live at pantrypal-9650.onrender.com</div>
   <div class="grid3" style="position:absolute;left:.75in;right:.75in;bottom:.7in">
     <div class="card"><h3>Muxtorjon</h3><p style="font-size:15pt;color:#fff">ID 260384</p><span class="pill" style="margin-top:8px">Lead Programmer</span></div>
     <div class="card"><h3>Shohjahon</h3><p style="font-size:15pt;color:#fff">ID 260455</p><span class="pill" style="margin-top:8px">Data and Testing</span></div>
@@ -76,14 +75,14 @@ td code { color: #fff; font-weight: 600; }
   <div style="margin-bottom:.14in"><span class="chip">C++17</span><span class="chip">g++ (MinGW) in CLion</span><span class="chip">No external C++ libraries</span><span class="chip">Text files for data</span><span class="chip">HTML/CSS/JS screen</span><span class="chip">Git + GitHub</span><span class="chip">Docker + Render</span></div>
   <div class="grid2" style="grid-template-columns:1.05fr 1fr">
     <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Inter, Arial" font-size="14">
-      <defs><marker id="m" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#fff"/></marker></defs>
-      <g fill="#1F2A44"><rect x="0" y="10" width="160" height="62" rx="10"/><rect x="0" y="134" width="160" height="62" rx="10"/><rect x="0" y="258" width="160" height="62" rx="10"/></g>
+      <defs><marker id="m" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#f2a93b"/></marker></defs>
+      <g fill="#13306e" stroke="#2f56a6"><rect x="0" y="10" width="160" height="62" rx="10"/><rect x="0" y="134" width="160" height="62" rx="10"/><rect x="0" y="258" width="160" height="62" rx="10"/></g>
       <g fill="#fff" text-anchor="middle" font-weight="700"><text x="80" y="38">Browser</text><text x="80" y="162">Render (online)</text><text x="80" y="286">Tests (829)</text></g>
       <g fill="#9fb1dc" text-anchor="middle" font-size="11.5"><text x="80" y="57">only displays</text><text x="80" y="181">adds HTTPS, runs Docker</text><text x="80" y="305">tests.cpp</text></g>
-      <rect x="200" y="10" width="150" height="62" rx="10" fill="#FFF4E8"/><text x="275" y="36" text-anchor="middle" font-weight="700" fill="#0b1f4d">C++ HTTP server</text><text x="275" y="56" text-anchor="middle" font-size="11.5" fill="#0b1f4d">Http · Api · Json</text>
+      <rect x="200" y="10" width="150" height="62" rx="10" fill="#f2a93b"/><text x="275" y="36" text-anchor="middle" font-weight="700" fill="#0b1f4d">C++ HTTP server</text><text x="275" y="56" text-anchor="middle" font-size="11.5" fill="#0b1f4d">Http · Api · Json</text>
       <rect x="390" y="10" width="170" height="310" rx="12" fill="#fff"/><text x="475" y="38" text-anchor="middle" font-weight="800" fill="#0b1f4d">C++ CORE</text><text x="475" y="57" text-anchor="middle" font-size="11.5" fill="#43537a">class PantryPalApp</text>
       <g fill="#0b1f4d" font-size="12.5"><text x="405" y="88">StringUtils</text><text x="405" y="114">IngredientCatalog</text><text x="405" y="140">RecipeBook</text><text x="405" y="166">Matcher</text><text x="405" y="192">Pantry · Shopping · …</text><text x="405" y="218">TechniqueLibrary</text><text x="405" y="244">CommunityBook</text><text x="405" y="270">Accounts · Security</text><text x="405" y="300" fill="#1f7a4d" font-weight="700">⇄ data/*.txt files</text></g>
-      <g stroke="#fff" stroke-width="2.2"><line x1="160" y1="41" x2="198" y2="41" marker-end="url(#m)"/><line x1="350" y1="41" x2="388" y2="41" marker-end="url(#m)"/><path d="M160,165 L275,165 L275,74" fill="none" marker-end="url(#m)"/><line x1="160" y1="289" x2="388" y2="289" marker-end="url(#m)"/></g>
+      <g stroke="#f2a93b" stroke-width="2.2"><line x1="160" y1="41" x2="198" y2="41" marker-end="url(#m)"/><line x1="350" y1="41" x2="388" y2="41" marker-end="url(#m)"/><path d="M160,165 L275,165 L275,74" fill="none" marker-end="url(#m)"/><line x1="160" y1="289" x2="388" y2="289" marker-end="url(#m)"/></g>
     </svg>
     <table>
       <tr><th>Module (src/core)</th><th>Main job</th></tr>
@@ -105,15 +104,15 @@ td code { color: #fff; font-weight: 600; }
   <div class="kicker" style="font-size:12pt;margin-bottom:6px">1 · MAIN LOOP OF OUR C++ SERVER: every click on the website is one request</div>
   <svg viewBox="0 0 1180 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Inter, Arial" font-size="15" width="100%">
     <defs><marker id="w" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#fff"/></marker></defs>
-    <rect x="0" y="62" width="110" height="48" rx="24" fill="#1F2A44"/><text x="55" y="92" text-anchor="middle" font-weight="700" fill="#fff">START</text>
+    <rect x="0" y="62" width="110" height="48" rx="24" fill="#f2a93b"/><text x="55" y="92" text-anchor="middle" font-weight="700" fill="#0b1f4d">START</text>
     <rect x="140" y="50" width="190" height="72" rx="12" fill="#e9eef9"/><text x="235" y="80" text-anchor="middle" font-weight="700" fill="#0b1f4d">Load files</text><text x="235" y="102" text-anchor="middle" fill="#263557" font-size="13">open port 8080</text>
     <rect x="370" y="50" width="200" height="72" rx="12" fill="#e9eef9"/><text x="470" y="80" text-anchor="middle" font-weight="700" fill="#0b1f4d">Wait for a request</text><text x="470" y="102" text-anchor="middle" fill="#263557" font-size="13">while (true): accept, thread</text>
-    <polygon points="715,22 825,86 715,150 605,86" fill="#1F2A44"/><text x="715" y="82" text-anchor="middle" font-weight="700" fill="#fff" font-size="14">logged in and</text><text x="715" y="100" text-anchor="middle" font-weight="700" fill="#fff" font-size="14">input valid?</text>
+    <polygon points="715,22 825,86 715,150 605,86" fill="#f2a93b"/><text x="715" y="82" text-anchor="middle" font-weight="700" fill="#0b1f4d" font-size="14">logged in and</text><text x="715" y="100" text-anchor="middle" font-weight="700" fill="#0b1f4d" font-size="14">input valid?</text>
     <rect x="880" y="50" width="290" height="72" rx="12" fill="#e9eef9"/><text x="1025" y="80" text-anchor="middle" font-weight="700" fill="#0b1f4d">Run feature, save files</text><text x="1025" y="102" text-anchor="middle" fill="#263557" font-size="13">send the answer (JSON)</text>
     <g stroke="#fff" stroke-width="2" fill="none"><line x1="110" y1="86" x2="138" y2="86" marker-end="url(#w)"/><line x1="330" y1="86" x2="368" y2="86" marker-end="url(#w)"/><line x1="570" y1="86" x2="603" y2="86" marker-end="url(#w)"/><line x1="825" y1="86" x2="878" y2="86" marker-end="url(#w)"/>
     <path d="M1025,50 L1025,10 L470,10 L470,48" marker-end="url(#w)"/><path d="M715,150 L715,178 L470,178 L470,124" stroke-dasharray="5 4" marker-end="url(#w)"/></g>
-    <text x="838" y="78" fill="#FFF4E8" font-size="13" font-weight="700">yes</text><text x="730" y="30" fill="#FFE3D3" font-size="12.5">then wait for the next one</text>
-    <text x="728" y="172" fill="#FFE3D3" font-size="12.5">no: clear error (unknown food, date 2026-02-30), nothing saved</text>
+    <text x="838" y="78" fill="#f2a93b" font-size="13" font-weight="700">yes</text><text x="730" y="30" fill="#9fb1dc" font-size="12.5">then wait for the next one</text>
+    <text x="728" y="172" fill="#9fb1dc" font-size="12.5">no: clear error (unknown food, date 2026-02-30), nothing saved</text>
   </svg>
   <div class="kicker" style="font-size:12pt;margin:10px 0 6px">2 · KEY FEATURE: FIND RECIPES (Matcher.cpp)</div>
   <svg viewBox="0 0 1180 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Inter, Arial" font-size="14" width="100%">
@@ -121,9 +120,9 @@ td code { color: #fff; font-weight: 600; }
     <g fill="#e9eef9"><rect x="0" y="30" width="170" height="64" rx="12"/><rect x="210" y="30" width="230" height="64" rx="12"/><rect x="680" y="30" width="230" height="64" rx="12"/><rect x="950" y="30" width="230" height="64" rx="12"/></g>
     <g fill="#0b1f4d" text-anchor="middle" font-weight="700"><text x="85" y="58">Load pantry</text><text x="325" y="58">For each recipe:</text><text x="795" y="58">std::sort(betterMatch)</text><text x="1065" y="58">Show list → steps</text></g>
     <g fill="#263557" text-anchor="middle" font-size="12.5"><text x="85" y="78">user's pantry.txt</text><text x="325" y="78">have / staple / missing, cost</text><text x="795" y="78">fewest missing → expiring → % → time</text><text x="1065" y="78">ready first, then "missing 1–2"</text></g>
-    <polygon points="560,4 650,62 560,120 470,62" fill="#1F2A44"/><text x="560" y="58" text-anchor="middle" font-weight="700" fill="#fff" font-size="13">missing ≤ 2 and</text><text x="560" y="75" text-anchor="middle" font-weight="700" fill="#fff" font-size="13">filters pass?</text>
+    <polygon points="560,4 650,62 560,120 470,62" fill="#f2a93b"/><text x="560" y="58" text-anchor="middle" font-weight="700" fill="#0b1f4d" font-size="13">missing ≤ 2 and</text><text x="560" y="75" text-anchor="middle" font-weight="700" fill="#0b1f4d" font-size="13">filters pass?</text>
     <g stroke="#fff" stroke-width="2"><line x1="170" y1="62" x2="208" y2="62" marker-end="url(#w2)"/><line x1="440" y1="62" x2="468" y2="62" marker-end="url(#w2)"/><line x1="650" y1="62" x2="678" y2="62" marker-end="url(#w2)"/><line x1="910" y1="62" x2="948" y2="62" marker-end="url(#w2)"/><line x1="560" y1="120" x2="560" y2="140"/></g>
-    <text x="655" y="52" fill="#FFF4E8" font-size="12.5" font-weight="700">yes</text><text x="575" y="145" fill="#FFE3D3" font-size="12.5">no: skip recipe (time, diet, budget, equipment, search)</text>
+    <text x="655" y="52" fill="#f2a93b" font-size="12.5" font-weight="700">yes</text><text x="575" y="145" fill="#9fb1dc" font-size="12.5">no: skip recipe (time, diet, budget, equipment, search)</text>
   </svg>
   <div class="num">4</div><div class="presenter">Presenter: Muxtorjon</div>
 </section>
@@ -161,7 +160,7 @@ td code { color: #fff; font-weight: 600; }
     <div class="card"><div class="gold" style="font-weight:700">WEEKS 8–9</div><h3>C++ core</h3><p>Ingredient picker, typo fixing, matcher</p></div>
     <div class="card"><div class="gold" style="font-weight:700">WEEKS 10–11</div><h3>Cook and save</h3><p>Steps, timers, favorites, files, Student Mode</p></div>
     <div class="card"><div class="gold" style="font-weight:700">WEEKS 12–13</div><h3>Web and tests</h3><p>C++ server, website, 78 recipes, accounts, 829 checks</p></div>
-    <div class="card" style="background:#FFF4E8"><div style="font-weight:700;color:#0b1f4d">WEEK 14</div><h3 style="color:#0b1f4d">Final</h3><p style="color:#0b1f4d">Live site, report, demo</p></div>
+    <div class="card" style="background:#f2a93b"><div style="font-weight:700;color:#0b1f4d">WEEK 14</div><h3 style="color:#0b1f4d">Final</h3><p style="color:#0b1f4d">Live site, report, demo</p></div>
   </div>
   <div class="grid3">
     <div class="card light"><h3>Muxtorjon · Lead Programmer</h3><ul><li>Smart Matcher and sorting</li><li>Input checks, typo fixing</li><li>Core design, web server</li></ul></div>
@@ -205,7 +204,7 @@ td code { color: #fff; font-weight: 600; }
       <div class="card light"><h3>Conclusion</h3><p style="font-size:14pt">PantryPal turns what a student already has into meals they can cook. All logic is our own C++: structures, classes, vectors, pointers, files, sorting and validation, served by our own C++ web server and checked by 829 automatic tests.</p></div>
     </div>
   </div>
-  <div style="position:absolute;left:.75in;bottom:.7in;font-size:24pt;font-weight:700">Thank you! <span style="color:#1F2A44">Questions?</span></div>
+  <div style="position:absolute;left:.75in;bottom:.7in;font-size:24pt;font-weight:700">Thank you! <span class="gold">Questions?</span></div>
   <div class="num">8</div><div class="presenter">Presenter: Husayn</div>
 </section>
 </body></html>
