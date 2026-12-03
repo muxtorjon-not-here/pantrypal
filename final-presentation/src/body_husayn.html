@@ -1,0 +1,40 @@
+<h1 class="part"><span class="num">3</span>Your part: slides 1, 2, 8 and Demo 3</h1>
+<p class="lead">You open and close the slides (about 1 min 30 s together) and finish the demo (about 1 min 20 s). First impressions count: learn your opening by heart.</p>
+
+<h2>Slide 1: Title (≈15 s)</h2>
+<div class="say"><span class="t">Say</span>"Good morning. We are team <b>Byte Bites</b>: Muxtorjon, our lead programmer; Shohjahon, responsible for data and testing; and I'm Husayn, responsible for the interface and documentation. Our project is <b>PantryPal</b>: pick the ingredients you have, and get the meals you can cook, with every step."</div>
+
+<h2>Slide 2: Problem and goals (≈45 s)</h2>
+<div class="say"><span class="t">Say</span>"Most recipe websites start from a dish: you pick plov, then you find out what to buy. Students start from the other side: a half-empty fridge, a small budget and little time. So food goes off, or they order delivery.
+<br><br>PantryPal is for <b>university students who cook for themselves</b>, in dorms and shared flats, often without an oven, and often for the first time. It matters because it means <b>less wasted food, money and time saved, and more confidence</b> in the kitchen.
+<br><br>On the right are the expected outputs. The <b>input</b> is the ingredients you have, even with typos or in Uzbek. The program <b>outputs</b> the recipes you can cook now and those missing only one or two items, the steps with timers, a shopping list with prices, and it saves everything to files."</div>
+<div class="key"><span class="t">Understand</span>
+<ul>
+<li>"Recipes missing one or two items" = by default the program shows recipes with at most 2 missing ingredients.</li>
+<li>Basics like salt, oil and water can be assumed (most kitchens have them).</li>
+</ul></div>
+<p>Hand over: <i>"Now Muxtorjon will explain how the program is built."</i></p>
+
+<h2>Slide 8: Future improvements and conclusion (≈30 s)</h2>
+<div class="say"><span class="t">Say</span>"In the future we would like to compare <b>quantities</b>, because now one egg counts the same as six; use <b>real shop prices</b>; move to a <b>database</b> so many more users can use it; and finish the videos for the other 48 recipes.
+<br><br>To conclude: PantryPal delivers <b>all five features</b> we promised in our idea presentation. All the logic is our own C++: structures, classes, vectors, pointers, files, sorting and input checking. It passes <b>829 automatic checks</b>, has <b>78 recipes</b> in three languages, and is online. Now let us show you the program running."</div>
+<p>Then Muxtorjon starts the demo. After Shohjahon's demo it's your turn again.</p>
+
+<h2>Demo 3: accounts and languages (≈1 min 20 s)</h2>
+<table>
+<tr><th style="width:46%">Do</th><th>Say</th></tr>
+<tr><td>Log out → Sign up → username <code>demo2</code>, password <code>abc</code> (twice)</td><td>"Another invalid input: a weak password. The C++ server refuses it and explains why."</td></tr>
+<tr><td>Now a valid password, e.g. <code>Kitchen2026</code> → Sign up</td><td>"A new user gets an empty pantry: every user has their own files."</td></tr>
+<tr><td>Language switch in the header → <b>RU</b>, then <b>UZ</b></td><td>"The website works in English, Russian and Uzbek. Recipe names and steps are translated by our C++ server."</td></tr>
+<tr><td>(If time) open <code>build\pantrypal_console.exe</code>, type <code>abc</code> at the menu, then <code>2</code></td><td>"The same C++ core also runs as a console program, exactly our flowchart: a wrong choice is asked again."</td></tr>
+<tr><td>Back to the slides (slide 8)</td><td>"Thank you for your attention. We're ready for your questions."</td></tr>
+</table>
+<div class="warn"><span class="t">Before the day</span>
+<h3>Behind the scenes of your demo</h3>
+<table>
+<tr><th style="width:30%">Click</th><th style="width:28%">Request</th><th>C++ that runs</th></tr>
+<tr><td>Sign up with <code>abc</code></td><td><code>POST /api/auth/signup</code></td><td><code>checkPassword()</code> in <code>Accounts.cpp</code>: at least 8 characters, a letter and a digit, not containing the username → "Password must have at least 8 characters."</td></tr>
+<tr><td>Valid sign-up</td><td>same</td><td>random salt + PBKDF2-SHA256 hash → new line in <code>accounts.txt</code>; a session cookie is set; folder <code>users/demo2/</code> is created by <code>useUserFolder()</code>, so the pantry starts empty</td></tr>
+<tr><td>Switch to RU / UZ</td><td>every request now has <code>X-Lang: ru</code></td><td>Interface words: translated in the browser (<code>i18n.js</code>). Recipe names and steps: C++ <code>Translations</code> class reads <code>translations_ru.txt</code> and <code>translations_uz.txt</code></td></tr>
+<tr><td>Console: <code>abc</code></td><td>no network at all</td><td><code>readInt()</code>: <code>parseInt</code> fails → "Please enter a number from 0 to 6." → asks again</td></tr>
+</table>Check that the username <code>demo2</code> isn't taken yet (or pick another fresh name). Keep the console step only if you're at least 1 minute ahead of time.</div>

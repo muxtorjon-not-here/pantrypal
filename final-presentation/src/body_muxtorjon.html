@@ -1,0 +1,57 @@
+<h1 class="part"><span class="num">3</span>Your part: slides 3, 4, 5 and Demo 1</h1>
+<p class="lead">You speak right after Husayn, for about 1 min 45 s on slides, then you open the live demo (1 min 30 s). Below: what to say on each slide, and the few facts you need to understand it.</p>
+
+<h2>Slide 3: Program design (≈35 s)</h2>
+<div class="say"><span class="t">Say</span>"Thank you, Husayn. PantryPal is written in <b>C++17</b>, compiled with <b>g++ in CLion</b>, and uses <b>no external libraries</b>, only the standard library. The data is kept in <b>text files</b>.
+<br><br>On the left you see the design: one C++ core, the class <b>PantryPalApp</b>, used by three parts: the website, a console menu and our automatic tests. The website is served by <b>our own C++ web server</b>; the browser only shows the results.
+<br><br>On the right are the main modules: StringUtils for text and typos, Ingredient for the ingredient list, Recipe for reading recipes, Matcher for finding recipes, and UserData for the pantry and shopping list, each saved to files."</div>
+<div class="key"><span class="t">Understand these points on the slide</span>
+<ul>
+<li><b>Tools row</b>: C++17 = the C++ version; g++ (MinGW) = the compiler; CLion = the IDE; HTML/CSS/JS = only the screen of the website; Docker + Render = how the site is put online.</li>
+<li><b>Modular structure</b> = the code is split into separate files, one job each, in <code>src/core/</code>.</li>
+<li><b>Why one core for three parts?</b> The logic is written once, so the website and the console always give the same result, and the tests check the same code users run.</li>
+<li><b>"Our own C++ web server"</b>: <code>Http.cpp</code> opens port 8080 with <code>socket/bind/listen/accept</code>, reads each request as text and gives it to <code>Api</code>, which calls <code>PantryPalApp</code>. Chapter 2.4 follows one click from start to end; be able to retell it.</li>
+<li><b>"The browser only shows the results"</b>: <code>app.js</code> sends the request and draws the JSON answer; it never decides anything (chapter 2.6).</li>
+</ul></div>
+
+<h2>Slide 4: Program flow (≈30 s)</h2>
+<div class="say"><span class="t">Say</span>"This is our flowchart, the same one we showed in the idea presentation, and the code follows it exactly.
+<br><br>At the top, the main menu: the program loads its files and shows the menu. If the input is not a number from 0 to 6, like 'abc', it asks again. Choices 1 to 6 run a feature and come back to the menu; 0 saves everything and ends.
+<br><br>At the bottom, our key feature, Find recipes: load the pantry, check every recipe, keep it if at most two ingredients are missing and the filters pass, sort the list, and show it with the cooking steps."</div>
+<div class="key"><span class="t">Understand</span>
+<ul>
+<li>The menu is a <code>while</code> loop + <code>switch</code> in <code>main_console.cpp</code>; <code>readInt()</code> repeats the question until the number is valid.</li>
+<li>"Filters" = Student Mode: maximum time, diet (vegetarian/vegan), budget for missing items, equipment the student has.</li>
+<li><b>The top half is literally the console program</b> (chapter 2.8). On the website there is no menu loop: each page is one request. But the bottom half, "Find recipes", is the same code in both: opening the Recipes page sends <code>GET /api/recipes</code> → <code>recipeList()</code> → <code>app_.findRecipes()</code> → <code>Matcher.cpp</code>: <code>evaluateRecipe()</code> per recipe, <code>passesFilters()</code>, then <code>std::sort(…, betterMatch)</code>.</li>
+<li>If he asks "where is the menu in the website?": "The navigation bar plays the role of the menu; every click is a request the C++ server answers, and wrong values are refused just like <code>readInt</code> refuses them in the console."</li>
+</ul></div>
+
+<h2>Slide 5: C++ concepts and main algorithms (≈40 s)</h2>
+<div class="say"><span class="t">Say</span>"We used all the main concepts from the course. The table shows where: <b>loops and switch</b> in the menu, <b>functions</b> for each task, <b>strings</b> for all user input, <b>arrays and vectors</b> for fixed and growing lists, <b>structures</b> like Recipe and Step, <b>classes</b> like Pantry with private data, <b>pointers</b> returned by our search functions, and <b>file streams</b> to save everything.
+<br><br>Two key algorithms. First, typo fixing with the <b>Levenshtein edit distance</b>: 'chiken' becomes 'chicken' because they differ by one letter. Second, the <b>Smart Matcher</b>: nested loops count the missing ingredients of each recipe, and <b>std::sort</b> with our own comparison function puts the best recipes first."</div>
+<div class="warn"><span class="t">This is the slide he will ask about</span>Learn Chapter 4 (the drill) best of all three of you: you present it, so he will probably ask you first.</div>
+<p>Hand over: <i>"Now Shohjahon will show how we built it over the semester."</i></p>
+
+<h2>Demo 1: adding ingredients and finding recipes (≈1 min 30 s)</h2>
+<p>Husayn ends slide 8 with "now the live demo". You switch to the browser (Alt+Tab), logged in as the clean test user.</p>
+<table>
+<tr><th style="width:46%">Do</th><th>Say</th></tr>
+<tr><td>Pantry page → type <code>chiken</code> → Add</td><td>"I make a typo on purpose. The C++ program answers 'We understood chiken as chicken': edit distance 1."</td></tr>
+<tr><td>Type <code>tuxum</code> → Add</td><td>"Uzbek names work too: tuxum is egg."</td></tr>
+<tr><td>Type <code>tom</code> → Add → click <b>tomato</b></td><td>"'tom' could be tomato or tomato paste, so instead of guessing it asks."</td></tr>
+<tr><td>Set tomato's expiry date to tomorrow</td><td>"The tomato expires tomorrow, so it is marked 'use soon'."</td></tr>
+<tr><td>Quick pick: tap onion, potato, rice</td><td>"I can also pick from the list."</td></tr>
+<tr><td>Recipes page</td><td>"Recipes I can cook now come first, then recipes missing one or two items. Recipes that use the tomato are ranked higher, so less food is wasted."</td></tr>
+<tr><td>Diet → <b>Vegan</b>, then back to Any</td><td>"Student Mode filters: only vegan recipes remain. This is the passesFilters function in our matcher."</td></tr>
+</table>
+<p>Hand over: <i>"Shohjahon will now cook one of these recipes."</i></p>
+<h3>Behind the scenes of your demo (so you know what you are showing)</h3>
+<table>
+<tr><th style="width:30%">Click</th><th style="width:28%">Request</th><th>C++ that runs</th></tr>
+<tr><td>Add <code>chiken</code></td><td><code>POST /api/pantry/add</code></td><td><code>pantryAdd()</code> → <code>catalog.resolve()</code> → <code>levenshtein()</code> = 1 → <code>Corrected</code> → <code>pantry.add()</code> → <code>savePantry()</code></td></tr>
+<tr><td>Add <code>tuxum</code></td><td>same</td><td><code>resolve()</code> finds "tuxum" in egg&apos;s <b>aliases</b> in <code>ingredients.txt</code> → <code>Exact</code></td></tr>
+<tr><td>Add <code>tom</code></td><td>same</td><td>tomato and tomato paste equally close → <code>Suggestions</code>; nothing added until you click one</td></tr>
+<tr><td>Set expiry</td><td><code>POST /api/pantry/expiry</code></td><td><code>isValidDate()</code> (uses the <code>daysInMonth[12]</code> array) → <code>pantry.setExpiry()</code> → save</td></tr>
+<tr><td>Recipes page</td><td><code>GET /api/recipes</code></td><td>Matcher: nested loops, filters, <code>std::sort</code> with <code>betterMatch</code></td></tr>
+<tr><td>Diet → Vegan</td><td><code>POST /api/settings</code> then <code>GET /api/recipes</code></td><td><code>settingsUpdate()</code> accepts only any/vegetarian/vegan → <code>saveSettings()</code>; <code>passesFilters()</code> keeps only recipes whose diet label is "vegan" (no meat, fish, dairy or egg)</td></tr>
+</table>

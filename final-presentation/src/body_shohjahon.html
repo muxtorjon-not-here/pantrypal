@@ -1,0 +1,54 @@
+<h1 class="part"><span class="num">3</span>Your part: slides 6, 7 and Demo 2</h1>
+<p class="lead">You speak after Muxtorjon's slide 5, for about 55 s, then you do the longest demo part (2 min), including the <b>invalid input</b> the instructions require.</p>
+
+<h2>Slide 6: Development timeline (≈25 s)</h2>
+<div class="say"><span class="t">Say</span>"Thank you, Muxtorjon. We followed the plan from our idea presentation. In <b>week 7</b> we designed the recipe file format and the structures. In <b>weeks 8 and 9</b> we built the console core: the menu, the ingredient picker and the matcher. In <b>weeks 10 and 11</b> we added the cooking steps, favorites, saving to files and the Student Mode filters. In <b>weeks 12 and 13</b> we built the website on our C++ server, grew the recipe book to 78 recipes and wrote the tests. <b>Week 14</b> is the final demo and report.
+<br><br>Below you see who did what: Muxtorjon led the matcher, the menu and the core design; I led the data files, saving and loading, and testing; Husayn led the interface and the documentation."</div>
+<div class="key"><span class="t">Understand</span>
+<ul>
+<li>"Data files" = <code>data/recipes.txt</code> (all recipes) and <code>data/ingredients.txt</code> (83 ingredients with price and other names).</li>
+<li>"Testing" = <code>tests/tests.cpp</code>: 829 automatic checks, all passing. You'll run it in the demo.</li>
+</ul></div>
+
+<h2>Slide 7: Challenges and solutions (≈30 s)</h2>
+<div class="say"><span class="t">Say</span>"We had several challenges. The first was <b>messy input</b>: users make typos and use plural, Uzbek or Russian names. We solved it with a list of other names and the edit distance. Second, the <b>step pictures</b> were sometimes wrong, for example 'eggplant' matched 'egg', so we match whole words only and check the recipe's equipment. Third, <b>one bad line in a file</b> could stop everything loading; now only that recipe is skipped and the line number is reported. We also fixed <b>timers</b> to support seconds, made the server safe for <b>many users at once</b>, and back up the online data so it <b>isn't lost</b> when the free server restarts."</div>
+<div class="key"><span class="t">Understand</span>
+<ul>
+<li>You don't need to read every row in full; say the first three clearly and mention the last three briefly (as above).</li>
+<li>"Many users at once": every visitor is served on its own thread, and a lock (mutex) lets only one change data at a time.</li>
+</ul></div>
+<p>Hand over: <i>"Husayn will finish with our future plans."</i></p>
+
+<h2>Demo 2: cooking, shopping, invalid input, saving (≈2 min)</h2>
+<p>You continue in the browser right after Muxtorjon.</p>
+<table>
+<tr><th style="width:46%">Do</th><th>Say</th></tr>
+<tr><td>Open <b>Shakshuka</b></td><td>"Here the program shows what I have ✓, what is missing, and the price of each missing item."</td></tr>
+<tr><td>"Add missing items" → Shopping list</td><td>"The missing items go to the shopping list with the total cost."</td></tr>
+<tr><td>Tick one item → "Move bought items to pantry"</td><td>"After shopping, bought items move to the pantry."</td></tr>
+<tr><td>Open <b>Fried Potatoes</b> → Start cooking → → a few steps, start a timer → Finish → "I cooked this"</td><td>"Cook mode: one step at a time, with a video or animation and a timer."</td></tr>
+<tr><td><b>Invalid input</b>: in the pantry type <code>dragonfruit</code> → Add (or give an item the expiry <code>2026-02-30</code>)</td><td>"Now an invalid input: the program says it doesn't know this ingredient and adds nothing. A date like 30 February is also rejected. All checks are done in C++."</td></tr>
+<tr><td>Close the black server window, run <code>run.bat</code> again, reload the page</td><td>"Everything is still there, because every change is saved to a text file."</td></tr>
+<tr><td>Open the user's <code>pantry.txt</code> in Notepad</td><td>"This is the file: one item per line, name, expiry date and date added."</td></tr>
+<tr><td>Run <code>build\pantrypal_tests.exe</code></td><td>"Our automatic tests: 829 checks passed, 0 failed."</td></tr>
+</table>
+<div class="warn"><span class="t">Check before the day</span>Find the test user's pantry file: <code>data\users\&lt;username&gt;\pantry.txt</code>. Have Notepad and a terminal in the project folder ready, so these steps take seconds.</div>
+<p>Hand over: <i>"Husayn will show accounts and languages."</i></p>
+<h3>Behind the scenes of your demo</h3>
+<table>
+<tr><th style="width:30%">Click</th><th style="width:28%">Request</th><th>C++ that runs</th></tr>
+<tr><td>Open Shakshuka</td><td><code>GET /api/recipe?id=shakshuka</code></td><td><code>recipeDetail()</code> → <code>recipes.find(id)</code> returns a <b>pointer</b> (or <code>nullptr</code> → 404) → <code>app_.evaluate()</code> marks each ingredient Have / Staple / Missing</td></tr>
+<tr><td>Add missing items</td><td><code>POST /api/shopping/addMissing</code></td><td><code>app_.addMissingToShopping()</code> (loop over <code>match.missing</code>) → <code>saveShopping()</code></td></tr>
+<tr><td>Move bought items</td><td><code>POST /api/shopping/moveToPantry</code></td><td><code>app_.moveCheckedToPantry()</code> → saves pantry and shopping</td></tr>
+<tr><td>Cook mode + timer</td><td>none while cooking</td><td>The steps and timer lengths came from C++ (<code>step = text | 5</code> in recipes.txt, read by <code>parseTimer()</code>); the countdown itself runs in the browser</td></tr>
+<tr><td>"I cooked this"</td><td><code>POST /api/cooked</code></td><td><code>app_.markCooked()</code>: removes used ingredients (not staples), counts rescued expiring items, adds a line to <code>history.txt</code></td></tr>
+<tr><td><code>dragonfruit</code></td><td><code>POST /api/pantry/add</code></td><td><code>resolve()</code> finds nothing close → <code>Unknown</code> → "Sorry, we don&apos;t know…", nothing saved</td></tr>
+<tr><td>Expiry <code>2026-02-30</code></td><td><code>POST /api/pantry/expiry</code></td><td><code>isValidDate()</code> false → <code>{"error":"Expiry date must look like 2026-12-31."}</code></td></tr>
+<tr><td>Restart server</td><td>—</td><td><code>main()</code> → <code>app.load()</code> reads all files again; at your next request <code>useUserFolder()</code> loads your pantry.txt</td></tr>
+</table>
+<div class="key"><span class="t">You led saving and loading: know these three facts</span>
+<ul>
+<li><b>When</b> we save: right after every change (each <code>POST</code>), not only at the end. Console: also <code>saveAll()</code> on 0.</li>
+<li><b>How</b>: <code>std::ofstream</code> writes "name | expiry | added" lines; <code>std::ifstream</code> + <code>getline</code> reads them back and splits at <code>|</code>.</li>
+<li><b>Bad lines</b> are skipped, not fatal: an unknown ingredient or wrong date in pantry.txt is dropped on load; a broken recipe is reported with its line number.</li>
+</ul></div>
