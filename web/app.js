@@ -949,6 +949,14 @@ async function pageCook(id) {
 
   function stopLocalTimer() { clearInterval(localTick); localTick = null; localTimer = null; }
 
+  // Timer buttons only change the clock and the button label. Re-drawing the whole step would restart its clip.
+  function updateTimerUI() {
+    const s = steps[index];
+    const clock = $("#c-clock", root), btn = $("#c-start", root);
+    if (clock) clock.textContent = formatClock(localTimer ? (localTimer.paused ? localTimer.remaining : localTimer.end - Date.now()) : s.timerSeconds * 1000);
+    if (btn) btn.textContent = localTimer && !localTimer.paused ? "⏸ " + t("Pause") : "▶ " + t("Start timer");
+  }
+
   function draw() {
     const s = steps[index];
     const last = index === steps.length - 1;
@@ -997,15 +1005,15 @@ async function pageCook(id) {
           localTimer.paused = true;
         }
         if (!localTick) localTick = setInterval(tick, 250);
-        draw();
+        updateTimerUI();
       };
-      $("#c-reset", root).onclick = () => { stopLocalTimer(); draw(); };
+      $("#c-reset", root).onclick = () => { stopLocalTimer(); updateTimerUI(); };
       $("#c-bg", root).onclick = () => {
         // the paused time counts too, so "Run in background" never restarts a half-used timer
         const left = !localTimer ? s.timerSeconds * 1000 : localTimer.paused ? localTimer.remaining : localTimer.end - Date.now();
         startTimer(`${r.name} · step ${index + 1}`, Math.max(1, Math.round(left / 1000)));
         stopLocalTimer();
-        draw();
+        updateTimerUI();
       };
     }
   }
