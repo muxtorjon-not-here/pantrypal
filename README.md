@@ -9,9 +9,26 @@ Team **Byte Bites** · Computer Programming (4-CPR-10-386) · Central Asian Univ
 
 | Member | Student ID | Role | Leads |
 |---|---|---|---|
-| Muxtorjon | 260384 | Lead Programmer | Smart Matcher, main menu, C++ core, web server |
-| Shohjahon | 260455 | Data and Testing | Recipe/ingredient files, save and load, tests |
-| Husayn | 260445 | Interface and Documentation | Web interface, README, report |
+| Muxtorjon Mo'ydinov | 260384 | Lead Programmer | Smart Matcher, main menu, C++ core, web server |
+| Shoxjahon Qo'shoqov | 260455 | Data and Testing | Recipe/ingredient files, save and load, tests |
+| Husayn Muhammadyahyoyev | 260445 | Interface and Documentation | Web interface, README, report |
+
+**Live site:** https://pantrypal-9650.onrender.com · **Report:** [docs/ByteBites_Report.pdf](docs/ByteBites_Report.pdf) · **Poster:** [docs/ByteBites_Poster.pdf](docs/ByteBites_Poster.pdf)
+
+## Screenshots
+
+| Pantry (typos and Uzbek names are fine) | Recipes you can cook now |
+|---|---|
+| ![Pantry](docs/screenshots/pantry.jpg) | ![Recipes](docs/screenshots/recipes.jpg) |
+| **Recipe page: have / missing, prices** | **Cook mode with timers and clips** |
+| ![Recipe](docs/screenshots/recipe.jpg) | ![Cook mode](docs/screenshots/cook.jpg) |
+| **Shopping list** | **Invalid input gets a clear message** |
+| ![Shopping list](docs/screenshots/shopping.jpg) | ![Invalid input](docs/screenshots/invalid.jpg) |
+| **Console version (same C++ core)** | **829 automatic checks** |
+| ![Console](docs/screenshots/console.jpg) | ![Tests](docs/screenshots/tests.jpg) |
+
+### Sample input
+Pantry: `tomatos, tuxum, onion` → PantryPal reads them as tomato, egg, onion and shows **Tomato Omelette: ready to cook**, then **Shakshuka: missing 3** (bell pepper, garlic, paprika). Typing `dragonfruit` gives *"Sorry, we don't know "dragonfruit" yet."* and nothing is added.
 
 ---
 
@@ -297,4 +314,3 @@ Every file, author and license is listed in `web/media/credits.json` and on the 
 ---
 
 See [`docs/REPORT.md`](docs/REPORT.md) for the project report draft and [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) for the Week 14 demo plan.
- 
